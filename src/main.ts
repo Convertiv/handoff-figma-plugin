@@ -1,5 +1,6 @@
 import { emit, on, showUI } from "@create-figma-plugin/utilities";
 import {
+  getDefaultMetadata,
   getMetadata,
   getParentComponentSetNode,
   getPathRelativeToComponentSet,
@@ -21,35 +22,29 @@ function getCurrentPageSelection() {
             isWithinComponentSet(selectedNode)
         )
         .map((selectedNode) => {
-          const relativePath = getPathRelativeToComponentSet(selectedNode);
-          const isComponentSetNode = selectedNode.type !== "COMPONENT_SET";
-          const parentComponentSetNode = isComponentSetNode
-            ? getParentComponentSetNode(selectedNode)
-            : null;
-          const metadataNodeId = parentComponentSetNode
-            ? parentComponentSetNode.id
-            : selectedNode.id;
-          const metadata = getMetadata(metadataNodeId, "settings");
+          const componentSetNode =
+            selectedNode.type === "COMPONENT_SET"
+              ? selectedNode
+              : getParentComponentSetNode(selectedNode)!;
+
+          const path = getPathRelativeToComponentSet(selectedNode);
+          const metadata =
+            getMetadata(componentSetNode.id, "settings") ??
+            getDefaultMetadata();
+          const variantProperties = Object.keys(
+            componentSetNode.variantGroupProperties
+          );
 
           return {
             id: selectedNode.id,
             type: selectedNode.type,
             name: selectedNode.name,
-            path: relativePath,
-            metadata: metadata
-              ? JSON.parse(metadata)
-              : getDefaultComponentMetadata(),
+            path,
+            variantProperties,
+            metadata,
           } as ISelection;
         })
     : undefined;
-}
-
-function getDefaultComponentMetadata() {
-  return {
-    exposed: false,
-    name: "",
-    parts: [],
-  };
 }
 
 export default function () {
@@ -70,7 +65,7 @@ export default function () {
     // figma.editorType.
 
     if (storageNodeId) {
-      metadata ??= getDefaultComponentMetadata();
+      metadata ??= getDefaultMetadata();
       setMetadata(storageNodeId, "settings", metadata);
     }
   });

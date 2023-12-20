@@ -1,5 +1,5 @@
 import { Fragment, h } from "preact";
-import { IComponentMetadata, ISelection } from "../types";
+import { IComponentSetMetadata, ISelection } from "../types";
 import { useEffect, useState } from "preact/compat";
 import { NodeMetadataSaveHandler } from "../types/events";
 import { emit } from "@create-figma-plugin/utilities";
@@ -17,6 +17,7 @@ import {
   Divider,
   Button,
 } from "@create-figma-plugin/ui";
+import { getDefaultMetadata } from "../utilities";
 
 enum CurrentView {
   GENERAL,
@@ -32,12 +33,12 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
   selection,
 }) => {
   const [loading, setLoading] = useState<boolean>(true);
-  const [metadata, setMetadata] = useState<IComponentMetadata | undefined>();
+  const [metadata, setMetadata] = useState<IComponentSetMetadata | undefined>();
   const [currentView, setCurrentView] = useState<CurrentView | undefined>(
     CurrentView.GENERAL
   );
 
-  const saveMetadata = (metadata: IComponentMetadata | undefined) => {
+  const saveMetadata = (metadata: IComponentSetMetadata | undefined) => {
     emit<NodeMetadataSaveHandler>("NODE_METADATA_SAVE", selection, metadata);
   };
 
@@ -46,10 +47,9 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
   };
 
   const reset = () => {
-    const cleanData = { exposed: false, name: "", parts: [] } as IComponentMetadata;
-    setMetadata(cleanData);
+    setMetadata(getDefaultMetadata());
     setCurrentView(CurrentView.GENERAL);
-    emit<NodeMetadataSaveHandler>("NODE_METADATA_SAVE", selection, cleanData);
+    emit<NodeMetadataSaveHandler>("NODE_METADATA_SAVE", selection, getDefaultMetadata());
   }
 
   useEffect(() => {
@@ -119,7 +119,7 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
             }}
             value={metadata.exposed}
           >
-            <Text>Use as a Handoff component</Text>
+            <Text>Use with Handoff</Text>
           </Toggle>
         </Stack>
       </Disclosure>

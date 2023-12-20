@@ -7,13 +7,15 @@ export interface ISelection {
   type: SceneNode["type"];
   name: string;
   path: string;
-  metadata: IComponentMetadata | undefined;
+  variantProperties: string[];
+  metadata: IComponentSetMetadata | undefined;
 }
 
-export interface IComponentMetadata {
+export interface IComponentSetMetadata {
   exposed: boolean;
   name: string;
   parts: IComponentPart[];
+  sharedVariants: ISharedComponentVariant[];
 }
 
 export interface IComponentPart {
@@ -24,4 +26,10 @@ export interface IComponentPart {
 export interface IExportDefinition {
   from: string;
   export: Exportable[];
+}
+
+export interface ISharedComponentVariant {
+  componentId: string;
+  sharedVariantProperty?: string;
+  distinctiveVariantProperties?: string[];
 }
