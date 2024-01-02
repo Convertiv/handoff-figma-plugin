@@ -1,13 +1,14 @@
 import { Exportables } from "../constants";
 
 export type Exportable = typeof Exportables[number];
+export type IVariantPropValueReplacement = [variantProperty: string, find: string, replace: string];
 
 export interface ISelection {
   id: string;
   type: SceneNode["type"];
   name: string;
   path: string;
-  variantProperties: string[];
+  variantProperties: ComponentSetNode["variantGroupProperties"];
   metadata: IComponentSetMetadata | undefined;
 }
 
@@ -15,6 +16,8 @@ export interface IComponentSetMetadata {
   exposed: boolean;
   name: string;
   parts: IComponentPart[];
+  tokenNameSegments: string[];
+  replacements: IVariantPropValueReplacement[];
   sharedVariants: ISharedComponentVariant[];
 }
 

@@ -7,7 +7,7 @@ import {
   isWithinComponentSet,
   setMetadata,
 } from "./utilities";
-import { ISelection } from "./types";
+import { IComponentSetMetadata, ISelection } from "./types";
 import {
   NodeMetadataSaveHandler,
   SelectionChangeHandler,
@@ -27,13 +27,26 @@ function getCurrentPageSelection() {
               ? selectedNode
               : getParentComponentSetNode(selectedNode)!;
 
+          const variantProperties = componentSetNode.variantGroupProperties;
+
           const path = getPathRelativeToComponentSet(selectedNode);
           const metadata =
-            getMetadata(componentSetNode.id, "settings") ??
+            getMetadata<IComponentSetMetadata>(componentSetNode.id, "settings") ??
             getDefaultMetadata();
-          const variantProperties = Object.keys(
-            componentSetNode.variantGroupProperties
-          );
+
+          if (
+            !metadata.tokenNameSegments ||
+            metadata.tokenNameSegments.length === 0
+          ) {
+            metadata.tokenNameSegments = [
+              "${Component}",
+              ...Object.keys(variantProperties).map(
+                (variantProperty) => "${Variant." + variantProperty + "}"
+              ),
+              "${Part}",
+              "${Property}",
+            ];
+          }
 
           return {
             id: selectedNode.id,
@@ -61,8 +74,6 @@ export default function () {
         storageNodeId = parentComponentSetNode.id;
       }
     }
-
-    // figma.editorType.
 
     if (storageNodeId) {
       metadata ??= getDefaultMetadata();

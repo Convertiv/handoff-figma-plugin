@@ -1,5 +1,5 @@
 import { Fragment, h } from "preact";
-import { IComponentSetMetadata, ISelection } from "../types";
+import { IComponentSetMetadata, ISelection, IVariantPropValueReplacement } from "../types";
 import { useEffect, useState } from "preact/compat";
 import { NodeMetadataSaveHandler } from "../types/events";
 import { emit } from "@create-figma-plugin/utilities";
@@ -16,13 +16,21 @@ import {
   Disclosure,
   Divider,
   Button,
+  Columns,
+  Dropdown,
+  DropdownOption,
+  IconControlCheckboxMixed12,
+  IconButton,
+  IconTrash32,
 } from "@create-figma-plugin/ui";
 import { getDefaultMetadata } from "../utilities";
+import DraggableList from "./DraggableList";
 
-enum CurrentView {
+enum View {
   GENERAL,
-  TRANSFORMER,
-  DEVTOOLS,
+  TOKEN_NAME_SEGMENTS,
+  REPLACE,
+  DEV_TOOLS,
 }
 
 interface ComponentSetConfiguratorParams {
@@ -34,28 +42,68 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
 }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [metadata, setMetadata] = useState<IComponentSetMetadata | undefined>();
-  const [currentView, setCurrentView] = useState<CurrentView | undefined>(
-    CurrentView.GENERAL
+  const [currentView, setCurrentView] = useState<View | undefined>(
+    View.GENERAL
   );
 
   const saveMetadata = (metadata: IComponentSetMetadata | undefined) => {
     emit<NodeMetadataSaveHandler>("NODE_METADATA_SAVE", selection, metadata);
   };
 
-  const togglecurrentView = (invoker: CurrentView) => {
+  const toggleCurrentView = (invoker: View) => {
     setCurrentView(currentView === invoker ? undefined : invoker);
   };
 
   const reset = () => {
     setMetadata(getDefaultMetadata());
-    setCurrentView(CurrentView.GENERAL);
+    setCurrentView(View.GENERAL);
     emit<NodeMetadataSaveHandler>("NODE_METADATA_SAVE", selection, getDefaultMetadata());
+  }
+
+  const addReplaceRule = () => {
+    const replacements = [...(metadata?.replacements ?? [])];
+    const first = Object.keys(selection.variantProperties)[0];
+
+    replacements.push([first, selection.variantProperties[first].values[0], ''])
+
+    setMetadata({
+      ...metadata!,
+      replacements
+    });
+  }
+
+  const updateReplacementRule = (rule: IVariantPropValueReplacement, idx: number) => {
+    const replacements = [...(metadata?.replacements ?? [])];
+
+    replacements[idx] = rule;
+
+    setMetadata({
+      ...metadata!,
+      replacements
+    });
+  }
+
+  const removeReplaceRule = (idxToRemove: number) => {
+    const replacements = [...(metadata?.replacements ?? [])].filter((_, idx) => {
+      return idx !== idxToRemove;
+    });
+
+    setMetadata({
+      ...metadata!,
+      replacements
+    });
   }
 
   useEffect(() => {
     setMetadata(selection.metadata);
     setLoading(false);
   }, [selection]);
+
+  useEffect(() => {
+    if (metadata && !loading) {
+      saveMetadata(metadata);
+    }
+  }, [metadata])
 
   if (loading) {
     return (
@@ -77,9 +125,9 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
     <Fragment>
       <Disclosure
         onClick={() => {
-          togglecurrentView(CurrentView.GENERAL);
+          toggleCurrentView(View.GENERAL);
         }}
-        open={currentView === CurrentView.GENERAL}
+        open={currentView === View.GENERAL}
         title="General"
       >
         <Stack space="small">
@@ -89,12 +137,10 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
               <VerticalSpace space="extraSmall" />
               <Textbox
                 onInput={(e) => {
-                  const updatedMetadata = {
+                  setMetadata({
                     ...metadata,
                     name: e.currentTarget.value,
-                  };
-                  setMetadata(updatedMetadata);
-                  saveMetadata(updatedMetadata);
+                  });
                 }}
                 value={metadata.name}
                 variant="border"
@@ -106,16 +152,15 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
               let name = "";
 
               if (!metadata.exposed) {
-                name = metadata.name.length > 0 ? metadata.name : selection.name
+                name =
+                  metadata.name.length > 0 ? metadata.name : selection.name;
               }
 
-              const updatedMetadata = {
+              setMetadata({
                 ...metadata,
                 name,
                 exposed: !metadata.exposed,
-              };
-              setMetadata(updatedMetadata);
-              saveMetadata(updatedMetadata);
+              });
             }}
             value={metadata.exposed}
           >
@@ -126,22 +171,106 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
       <Divider />
       <Disclosure
         onClick={() => {
-          togglecurrentView(CurrentView.TRANSFORMER);
+          toggleCurrentView(View.TOKEN_NAME_SEGMENTS);
         }}
-        open={currentView === CurrentView.TRANSFORMER}
-        title="Transformer"
+        open={currentView === View.TOKEN_NAME_SEGMENTS}
+        title="Token"
       >
-        <Text>...</Text>
+        <DraggableList
+          items={metadata?.tokenNameSegments ?? []}
+          onListChange={(updatedList) => {
+            setMetadata({
+              ...metadata,
+              tokenNameSegments: updatedList,
+            });
+          }}
+        />
       </Disclosure>
       <Divider />
       <Disclosure
         onClick={() => {
-          togglecurrentView(CurrentView.DEVTOOLS);
+          toggleCurrentView(View.REPLACE);
         }}
-        open={currentView === CurrentView.DEVTOOLS}
+        open={currentView === View.REPLACE}
+        title="Replace"
+      >
+        {(metadata?.replacements ?? []).map((rule, i) => (
+          <Fragment>
+            <Columns space="extraSmall">
+              <div>
+                <Dropdown
+                  width={"20%"}
+                  variant="border"
+                  value={rule[0]}
+                  onChange={(e) =>
+                    updateReplacementRule(
+                      [e.currentTarget.value, selection.variantProperties[e.currentTarget.value].values[0], rule[2]],
+                      i
+                    )
+                  }
+                  options={Object.keys(selection.variantProperties).map(
+                    (option) => ({ value: option } as DropdownOption)
+                  )}
+                />
+              </div>
+              <div>
+                <Dropdown
+                  variant="border"
+                  value={rule[1]}
+                  onChange={(e) =>
+                    updateReplacementRule(
+                      [rule[0], e.currentTarget.value, rule[2]],
+                      i
+                    )
+                  }
+                  options={[
+                    { value: "" },
+                    ...selection.variantProperties[rule[0]].values.map(
+                      (option) => ({ value: option } as DropdownOption)
+                    ),
+                  ]}
+                />
+              </div>
+              <div>
+                <Textbox
+                variant="border"
+                  value={rule[2]}
+                  onChange={(e) =>
+                    updateReplacementRule(
+                      [rule[0], rule[1], e.currentTarget.value],
+                      i
+                    )
+                  }
+                />
+              </div>
+              <div>
+                <IconButton
+                  onClick={() => {
+                    removeReplaceRule(i);
+                  }}
+                >
+                  <IconTrash32 />
+                </IconButton>
+              </div>
+            </Columns>
+            <VerticalSpace space="extraSmall" />
+          </Fragment>
+        ))}
+        <Button onClick={addReplaceRule} fullWidth>
+          Add replace rule
+        </Button>
+      </Disclosure>
+      <Divider />
+      <Disclosure
+        onClick={() => {
+          toggleCurrentView(View.DEV_TOOLS);
+        }}
+        open={currentView === View.DEV_TOOLS}
         title="Dev tools"
       >
-        <Button onClick={reset} danger fullWidth>Reset</Button>
+        <Button onClick={reset} danger fullWidth>
+          Reset
+        </Button>
       </Disclosure>
     </Fragment>
   );

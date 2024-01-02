@@ -233,13 +233,13 @@ const ComponentNodeConfigurator: React.FC<ComponentNodeConfiguratorParams> = ({
                     distinctiveVariantProperties: undefined,
                   });
                 }}
-                options={selection.variantProperties.map(
+                options={Object.keys(selection.variantProperties).map(
                   (variantProperty) =>
                     ({ value: variantProperty as string } as DropdownOption)
                 )}
                 placeholder="Placeholder"
                 value={
-                  selection.variantProperties.includes(
+                  Object.keys(selection.variantProperties).includes(
                     selectionSharedVariantOptions?.sharedVariantProperty ?? ""
                   )
                     ? selectionSharedVariantOptions?.sharedVariantProperty ?? ""
@@ -251,7 +251,7 @@ const ComponentNodeConfigurator: React.FC<ComponentNodeConfiguratorParams> = ({
                   <VerticalSpace space="small" />
                   <Text>Match</Text>
                   <VerticalSpace space="small" />
-                  {selection.variantProperties
+                  {Object.keys(selection.variantProperties)
                     .filter(
                       (variantProperty) =>
                         variantProperty !==
