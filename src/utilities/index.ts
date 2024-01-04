@@ -85,6 +85,7 @@ export function getDefaultMetadata() : IComponentSetMetadata {
     name: "",
     parts: [],
     tokenNameSegments: [],
+    defaults: {},
     replacements: [],
     sharedVariants: [],
   };

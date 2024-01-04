@@ -19,7 +19,6 @@ import {
   Columns,
   Dropdown,
   DropdownOption,
-  IconControlCheckboxMixed12,
   IconButton,
   IconTrash32,
 } from "@create-figma-plugin/ui";
@@ -29,6 +28,7 @@ import DraggableList from "./DraggableList";
 enum View {
   GENERAL,
   TOKEN_NAME_SEGMENTS,
+  DEFAULTS,
   REPLACE,
   DEV_TOOLS,
 }
@@ -92,6 +92,19 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
       ...metadata!,
       replacements
     });
+  }
+
+  const updateDefault = (variantProperty: string, value: string) => {
+    const defaults = {...(metadata?.defaults ?? {})};
+
+    if (defaults[variantProperty]) {
+      defaults[variantProperty] = value;
+    }
+
+    setMetadata({
+      ...metadata!,
+      defaults
+    })
   }
 
   useEffect(() => {
@@ -174,7 +187,7 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
           toggleCurrentView(View.TOKEN_NAME_SEGMENTS);
         }}
         open={currentView === View.TOKEN_NAME_SEGMENTS}
-        title="Token"
+        title="Token Structure"
       >
         <DraggableList
           items={metadata?.tokenNameSegments ?? []}
@@ -185,6 +198,38 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
             });
           }}
         />
+      </Disclosure>
+      <Divider />
+      <Disclosure
+        onClick={() => {
+          toggleCurrentView(View.DEFAULTS);
+        }}
+        open={currentView === View.DEFAULTS}
+        title="Defaults"
+      >
+        <Stack space="extraSmall">
+          {Object.entries(metadata?.defaults ?? {}).map(
+            ([variantProperty, defaultValue]) => (
+              <Fragment>
+              <Text style={{paddingBottom: 5}}>{variantProperty}</Text>
+              <Dropdown
+                width={"20%"}
+                variant="border"
+                value={defaultValue}
+                onChange={(e) => {
+                  updateDefault(variantProperty, e.currentTarget.value);
+                }}
+                options={[
+                  { value: "", text: "(none)" } as DropdownOption,
+                  ...selection.variantProperties[variantProperty].values.map(
+                    (option) => ({ value: option } as DropdownOption)
+                  ),
+                ]}
+              />
+              </Fragment>
+            )
+          )}
+        </Stack>
       </Disclosure>
       <Divider />
       <Disclosure
@@ -204,7 +249,12 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
                   value={rule[0]}
                   onChange={(e) =>
                     updateReplacementRule(
-                      [e.currentTarget.value, selection.variantProperties[e.currentTarget.value].values[0], rule[2]],
+                      [
+                        e.currentTarget.value,
+                        selection.variantProperties[e.currentTarget.value]
+                          .values[0],
+                        rule[2],
+                      ],
                       i
                     )
                   }
@@ -225,15 +275,15 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
                   }
                   options={[
                     { value: "" },
-                    ...selection.variantProperties[rule[0]].values.map(
+                    ...(selection.variantProperties[rule[0]]?.values?.map(
                       (option) => ({ value: option } as DropdownOption)
-                    ),
+                    ) ?? []),
                   ]}
                 />
               </div>
               <div>
                 <Textbox
-                variant="border"
+                  variant="border"
                   value={rule[2]}
                   onChange={(e) =>
                     updateReplacementRule(
