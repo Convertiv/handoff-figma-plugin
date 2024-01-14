@@ -1,4 +1,4 @@
-import { emit, on, showUI } from "@create-figma-plugin/utilities";
+import { emit, getDocumentComponents, getSceneNodeById, on, showUI } from "@create-figma-plugin/utilities";
 import {
   getDefaultMetadata,
   getMetadata,
@@ -7,11 +7,51 @@ import {
   isWithinComponentSet,
   setMetadata,
 } from "./utilities";
-import { IComponentSetMetadata, ISelection } from "./types";
+import { IComponentSetMetadata, IHandoffComponentNode, ISelection, IState } from "./types";
 import {
   NodeMetadataSaveHandler,
+  RequestSelectionChangeHandler,
   SelectionChangeHandler,
+  UIReadyHandler,
 } from "./types/events";
+
+function getCurrentState(): IState {
+  const components = getHandoffComponents(figma.root);
+  const selection = getCurrentPageSelection();
+
+  return {
+    components,
+    selection
+  }
+}
+
+const getHandoffComponents = (node: BaseNode): IHandoffComponentNode[] => {
+  if (node.type === 'COMPONENT_SET') {
+    // Step 3: Retrieving Metadata
+    const metadata = getMetadata<IComponentSetMetadata>(node.id, "settings");
+
+    // Check if the metadata contains the key "exposed"
+    if (metadata && metadata.exposed) {
+      // Return the name of the component set
+      return [{ name: metadata.name, node: { id: node.id, name: node.name } }];
+    }
+  }
+
+  // Initialize an array to store component set names
+  let componentSetNames: IHandoffComponentNode[] = [];
+
+  // Recursively traverse child nodes
+  if ('children' in node) {
+    for (const child of node.children) {
+      // Add the names of component sets to the array
+      const componentNames = getHandoffComponents(child);
+      componentSetNames = componentSetNames.concat(componentNames);
+    }
+  }
+
+  return componentSetNames;
+};
+
 
 function getCurrentPageSelection() {
   return figma.currentPage.selection.length > 0
@@ -71,8 +111,18 @@ export default function () {
     }
   });
 
+  on<UIReadyHandler>("UI_READY", () => {
+    emit<SelectionChangeHandler>("SELECTION_CHANGE", getCurrentState());
+  });
+
+  on<RequestSelectionChangeHandler>("REQUEST_SELECTION_CHANGE", (nodeId) => {
+    const node = getSceneNodeById(nodeId);
+    figma.currentPage.selection = [node];
+    figma.viewport.scrollAndZoomIntoView([node]);
+  });
+
   figma.on("selectionchange", () => {
-    emit<SelectionChangeHandler>("SELECTION_CHANGE", getCurrentPageSelection());
+    emit<SelectionChangeHandler>("SELECTION_CHANGE", getCurrentState());
   });
 
   showUI({

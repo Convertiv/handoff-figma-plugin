@@ -1,23 +1,31 @@
 import { LoadingIndicator, MiddleAlign, render } from "@create-figma-plugin/ui";
-import { on } from "@create-figma-plugin/utilities";
+import { emit, on } from "@create-figma-plugin/utilities";
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { ISelection } from "./types";
+import { ISelection, IState } from "./types";
 import ComponentSetConfigurator from "./components/ComponentSetConfigurator";
 import ComponentNodeConfigurator from "./components/ComponentNodeConfigurator";
+import Overview from "./components/Overview";
+import { UIReadyHandler } from "./types/events";
 
 function Plugin() {
   const [loading, setLoading] = useState<boolean>(true);
-  const [selection, setSelection] = useState<ISelection | null | undefined>();
+  const [state, setState] = useState<IState>();
 
-  const handleSelectionChange = (selection: ISelection[] | undefined) => {
+  const handleSelectionChange = (state: IState) => {
     setLoading(true);
-    setSelection(selection ? selection[0] ?? null : undefined);
+    setState(state);
   };
 
   useEffect(() => {
-    setLoading(false);
-  }, [selection]);
+    emit("UI_READY");
+  }, [])
+
+  useEffect(() => {
+    if (state) {
+      setLoading(false);
+    }
+  }, [state]);
 
   on("SELECTION_CHANGE", handleSelectionChange);
 
@@ -29,24 +37,20 @@ function Plugin() {
     );
   }
 
-  if (selection === undefined) {
-    return <MiddleAlign>Select a node to start.</MiddleAlign>;
+  if (!state) {
+    return <MiddleAlign>There has been a issue loading the figma file state. Please try again later.</MiddleAlign>;
   }
 
-  if (!selection) {
-    return <MiddleAlign>No actions are available for this node.</MiddleAlign>;
+  if (state.selection === undefined || state.selection.length === 0) {
+    return <Overview state={state} />;
   }
-
-  useEffect(() => {
-    console.log("SELECTION CHANGED")
-  }, [selection])
 
   return (
     <Fragment>
-      {selection.type === "COMPONENT_SET" ? (
-        <ComponentSetConfigurator selection={selection} />
+      {state.selection[0].type === "COMPONENT_SET" ? (
+        <ComponentSetConfigurator selection={state.selection[0]} />
       ) : (
-        <ComponentNodeConfigurator selection={selection} />
+        <ComponentNodeConfigurator selection={state.selection[0]} />
       )}
     </Fragment>
   );

@@ -53,7 +53,7 @@ export function setMetadata(nodeId: string, key: string, value: object) {
   }
   // Use setSharedPluginData to store the metadata
   node.setSharedPluginData(pluginNamespace, metadataKey, JSON.stringify(value));
-  console.log(`Metadata "${key}" set for node ${nodeId}:`, value);
+  // console.log(`Metadata "${key}" set for node ${nodeId}:`, value);
 }
 
 export function getMetadata<T>(nodeId: string, key: string): T | undefined {
@@ -70,7 +70,7 @@ export function getMetadata<T>(nodeId: string, key: string): T | undefined {
   }
   // Use getSharedPluginData to get the metadata
   const value = node.getSharedPluginData(pluginNamespace, metadataKey);
-  console.log(`Metadata "${key}" retrieved for node ${nodeId}:`, value);
+  // console.log(`Metadata "${key}" retrieved for node ${nodeId}:`, value);
 
   if (!value || value.length === 0) {
     return undefined;

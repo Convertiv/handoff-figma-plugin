@@ -3,6 +3,16 @@ import { Exportables } from "../constants";
 export type Exportable = typeof Exportables[number];
 export type IVariantPropValueReplacement = [variantProperty: string, find: string, replace: string];
 
+export interface IHandoffComponentNode {
+  name: string;
+  node: { id: string, name: string };
+}
+
+export interface IState {
+  components: IHandoffComponentNode[];
+  selection: ISelection[] | undefined;
+}
+
 export interface ISelection {
   id: string;
   type: SceneNode["type"];
