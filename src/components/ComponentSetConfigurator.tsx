@@ -95,11 +95,7 @@ const ComponentSetConfigurator: React.FC<ComponentSetConfiguratorParams> = ({
   }
 
   const updateDefault = (variantProperty: string, value: string) => {
-    const defaults = {...(metadata?.defaults ?? {})};
-
-    if (defaults[variantProperty]) {
-      defaults[variantProperty] = value;
-    }
+    const defaults = {...(metadata?.defaults ?? {}), [variantProperty]: value};
 
     setMetadata({
       ...metadata!,
