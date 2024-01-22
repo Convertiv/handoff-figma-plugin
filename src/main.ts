@@ -156,7 +156,7 @@ const refreshMetadata = (
     // Construct array of variant props currently used as token name segments
     const tokenNameVariantSegments = metadata.tokenNameSegments
       .map((segment) => {
-        const match = segment.match(/\${Variant\.(\w+)}/);
+        const match = segment.match(/\${Variant\.(\w+\s*\w*)}/);
         return match ? match[1] : null;
       })
       .filter((segment) => segment !== null);
@@ -178,7 +178,7 @@ const refreshMetadata = (
     if (variantPropertiesToRemove.length > 0) {
       metadata.tokenNameSegments = metadata.tokenNameSegments.filter(
         (segment) => {
-          const match = segment.match(/\${Variant\.(\w+)}/);
+          const match = segment.match(/\${Variant\.(\w+\s*\w*)}/);
           return !match || !variantPropertiesToRemove.includes(match[1]);
         }
       );
