@@ -15,8 +15,11 @@ export const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTri
       {...props}
       ref={forwardedRef}
     >
-      {children}
-      <ChevronDownIcon className="AccordionChevron" aria-hidden />
+      <div>
+        <ChevronDownIcon className="AccordionChevron" aria-hidden />
+        {children}
+      </div>
+      <span className="mono">Styles: 12</span>
     </Accordion.Trigger>
   </Accordion.Header>
 ));

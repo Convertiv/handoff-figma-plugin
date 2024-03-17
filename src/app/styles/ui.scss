@@ -1,19 +1,35 @@
+:root, .light, .light-theme {
+	--color-page-background: #F8F8F8;
+}
+
 /* reset */
 button,
 h3 {
-  all: unset;
+	all: unset;
+}
+
+body {
+	margin: 0;
+	font-family: Inter;
+	background-color: #F8F8F8 !important;
+}
+
+body * {
+	box-sizing: border-box;
+}
+
+hr {
+	background-color: #EBEBEB;
 }
 
 .AccordionRoot {
-  border-radius: 6px;
-  width: 300px;
-  background-color: var(--mauve-6);
-  box-shadow: 0 2px 10px var(--black-a4);
+	border-radius: 6px;
+	width: 100%;
 }
 
 .AccordionItem {
-  overflow: hidden;
-  margin-top: 1px;
+	margin-top: 1px;
+	margin-bottom: 12px;
 }
 
 .AccordionItem:first-child {
@@ -30,38 +46,57 @@ h3 {
 .AccordionItem:focus-within {
   position: relative;
   z-index: 1;
-  box-shadow: 0 0 0 2px var(--mauve-12);
 }
 
 .AccordionHeader {
-  display: flex;
+	display: flex;
+	border-radius: 4px;
+	transition: all 0.1s ease-in-out;
+}
+
+.AccordionHeader:hover {
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+	transition: all 0.1s ease-in-out;
 }
 
 .AccordionTrigger {
-  font-family: inherit;
-  background-color: transparent;
-  padding: 0 20px;
-  height: 45px;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--violet-11);
-  box-shadow: 0 1px 0 var(--mauve-6);
-  background-color: white;
+	font-family: inherit;
+	background-color: transparent;
+	padding: 0 20px;
+	height: 45px;
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 12px;
+	line-height: 1;
+	color: #111414;
+	background-color: white;
+	box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.05);
+	border-radius: 4px;
+	transition: all 0.1s ease-in-out;
+	& > div {
+		display: flex;
+		align-items: center;
+		svg {
+			margin-right: 8px;
+		}
+	}
+	.mono {
+		font-family: monospace, 'Courier New', Courier, monospace;
+		color: #A7A7A7;
+	}
 }
 
 .AccordionTrigger:hover {
-  background-color: var(--mauve-2);
+	box-shadow: 0px 4px 7px 0px rgba(0, 0, 0, 0.07);
+	transition: all 0.1s ease-in-out;
 }
 
 .AccordionContent {
-  overflow: hidden;
-  font-size: 15px;
-  color: var(--mauve-11);
-  background-color: var(--mauve-2);
+	overflow: hidden;
+	font-size: 15px;
+	max-width: 375px;
 }
 .AccordionContent[data-state='open'] {
   animation: slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1);
@@ -71,14 +106,14 @@ h3 {
 }
 
 .AccordionContentText {
-  padding: 15px 20px;
+  padding: 15px 20px 0 20px;
 }
 
 .AccordionChevron {
-  color: var(--violet-10);
+  color: #757575;
   transition: transform 300ms cubic-bezier(0.87, 0, 0.13, 1);
 }
-.AccordionTrigger[data-state='open'] > .AccordionChevron {
+.AccordionTrigger[data-state='open'] .AccordionChevron {
   transform: rotate(180deg);
 }
 
@@ -98,4 +133,290 @@ h3 {
   to {
     height: 0;
   }
+}
+
+.SeparatorRoot {
+	background-color: #EBEBEB;
+}
+
+.SeparatorRoot[data-orientation='horizontal'] {
+	height: 1px;
+	width: 100%;
+}
+
+.SeparatorRoot[data-orientation='vertical'] {
+	height: 100%;
+	width: 1px;
+}
+  
+
+h2 {
+	font-size: 16px;
+	font-weight: 500;
+	margin: 0;
+}
+
+p {
+	font-size: 12px;
+	color: #757575;
+	margin: 0;
+}
+
+/* reset */
+button {
+  all: unset;
+}
+
+.CheckboxRoot {
+	background-color: #fff;
+	width: 14px;
+	height: 14px;
+	border-radius: 3px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid #DEDEDE;
+}
+.CheckboxRoot:hover {
+	border: 1px solid #b3b3b3;
+}
+
+.CheckboxRoot:focus {
+	border: 1px dotted #b3b3b3;
+}
+
+.CheckboxIndicator {
+	color: #111414;
+}
+
+.Label {
+	color: #333;
+	padding-left: 10px;
+	font-size: 11px;
+	line-height: 1;
+	user-select: none;
+}
+
+.checkbox-grid {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.checkbox-wrapper {
+	display: flex;
+	align-items: center;
+	margin-bottom: 12px;
+	width: 33%;
+}
+
+.main-wrapper {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.main-wrapper > .rt-Box {
+	flex: 1 1 auto;
+}
+
+.content-split {
+	display: flex;
+	flex-direction: row;
+	& > div:first-child {
+		flex: 1 1 auto;
+	}
+	& > div:last-child {
+		width: 170px;
+		margin-left: 20px;
+	}
+}
+
+
+//////////////////////////////
+// Main Nav
+//////////////////////////////
+
+.rt-TabsRoot .main-nav {
+	display: flex;
+	justify-content: space-between;
+	background-color: #F0EFEF;
+	box-shadow: 0px 3px 8px 0px rgba(0, 0, 0, 0.04) inset;
+	padding: 6px 10px;
+	height: auto;
+	& > div {
+		display: flex;
+		&:first-child .rt-TabsTrigger {
+			padding-left: 0;
+		}
+	}
+
+	.rt-TabsTrigger {
+		height: 32px;
+		transition: all 0.05s ease-in-out;
+	}
+
+	.rt-TabsTriggerInner {
+		color: #757575;
+		font-size: 12px;
+		padding: 4px 10px;
+		border-radius: 4px;
+		img {
+			height: 16px;
+			width: 16px;
+			margin-right: 8px;
+			&.icon-active {
+				position: absolute;
+				left: 10px;
+				opacity: 0;
+				transform: scale(0.5) rotate(-90deg);
+			}
+		}
+	}
+
+	.rt-TabsTrigger:where(:hover) :where(.rt-TabsTriggerInner) {
+		background-color: #e7e7e7;
+		box-shadow: 0px 3px 8px 0px rgba(0, 0, 0, 0.04) inset;
+	}
+
+	.rt-TabsTrigger:where(:active) :where(.rt-TabsTriggerInner) {
+		
+	}
+
+	// Active state of the main nav item
+	.rt-TabsTrigger:where([data-state='active']) .rt-TabsTriggerInner{
+		background-color: #FBFBFB;
+		color: #111414;
+		border: 1px solid #fff;
+    	box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+		transition: all 0.1s ease-in-out;
+		img {
+			transform: scale(0) rotate(170deg);
+			transition: all 0.2s cubic-bezier(0.25, 0.4, 0.55, 1.4);
+			opacity: 0;
+			&.icon-active {
+				opacity: 1;
+				transform: scale(1) rotate(0deg);
+				transition: all 0.2s cubic-bezier(0.25, 0.4, 0.55, 1.4);
+			}
+		}
+	}
+
+	.rt-TabsTrigger:where([data-state='active'])::before {
+		display: none;
+	}
+}
+
+//////////////////////////////
+// Side Nav
+//////////////////////////////
+
+.rt-TabsRoot .side-nav {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: auto;
+	width: 200px;
+	padding: 16px 8px 8px 8px;
+	border-right: 1px solid #EBEBEB;
+
+	.rt-TabsTrigger {
+		padding: 4px 0;
+	}
+
+	// Active state of the side nav item
+	.rt-TabsTrigger:where([data-state='active']) .rt-TabsTriggerInner{
+		background-color: #F3F3F3;
+		color: #111414;
+		border: 1px solid #E7E7E7;
+		border-bottom: 1px solid #DCDCDC;
+		padding-left: 16px;
+	}
+
+	.rt-TabsTrigger:where([data-state='active'])::before {
+		display: none;
+	}
+
+	.rt-TabsTriggerInner {
+		width: 100%;
+		color: #757575;
+		font-size: 12px;
+		padding: 7px 14px;
+		border-radius: 4px;
+		transition: all 0.05s ease-in-out;
+		justify-content: start;
+	}
+
+	.side-nav__bottom {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		border-top: 1px solid #EBEBEB;
+		padding: 20px;
+		p {
+			white-space: break-spaces;
+			line-height: 1.5;
+    		margin-bottom: 4px;
+		}
+	}
+
+	a {
+		color: #0372E1;
+		text-decoration: none;
+		font-size: 12px;
+	}
+
+	& + div {
+		flex: 1 1 auto;
+		padding: 24px;
+		max-width: 615px;
+	}
+
+}
+
+.main-content {
+	display: flex;
+	height: 100%;
+	.content-glow {
+		position: fixed;
+		bottom: -40%;
+		left: 0;
+		z-index: -1;
+		width: 400px;
+		height: 400px;
+		background: #EDEBE7;
+		filter: blur(50px);
+	}
+}
+
+//////////////////////////////
+// Drag & Drop
+//////////////////////////////
+
+.drag-and-drop {
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		li {
+			border-radius: 4px;
+			font-family: monospace, 'Courier New', Courier, monospace;
+			border: 0.7px dashed #CACACA;
+			box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
+			background-color: #fff;
+			margin-bottom: 11px;
+			.checkbox-wrapper {
+				margin-bottom: 0;
+				padding: 6px 10px;
+			}
+		}
+	}
+}
+
+span.drag-handle {
+	position: absolute;
+	right: 10px;
+	width: 12px;
+	height: 12px;
+	background-color: black;
 }
