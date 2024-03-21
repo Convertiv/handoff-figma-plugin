@@ -1,23 +1,23 @@
 import '@radix-ui/themes/styles.css';
 
 import React from 'react';
-// import logo from '../assets/logo.svg';
-import circleQuestionmarkIcon from '../assets/icons/circle-questionmark.svg';
-import circleQuestionmarkFilledIcon from '../assets/icons/circle-questionmark-filled.svg';
-import cubeIcon from '../assets/icons/cube.svg';
-import cubeFilledIcon from '../assets/icons/cube-filled.svg';
-import gridIcon from '../assets/icons/grid.svg';
-import gridFilledIcon from '../assets/icons/grid-filled.svg';
-import settingsSliderIcon from '../assets/icons/settings-slider.svg';
+// import logo from './assets/logo.svg';
+import { ReactComponent as CircleQuestionmarkIcon } from './assets/icons/circle-questionmark.svg';
+import { ReactComponent as CircleQuestionmarkFilledIcon } from './assets/icons/circle-questionmark-filled.svg';
+import { ReactComponent as CubeIcon } from './assets/icons/cube.svg';
+import { ReactComponent as CubeFilledIcon } from './assets/icons/cube-filled.svg';
+import { ReactComponent as GridIcon } from './assets/icons/grid.svg';
+import { ReactComponent as GridFilledIcon } from './assets/icons/grid-filled.svg';
+import { ReactComponent as SettingsSliderIcon } from './assets/icons/settings-slider.svg';
 import { Theme, Tabs, Box } from '@radix-ui/themes';
 import SettingsView from './views/settings';
 import HelpView from './views/help';
 import FoundationsView from './views/foundations';
 import ComponentsView from './views/components';
 
-import '../styles/ui.scss';
+import './styles/ui.scss';
 
-const App: React.FunctionComponent = () => {
+const Plugin: React.FunctionComponent = () => {
 
   React.useEffect(() => {
     // This is how we read messages sent from the plugin controller
@@ -34,12 +34,12 @@ const App: React.FunctionComponent = () => {
       <Tabs.Root defaultValue="components" className="main-wrapper">
         <Tabs.List className="main-nav">
           <div>
-            <Tabs.Trigger value="components"><img src={cubeIcon} /><img className="icon-active" src={cubeFilledIcon} />Components</Tabs.Trigger>
-            <Tabs.Trigger value="foundations"><img src={gridIcon} /><img className="icon-active" src={gridFilledIcon} />Foundations</Tabs.Trigger>
+            <Tabs.Trigger value="components"><CubeIcon /><CubeFilledIcon className="icon-active" />Components</Tabs.Trigger>
+            <Tabs.Trigger value="foundations"><GridIcon /><GridFilledIcon className="icon-active" />Foundations</Tabs.Trigger>
           </div>
           <div>
-						<Tabs.Trigger value="help"><img src={circleQuestionmarkIcon} /><img className="icon-active" src={circleQuestionmarkFilledIcon} />Help</Tabs.Trigger>
-						<Tabs.Trigger value="settings"><img src={settingsSliderIcon} />Settings</Tabs.Trigger>
+						<Tabs.Trigger value="help"><CircleQuestionmarkIcon /><CircleQuestionmarkFilledIcon className="icon-active" />Help</Tabs.Trigger>
+						<Tabs.Trigger value="settings"><SettingsSliderIcon />Settings</Tabs.Trigger>
           </div>
         </Tabs.List>
 
@@ -62,4 +62,4 @@ const App: React.FunctionComponent = () => {
   );
 };
 
-export default App;
+export default Plugin;
