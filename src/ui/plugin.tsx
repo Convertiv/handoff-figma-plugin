@@ -10,10 +10,10 @@ import gridIcon from '../assets/icons/grid.svg';
 import gridFilledIcon from '../assets/icons/grid-filled.svg';
 import settingsSliderIcon from '../assets/icons/settings-slider.svg';
 import { Theme, Tabs, Box } from '@radix-ui/themes';
-import SettingsView from '../views/settings';
-import HelpView from '../views/help';
-import FoundationsView from '../views/foundations';
-import ComponentsView from '../views/components';
+import SettingsView from './views/settings';
+import HelpView from './views/help';
+import FoundationsView from './views/foundations';
+import ComponentsView from './views/components';
 
 import '../styles/ui.scss';
 
