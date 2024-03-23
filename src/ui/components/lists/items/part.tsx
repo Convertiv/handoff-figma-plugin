@@ -1,17 +1,25 @@
-import React, { forwardRef } from "react";
+import React, { ElementRef, forwardRef } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
+import { IComponentPart } from "../../../../common/types";
 
-export const PartListItem: React.FunctionComponent = forwardRef(() => {
+export type IPartListItemProps = {
+  part: IComponentPart;
+};
+
+export const PartListItem: React.FunctionComponent<IPartListItemProps> = forwardRef<
+  ElementRef<typeof Accordion.Item>,
+  IPartListItemProps
+>(({ part }, forwardedRef) => {
   return (
-    <Accordion.Item className="AccordionItem" value="item-1">
+    <Accordion.Item className="AccordionItem" value="item-1" ref={forwardedRef}>
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
           <div>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
-            Label
+            {part.name}
           </div>
           <span className="mono">Styles: 12</span>
         </Accordion.Trigger>

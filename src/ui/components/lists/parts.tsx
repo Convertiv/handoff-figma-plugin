@@ -1,16 +1,24 @@
-import React, { forwardRef } from 'react';
+import React from 'react';
 import PartListItem from './items/part';
 import * as Accordion from '@radix-ui/react-accordion';
+import { IComponentPart } from '../../../common/types';
 
-export const PartsList: React.FunctionComponent = forwardRef(() => {
+export type IPartsListProps = {
+  parts: IComponentPart[];
+};
+
+export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts }) => {
+  console.log("parts", parts);
   return (
     <div>
       <p style={{ marginBottom: '12px' }}>Parts</p>
       <Accordion.Root className="AccordionRoot" type="single" defaultValue="item-1" collapsible>
-        <PartListItem />
+        {parts.map((part) => (
+          <PartListItem part={part} key={part.name}/>
+        ))}
       </Accordion.Root>
     </div>
   );
-});
+};
 
 export default PartsList;
