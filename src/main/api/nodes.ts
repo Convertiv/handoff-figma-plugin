@@ -50,7 +50,7 @@ export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {
     // Check if the metadata contains the key "exposed"
     if (metadata && metadata.exposed) {
       // Return the name of the component set
-      return [{ name: metadata.name, node: { id: node.id, name: node.name } }];
+      return [{ name: metadata.name, node: { id: node.id, name: node.name }, metadata }];
     }
   }
 

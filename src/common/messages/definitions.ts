@@ -18,3 +18,6 @@ export const saveNodeMetadata =
   createFigmaMessageDefinition<{ node: any, metadata: any }>("SAVE_NODE_METADATA");
 
 export const pingMain = createFigmaRpcDefinition<{ ask: string }, { reply: string }>("PING_MAIN");
+
+export const getMetadataFromMain = createFigmaRpcDefinition<{ nodeId: string, key: string }, { metadata: any }>("GET_METADATA_FROM_MAIN");
+export const getHandoffComponentsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_HANDOFF_COMPONENTS_FROM_MAIN");
