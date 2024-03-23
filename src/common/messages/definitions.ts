@@ -8,6 +8,9 @@ export const uiReady =
 export const closePlugin =
   createFigmaMessageDefinition("CLOSE_PLUGIN");
 
+export const documentChanged =
+  createFigmaMessageDefinition<null>("DOCUMENT_CHANGED");
+
 export const selectionChanged = 
   createFigmaMessageDefinition<{ components: IHandoffComponentNode[], selection: ISelection[] }>("SELECTION_CHANGED");
 

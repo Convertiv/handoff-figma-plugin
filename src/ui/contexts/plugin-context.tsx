@@ -1,12 +1,14 @@
 import React, { createContext, useEffect, useState } from "react";
 import { IHandoffComponentNode, ISelection } from "../../common/types";
 import { figmaMessages } from "../../common/messages/bus";
-import { getHandoffComponentsFromMain, selectionChanged } from "../../common/messages/definitions";
+import { documentChanged, getHandoffComponentsFromMain, selectionChanged } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
 
 interface IPluginContextProps {
   components: IHandoffComponentNode[];
-  selection?: ISelection[];
+  selection: ISelection[];
+  hasLoaded: boolean;
+  isDirty: boolean;
 }
 
 interface IPluginContextProviderProps {
@@ -16,39 +18,48 @@ interface IPluginContextProviderProps {
 export const PluginContext = createContext<IPluginContextProps | undefined>(undefined);
 
 export const PluginContextProvider: React.FunctionComponent<IPluginContextProviderProps> = ({ children }) => {
-  const [contextValue, setContextValue] = useState<IPluginContextProps>({
-    components: [],
-    selection: []
-  });
+  const [components, setComponents] = useState<IHandoffComponentNode[]>([]);
+  const [selection, setSelection] = useState<ISelection[]>([]);
+  const [hasLoaded, setHasLoaded] = useState<boolean>(false);
+  const [isDirty, setIsDirty] = useState<boolean>(true);
 
-  // Initialize with components from main
+
+  // Initialize with components from main and update when "dirty" 
   useEffect(() => {
     const getComponents = async () => {
       try {
         const components = await FigmaRpc.call(getHandoffComponentsFromMain);
-        setContextValue((prevContextValue) => ({
-          ...prevContextValue,
-          components
-        }));
+        setComponents(components);
+        setHasLoaded(true);
+        setIsDirty(false);
       } catch (error) {
         console.error("Failed to get components from main", error);
       }
     };
 
-    getComponents();
-  }, []);
+    if (isDirty) {
+      getComponents();
+    }
+  }, [isDirty]);
 
-  figmaMessages.subscribe(selectionChanged, ({ components, selection }) => {
-    setContextValue((prevContextValue) => ({
-      ...prevContextValue,
-      components,
-      selection
-    }));
+  figmaMessages.subscribe(documentChanged, () => {
+    setIsDirty(true);
+  });
+
+  figmaMessages.subscribe(selectionChanged, ({ selection }) => {
+    setSelection(selection);
   });
 
   useEffect(() => {
-    console.log('Selection changed:', contextValue.selection);
-  }, [contextValue.selection]);
+    console.log('Selection changed:', selection);
+  }, [selection]);
+
+  const contextValue: IPluginContextProps = {
+    components,
+    selection,
+    hasLoaded,
+    isDirty,
+  };
 
   return (
     <PluginContext.Provider value={contextValue}>

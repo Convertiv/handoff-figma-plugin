@@ -1,6 +1,6 @@
 import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
-import { changeSelection, closePlugin, getComponentSetsFromMain, getHandoffComponentsFromMain, pingMain, selectionChanged } from "../common/messages/definitions";
+import { changeSelection, closePlugin, documentChanged, getComponentSetsFromMain, getHandoffComponentsFromMain, pingMain, selectionChanged } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
 import { getCurrentState } from "./api/figma";
 import { getComponentSets, getHandoffComponents } from "./api/nodes";
@@ -9,9 +9,20 @@ function initPlugin() {
   figma.showUI(__html__, config.windowDimensions);
   registerCommands();
   registerRpcHandlers();
+  registerFigmaEventHandlers();
+}
 
+function registerFigmaEventHandlers() {
   figma.on("selectionchange", () => {
     figmaMessages.publish(selectionChanged(getCurrentState()));
+  });
+
+  figma.on("documentchange", () => {
+    figmaMessages.publish(documentChanged(null));
+  });
+
+  figma.on("stylechange", () => {
+    console.log("Style changed");
   });
 }
 
