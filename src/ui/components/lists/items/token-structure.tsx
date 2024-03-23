@@ -1,18 +1,39 @@
-import React, { forwardRef } from "react";
+import React, { ElementRef, forwardRef, useMemo } from "react";
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 
-export const TokenStructureItem: React.FunctionComponent = forwardRef(() => {
+export interface ITokenStructureItemProps extends React.HTMLAttributes<HTMLDivElement> {
+  token: string;
+};
+
+// Normalize token name. Examples:
+// "${Component}" => "Component"
+// "${Variant.Type}" => "Type"
+const normalizeTokenName = (token: string) => {
+  let name = token.replace(/\${.*?(.*?)}/, '$1');
+  // if name has a period, get the last part
+  if (name.includes('.')) {
+    name = name.split('.').pop() as string;
+  }
+  return name;
+};
+
+export const TokenStructureItem: React.FunctionComponent<ITokenStructureItemProps> = forwardRef<
+ElementRef<typeof Checkbox.Root>,
+ITokenStructureItemProps
+>(({ token }, forwardedRef) => {
+  const tokenName = useMemo(() => normalizeTokenName(token), [token]);
+
   return (
     <li>
       <div className="checkbox-wrapper">
-        <Checkbox.Root className="CheckboxRoot" defaultChecked id="component">
+        <Checkbox.Root className="CheckboxRoot" defaultChecked id={tokenName} ref={forwardedRef}>
           <Checkbox.Indicator className="CheckboxIndicator">
             <CheckIcon />
           </Checkbox.Indicator>
         </Checkbox.Root>
-        <label className="Label" htmlFor="component">
-          component
+        <label className="Label" htmlFor={tokenName}>
+          {tokenName}
         </label>
         <span className="drag-handle"></span>
       </div>

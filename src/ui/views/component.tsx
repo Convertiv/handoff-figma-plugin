@@ -16,7 +16,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
       <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
       <div className="content-split">
         <PartsList parts={component.metadata.parts} />
-        <TokenStructuresList />
+        <TokenStructuresList tokensNameList={component.metadata.tokenNameSegments}/>
       </div>
     </>    
   );
