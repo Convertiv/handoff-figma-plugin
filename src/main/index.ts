@@ -1,26 +1,37 @@
-figma.showUI(__html__, { width: 815, height: 520 });
+import config from "../common/config";
+import figmaMessages from "../common/messages/bus";
+import { changeSelection, closePlugin, pingMain, selectionChanged } from "../common/messages/definitions";
+import { FigmaRpc } from "../common/messages/rpc";
+import { getCurrentState } from "./api/figma";
 
-figma.ui.onmessage = (msg) => {
-  if (msg.type === 'create-rectangles') {
-    const nodes = [];
+function initPlugin() {
+  figma.showUI(__html__, config.windowDimensions);
+  registerCommands();
+  registerRpcHandlers();
 
-    for (let i = 0; i < msg.count; i++) {
-      const rect = figma.createRectangle();
-      rect.x = i * 150;
-      rect.fills = [{ type: 'SOLID', color: { r: 1, g: 0.5, b: 0 } }];
-      figma.currentPage.appendChild(rect);
-      nodes.push(rect);
-    }
+  figma.on("selectionchange", () => {
+    figmaMessages.publish(selectionChanged(getCurrentState()));
+  });
+}
 
-    figma.currentPage.selection = nodes;
-    figma.viewport.scrollAndZoomIntoView(nodes);
+function registerCommands() {
+  figmaMessages.subscribe(closePlugin, () => figma.closePlugin());
+  
+  figmaMessages.subscribe(changeSelection, ({ node }) => {
+    // const node = getSceneNodeById(node.id);
+    figma.currentPage.selection = [node];
+    figma.viewport.scrollAndZoomIntoView([node]);
+  });
+}
 
-    // This is how figma responds back to the ui
-    figma.ui.postMessage({
-      type: 'create-rectangles',
-      message: `Created ${msg.count} Rectangles`,
-    });
-  }
+function registerRpcHandlers() {
+  FigmaRpc.handle(pingMain, (params) => {
+    console.log(params);
+  
+    return {
+      reply: "Pong"
+    };
+  });
+}
 
-  figma.closePlugin();
-};
+initPlugin();
