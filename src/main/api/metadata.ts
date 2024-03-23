@@ -1,5 +1,6 @@
 import config from "../../common/config";
 import { IComponentSetMetadata } from "../../common/types";
+import { isComponentSet } from "./nodes";
 
 export function setMetadata(nodeId: string, key: string, value: object) {
   // Create a unique key for each piece of metadata
@@ -18,24 +19,23 @@ export function setMetadata(nodeId: string, key: string, value: object) {
   // console.log(`Metadata "${key}" set for node ${nodeId}:`, value);
 }
 
-export function getMetadata<T>(nodeId: string, key: string): T | undefined {
+export function getMetadata(nodeId: string, key: string): IComponentSetMetadata {
   // Create a unique key for each piece of metadata
   const metadataKey = `node_${nodeId}_${key}`;
   // Get the node by the given id
   const node = figma.getNodeById(nodeId);
   // Short circuit if node does not exist
-  if (!node) {
-    console.error(
+  if (!node || !isComponentSet(node)) {
+    throw new Error(
       `Unable to get metadata for node ${nodeId} (reason: Node was not found).`
     );
-    return;
   }
   // Use getSharedPluginData to get the metadata
   const value = node.getSharedPluginData(config.pluginNamespace, metadataKey);
   // console.log(`Metadata "${key}" retrieved for node ${nodeId}:`, value);
 
   if (!value || value.length === 0) {
-    return undefined;
+    return getDefaultMetadata();
   }
 
   return JSON.parse(value);

@@ -45,12 +45,20 @@ export function isComponentSet(node: BaseNode): node is ComponentSetNode {
 export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {
   if (isComponentSet(node)) {
     // Step 3: Retrieving Metadata
-    const metadata = getMetadata<IComponentSetMetadata>(node.id, "settings");
+    const metadata = getMetadata(node.id, "settings");
 
     // Check if the metadata contains the key "exposed"
     if (metadata && metadata.exposed) {
       // Return the name of the component set
-      return [{ name: metadata.name, node: { id: node.id, name: node.name }, metadata }];
+      return [{
+        name: metadata.name,
+        description: node.description,
+        node: {
+          id: node.id,
+          name: node.name
+        },
+        metadata,
+      }];
     }
   }
 

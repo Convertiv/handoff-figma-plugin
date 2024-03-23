@@ -5,6 +5,7 @@ export type IVariantPropValueReplacement = [variantProperty: string, find: strin
 
 export interface IHandoffComponentNode {
   name: string;
+  description?: string;
   node: { id: string, name: string };
   metadata: IComponentSetMetadata;
 }

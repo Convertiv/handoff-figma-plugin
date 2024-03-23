@@ -20,7 +20,7 @@ export function getCurrentPageSelection() {
 
           const path = getPathRelativeToComponentSet(selectedNode);
           const metadata =
-            getMetadata<IComponentSetMetadata>(
+            getMetadata(
               componentSetNode.id,
               "settings"
             ) ?? getDefaultMetadata();
