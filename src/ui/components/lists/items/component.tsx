@@ -16,7 +16,7 @@ IComponentItemProps
   return (
     <li>
       <div className="checkbox-wrapper">
-        <Checkbox.Root className="CheckboxRoot" checked={checked} id={component.node.id} ref={forwardedRef} onClick={(event) => {
+        <Checkbox.Root className="CheckboxRoot" checked={checked} id={component.id} ref={forwardedRef} onClick={(event) => {
           if (clickHandler) {
             clickHandler(event, component);
           }
@@ -25,7 +25,7 @@ IComponentItemProps
             <CheckIcon />
           </Checkbox.Indicator>
         </Checkbox.Root>
-        <label className="Label" htmlFor={component.node.id}>
+        <label className="Label" htmlFor={component.id}>
           {component.name}
         </label>
       </div>

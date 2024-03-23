@@ -3,10 +3,8 @@ export const Exportables = ['BACKGROUND', 'BORDER', 'SPACING', 'TYPOGRAPHY', 'FI
 export type Exportable = typeof Exportables[number];
 export type IVariantPropValueReplacement = [variantProperty: string, find: string, replace: string];
 
-export interface IHandoffComponentNode {
+export interface IHandoffComponentNode extends Pick<ComponentSetNode, "variantGroupProperties" | "id" | "name" | "description">{
   name: string;
-  description?: string;
-  node: { id: string, name: string };
   metadata: IComponentSetMetadata;
 }
 

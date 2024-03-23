@@ -1,5 +1,5 @@
 import { IComponentSetMetadata, IHandoffComponentNode } from "../../common/types";
-import { getMetadata } from "./metadata";
+import { getHandoffMetadata, getMetadata } from "./metadata";
 
 export function getParentComponentSetNode(node: BaseNode) {
   let parent = node.parent;
@@ -51,16 +51,15 @@ export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {
 export function getComponentSets(node: BaseNode): IHandoffComponentNode[] {
   let componentSets: IHandoffComponentNode[] = [];
   if (isComponentSet(node)) {
-    const metadata = getMetadata(node.id, "settings");
-    console.log("name of the node", node.name, metadata.name);
+    const metadata = getHandoffMetadata(node);
+    
     componentSets.push({
+      ...node,
+      metadata,
+      id: node.id,
       name: metadata.name? metadata.name : node.name,
       description: node.description,
-      node: {
-        id: node.id,
-        name: node.name
-      },
-      metadata,
+      variantGroupProperties: node.variantGroupProperties,
     });
   }
 

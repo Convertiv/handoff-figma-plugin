@@ -1,42 +1,38 @@
-import { IComponentSetMetadata, ISelection, IState } from "../../common/types";
-import { getMetadata, getDefaultMetadata, refreshMetadata } from "./metadata";
+import { ISelection, IState } from "../../common/types";
+import { getHandoffMetadata } from "./metadata";
 import { getHandoffComponents, getParentComponentSetNode, getPathRelativeToComponentSet, isComponentSet, isWithinComponentSet } from "./nodes";
 
 export function getCurrentPageSelection() {
-  return figma.currentPage.selection.length > 0
-    ? figma.currentPage.selection
-        .filter(
-          (selectedNode) =>
-            isComponentSet(selectedNode) ||
-            isWithinComponentSet(selectedNode)
-        )
-        .map((selectedNode) => {
-          const componentSetNode =
-            isComponentSet(selectedNode)
-              ? selectedNode
-              : getParentComponentSetNode(selectedNode)!;
+  if (figma.currentPage.selection.length > 0) {
+    return figma.currentPage.selection
+      .filter(
+        (selectedNode) =>
+          isComponentSet(selectedNode) ||
+          isWithinComponentSet(selectedNode)
+      )
+      .map((selectedNode) => {
+        const componentSetNode =
+          isComponentSet(selectedNode)
+            ? selectedNode
+            : getParentComponentSetNode(selectedNode)!;
 
-          const variantProperties = componentSetNode.variantGroupProperties;
+        const variantProperties = componentSetNode.variantGroupProperties;
 
-          const path = getPathRelativeToComponentSet(selectedNode);
-          const metadata =
-            getMetadata(
-              componentSetNode.id,
-              "settings"
-            ) ?? getDefaultMetadata();
+        const path = getPathRelativeToComponentSet(selectedNode);
+        const metadata = getHandoffMetadata(componentSetNode);
 
-          refreshMetadata(metadata, variantProperties);
-
-          return {
-            id: selectedNode.id,
-            type: selectedNode.type,
-            name: selectedNode.name,
-            path,
-            variantProperties,
-            metadata,
-          } as ISelection;
-        })
-    : undefined;
+        return {
+          id: selectedNode.id,
+          type: selectedNode.type,
+          name: selectedNode.name,
+          path,
+          variantProperties,
+          metadata,
+        } as ISelection;
+      });
+  } else {
+    return undefined;
+  }
 }
 
 export function getCurrentState(): IState {
