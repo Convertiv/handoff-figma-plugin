@@ -19,11 +19,6 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
 >(({ part }, forwardedRef) => {
   console.log(part.definitions);
 
-
-
-  // const isChecked = (exportable) => {
-  //   return part.definitions;
-  // }
   return (
     <Accordion.Item className="AccordionItem" value="item-1" ref={forwardedRef}>
       <Accordion.Header className="AccordionHeader">
