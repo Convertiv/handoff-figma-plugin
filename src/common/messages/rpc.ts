@@ -66,7 +66,7 @@ export class FigmaRpc {
       } catch (error) {
         figmaMessages.publish(definition.response({ id: message.id, error: error.message }));
       }
-    });
+    }, true);
   }
 
   /**
@@ -87,7 +87,7 @@ export class FigmaRpc {
             resolve(message.result);
           }
         }
-      });
+      }, true);
 
       figmaMessages.publish(definition.request({ id, params }));
     });

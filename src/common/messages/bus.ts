@@ -5,6 +5,8 @@ export type FigmaMessage<T extends object = any> = {
   payload: T
 }
 
+type Handler<M extends FigmaMessage = FigmaMessage> = ((payload: M["payload"]) => void);
+
 /**
  * Defines a message type from the TS type and the message type passed to its return function
  * This definition is used when subscribing or publishing a message type
@@ -31,7 +33,8 @@ export type FigmaMessageDefinition<T extends object = any> = ReturnType<typeof c
  * FigmaMessage.publish(urlChangedMessage({ url: "https://github.com" }));
  */
 export class FigmaMessageBus {
-  private subscribers: Record<string, ((payload: FigmaMessage["payload"]) => void)[]> = {};
+  private subscribers: Record<string, Handler[]> = {};
+  private onceSubscribers: Handler[] = [];
   private runningContext = typeof window === 'undefined' ? 'main' : 'ui';
   private publisher: (message: FigmaMessage["payload"]) => void;
 
@@ -96,8 +99,14 @@ export class FigmaMessageBus {
    */
   private handleMessage<T extends object = any>(message: FigmaMessage<T>): void {
     const handlers = this.subscribers[message.type]
+    console.log('handlers', handlers);
     if (handlers) {
-      handlers.forEach(handler => handler(message.payload))
+      handlers.forEach(handler => {
+        handler(message.payload)
+        if (this.onceSubscribers.includes(handler)) {
+          this.subscribers[message.type] = this.subscribers[message.type].filter(h => h !== handler)
+        }
+      });
     }
   }
 
@@ -124,13 +133,18 @@ export class FigmaMessageBus {
    */
   subscribe<T extends object = any, C extends FigmaMessageDefinition<T> = any>(
     definition: C,
-    handler: (payload: ReturnType<C>["payload"]) => void): void
+    handler: Handler<ReturnType<C>>,
+    once?: boolean): void
   {
     const message = definition({} as any); // We just care about the type to tie the handler in
     if (!this.subscribers[message.type]) {
       this.subscribers[message.type] = []
     }
     this.subscribers[message.type].push(handler)
+
+    if (once) {
+      this.onceSubscribers.push(handler);
+    }
   }
 
   /**
