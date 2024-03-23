@@ -1,18 +1,18 @@
 import { IComponentSetMetadata, ISelection, IState } from "../../common/types";
 import { getMetadata, getDefaultMetadata, refreshMetadata } from "./metadata";
-import { getHandoffComponents, getParentComponentSetNode, getPathRelativeToComponentSet, isWithinComponentSet } from "./nodes";
+import { getHandoffComponents, getParentComponentSetNode, getPathRelativeToComponentSet, isComponentSet, isWithinComponentSet } from "./nodes";
 
 export function getCurrentPageSelection() {
   return figma.currentPage.selection.length > 0
     ? figma.currentPage.selection
         .filter(
           (selectedNode) =>
-            selectedNode.type === "COMPONENT_SET" ||
+            isComponentSet(selectedNode) ||
             isWithinComponentSet(selectedNode)
         )
         .map((selectedNode) => {
           const componentSetNode =
-            selectedNode.type === "COMPONENT_SET"
+            isComponentSet(selectedNode)
               ? selectedNode
               : getParentComponentSetNode(selectedNode)!;
 
@@ -42,7 +42,7 @@ export function getCurrentPageSelection() {
 export function getCurrentState(): IState {
   const components = getHandoffComponents(figma.root);
   const selection = getCurrentPageSelection();
-
+  console.log("Current state:", { components, selection });
   return {
     components,
     selection

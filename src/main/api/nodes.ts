@@ -5,7 +5,7 @@ export function getParentComponentSetNode(node: BaseNode) {
   let parent = node.parent;
 
   while (parent) {
-    if (parent.type === "COMPONENT_SET") {
+    if (isComponentSet(parent)) {
       return parent;
     }
     parent = parent.parent;
@@ -20,12 +20,12 @@ export function getPathRelativeToComponentSet(node: BaseNode): string {
 
   while (
     currentNode &&
-    currentNode.type !== "COMPONENT_SET" &&
+    !isComponentSet(currentNode) &&
     currentNode.parent
   ) {
     path = path !== "" ? ` > ${path}` : path;
     path =
-      currentNode.parent.type === "COMPONENT_SET"
+      isComponentSet(currentNode.parent)
         ? `$${path}`
         : `${currentNode.type}[name="${currentNode.name}"]${path}`;
     currentNode = currentNode.parent;
@@ -38,8 +38,12 @@ export function isWithinComponentSet(node: BaseNode): boolean {
   return !!getParentComponentSetNode(node);
 }
 
+export function isComponentSet(node: BaseNode): node is ComponentSetNode {
+  return node.type === "COMPONENT_SET";
+}
+
 export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {
-  if (node.type === 'COMPONENT_SET') {
+  if (isComponentSet(node)) {
     // Step 3: Retrieving Metadata
     const metadata = getMetadata<IComponentSetMetadata>(node.id, "settings");
 
