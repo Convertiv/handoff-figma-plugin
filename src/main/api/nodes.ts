@@ -43,36 +43,32 @@ export function isComponentSet(node: BaseNode): node is ComponentSetNode {
 }
 
 export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {
-  if (isComponentSet(node)) {
-    // Step 3: Retrieving Metadata
-    const metadata = getMetadata(node.id, "settings");
+  const componentSets = getComponentSets(node).filter((componentSet) => componentSet.metadata.exposed);
 
-    // Check if the metadata contains the key "exposed"
-    if (metadata && metadata.exposed) {
-      // Return the name of the component set
-      return [{
-        name: metadata.name,
-        description: node.description,
-        node: {
-          id: node.id,
-          name: node.name
-        },
-        metadata,
-      }];
-    }
+  return componentSets;
+};
+
+export function getComponentSets(node: BaseNode): IHandoffComponentNode[] {
+  let componentSets: IHandoffComponentNode[] = [];
+  if (isComponentSet(node)) {
+    const metadata = getMetadata(node.id, "settings");
+    console.log("name of the node", node.name, metadata.name);
+    componentSets.push({
+      name: metadata.name? metadata.name : node.name,
+      description: node.description,
+      node: {
+        id: node.id,
+        name: node.name
+      },
+      metadata,
+    });
   }
 
-  // Initialize an array to store component set names
-  let componentSetNames: IHandoffComponentNode[] = [];
-
-  // Recursively traverse child nodes
   if ('children' in node) {
     for (const child of node.children) {
-      // Add the names of component sets to the array
-      const componentNames = getHandoffComponents(child);
-      componentSetNames = componentSetNames.concat(componentNames);
+      const childComponentSets = getComponentSets(child);
+      componentSets = componentSets.concat(childComponentSets);
     }
   }
-
-  return componentSetNames;
-};
+  return componentSets;
+}
