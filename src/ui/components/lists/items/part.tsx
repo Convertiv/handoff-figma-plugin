@@ -5,8 +5,9 @@ import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { IComponentPart } from "../../../../common/types";
 import { Exportables } from "../../../../common/types";
+import { slugify } from "../../../utils";
 
-export type IPartListItemProps = {
+export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
   part: IComponentPart;
 };
 
@@ -17,9 +18,8 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
 >(({ part }, forwardedRef) => {
-
   return (
-    <Accordion.Item className="AccordionItem" value="item-1" ref={forwardedRef}>
+    <Accordion.Item className="AccordionItem" value={slugify(part.name)} ref={forwardedRef}>
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
           <div>
@@ -33,21 +33,22 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
         <div className="AccordionContentText">
           <div className="checkbox-grid">
             {part.definitions.map((definition) => (
-              Exportables.map((exportable) => (
-                <div className="checkbox-wrapper">
-                <Checkbox.Root
-                  className="CheckboxRoot"
-                  defaultChecked={definition.export.includes(exportable)}
-                  id={`${exportable}`}
-                >
-                  <Checkbox.Indicator className="CheckboxIndicator">
-                    <CheckIcon />
-                  </Checkbox.Indicator>
-                </Checkbox.Root>
-                <label className="Label" htmlFor={`${exportable}`}>
-                  {capitalize(exportable)}
-                </label>
-              </div>
+              Exportables.map((exportable, index) => (
+                <div className="checkbox-wrapper" key={index}>
+                  <Checkbox.Root
+                    className="CheckboxRoot"
+                    defaultChecked={definition.export.includes(exportable)}
+                    value={exportable}
+                    id={`${slugify(part.name)}-${exportable}-${index}`}
+                  >
+                    <Checkbox.Indicator className="CheckboxIndicator">
+                      <CheckIcon />
+                    </Checkbox.Indicator>
+                  </Checkbox.Root>
+                  <label className="Label" htmlFor={`${slugify(part.name)}-${exportable}-${index}`}>
+                    {capitalize(exportable)}
+                  </label>
+                </div>
               ))
             ))}
           </div>

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Tabs } from '@radix-ui/themes';
 import ComponentView from './component';
 import { usePluginContext } from '../contexts/plugin-context';
+import { slugify } from '../utils';
 
 
 export interface ComponentsViewProps {
@@ -9,13 +10,6 @@ export interface ComponentsViewProps {
 
 export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () => {
   const { components, selection } = usePluginContext();
-
-  const slugify = (text: string) => {
-    return text
-      .toLowerCase()
-      .replace(/ /g, '-')
-      .replace(/[^\w-]+/g, '');
-  };
 
   return (
     <Tabs.Root orientation="vertical" className="main-content" defaultValue="alerts">
