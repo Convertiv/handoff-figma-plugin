@@ -3,32 +3,76 @@ import { Tabs } from '@radix-ui/themes';
 import ComponentView from './component';
 import { usePluginContext } from '../contexts/plugin-context';
 import { slugify } from '../utils';
+import AddComponentView from './add-component';
 
 
 export interface ComponentsViewProps {
 }
 
 export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () => {
+  const [addingComponent, setAddingComponent] = React.useState(false);
+  const [tabValue, setTabValue] = React.useState('');
   const { components, selection } = usePluginContext();
 
+  // Initialize views on mount
+  // Open first component if there are any, otherwise open add component view
+  // TODO: component mounts while components aren't fetched yet.
+  useEffect(() => {
+    if (components.length > 0) {
+      setTabValue(slugify(components[0].name));
+    } else {
+      setAddingComponent(true);
+    }
+  }, []);
+
+  // Switch view to add component
+  const addComponentViewHandler = (state?: boolean) => {
+    if (state !== undefined) {
+      setAddingComponent(state);
+    }else{
+      setAddingComponent((prev) => !prev);
+    }
+  };
+  
   return (
-    <Tabs.Root orientation="vertical" className="main-content" defaultValue="alerts">
+    <Tabs.Root orientation="vertical" className="main-content" value={tabValue} >
       <Tabs.List className="side-nav">
         {components.map((component) => (
-          <Tabs.Trigger value={slugify(component.name)} key={slugify(component.name)}>{component.name}</Tabs.Trigger>
+          <Tabs.Trigger
+            value={slugify(component.name)}
+            key={slugify(component.name)}
+            onClick={(event) => {
+              event.preventDefault();
+              setTabValue(slugify(component.name));
+              setAddingComponent(false);
+            }}
+          >
+            {component.name}
+          </Tabs.Trigger>
         ))}
         <div className="side-nav__bottom">
           <p>All components inside the current Figma project.</p>
-          <a href="#">Add Component</a>
+          <a href="#" onClick={(event) => {
+            event.preventDefault();
+            setTabValue('');
+            addComponentViewHandler(true);
+          }}>Add Component</a>
         </div>
       </Tabs.List>
-      <div>
-        {components.map((component) => (
-        <Tabs.Content value={slugify(component.name)} key={slugify(component.name)}>
-          <ComponentView component={component} />
-        </Tabs.Content>
-        ))}
-      </div>
+      {addingComponent && (
+        <div>
+          <AddComponentView />
+        </div>
+      )}
+      {!addingComponent && (
+        <div>
+          {components.map((component) => (
+          <Tabs.Content value={slugify(component.name)} key={slugify(component.name)}>
+            <ComponentView component={component} />
+          </Tabs.Content>
+          ))}
+        </div>
+      )}
     </Tabs.Root>      
   );
 };
