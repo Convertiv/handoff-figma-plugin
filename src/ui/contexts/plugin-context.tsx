@@ -1,7 +1,8 @@
 import React, { createContext, useEffect, useState } from "react";
 import { IHandoffComponentNode, ISelection } from "../../common/types";
 import { figmaMessages } from "../../common/messages/bus";
-import { selectionChanged } from "../../common/messages/definitions";
+import { getHandoffComponentsFromMain, selectionChanged } from "../../common/messages/definitions";
+import { FigmaRpc } from "../../common/messages/rpc";
 
 interface IPluginContextProps {
   components: IHandoffComponentNode[];
@@ -19,6 +20,23 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
     components: [],
     selection: []
   });
+
+  // Initialize with components from main
+  useEffect(() => {
+    const getComponents = async () => {
+      try {
+        const components = await FigmaRpc.call(getHandoffComponentsFromMain);
+        setContextValue((prevContextValue) => ({
+          ...prevContextValue,
+          components
+        }));
+      } catch (error) {
+        console.error("Failed to get components from main", error);
+      }
+    };
+
+    getComponents();
+  }, []);
 
   figmaMessages.subscribe(selectionChanged, ({ components, selection }) => {
     setContextValue((prevContextValue) => ({
