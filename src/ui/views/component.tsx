@@ -11,8 +11,8 @@ export interface IComponentViewProps {
 export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ component }) => {
   return (
     <>
-      <h2>{ component.name }</h2>
-      <p>Used to communicate a state that affects a system, feature or page.</p>
+      <h2>{component.name}</h2>
+      <p>{component.description}</p>
       <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
       <div className="content-split">
         <PartsList parts={component.metadata.parts} />
