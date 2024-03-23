@@ -17,7 +17,6 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
 >(({ part }, forwardedRef) => {
-  console.log(part.definitions);
 
   return (
     <Accordion.Item className="AccordionItem" value="item-1" ref={forwardedRef}>
