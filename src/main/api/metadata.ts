@@ -1,4 +1,4 @@
-import config from "../config";
+import config from "../../common/config";
 import { IComponentSetMetadata } from "../../common/types";
 
 export function setMetadata(nodeId: string, key: string, value: object) {
