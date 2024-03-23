@@ -1,9 +1,9 @@
 import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
-import { changeSelection, closePlugin, getHandoffComponentsFromMain, pingMain, selectionChanged } from "../common/messages/definitions";
+import { changeSelection, closePlugin, getComponentSetsFromMain, getHandoffComponentsFromMain, pingMain, selectionChanged } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
 import { getCurrentState } from "./api/figma";
-import { getHandoffComponents } from "./api/nodes";
+import { getComponentSets, getHandoffComponents } from "./api/nodes";
 
 function initPlugin() {
   figma.showUI(__html__, config.windowDimensions);
@@ -36,6 +36,10 @@ function registerRpcHandlers() {
 
   FigmaRpc.handle(getHandoffComponentsFromMain, () => {
     return getHandoffComponents(figma.root);
+  });
+
+  FigmaRpc.handle(getComponentSetsFromMain, () => {
+    return getComponentSets(figma.root);
   });
 }
 
