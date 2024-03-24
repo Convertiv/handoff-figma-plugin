@@ -39,12 +39,12 @@ export interface IComponentSetMetadata {
 
 export interface IComponentPart {
   name: string;
-  definitions: IExportDefinition[];
+  definitions?: IExportDefinition[];
 }
 
 export interface IExportDefinition {
   from: string;
-  export: Exportable[];
+  export?: Exportable[];
 }
 
 export interface ISharedComponentVariant {

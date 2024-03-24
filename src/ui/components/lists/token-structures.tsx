@@ -1,18 +1,26 @@
-import React, { forwardRef } from 'react';
+import React, { useCallback } from 'react';
 import TokenStructureItem from './items/token-structure';
-import { FigmaRpc } from '../../../common/messages/rpc';
 import { getAllTokenNameSegmentsFromMain } from '../../../common/messages/definitions';
 import { VariantGroupProperties } from '../../../common/types';
 import useRpcCall from '../../hooks/useRpcCall';
+import { useListController } from '../../hooks/useListController';
 
 export interface ITokenStructuresListProps {
   tokensNameList: string[];
   variantGroupProperties: VariantGroupProperties;
+  tokenNamesUpdateHandler: (tokens: string[]) => void;
 }
 
-export const TokenStructuresList: React.FunctionComponent<ITokenStructuresListProps> = ({ tokensNameList, variantGroupProperties }) => {
+export const TokenStructuresList: React.FunctionComponent<ITokenStructuresListProps> = ({
+  tokensNameList,
+  variantGroupProperties,
+  tokenNamesUpdateHandler,
+}) => {
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, variantGroupProperties);
-  
+
+
+  const { list, itemToggleHandler } = useListController(tokensNameList, tokenNamesUpdateHandler);
+
   return (
     <div>
       <p style={{ marginBottom: '12px' }}>Token Structure</p>
@@ -22,7 +30,8 @@ export const TokenStructuresList: React.FunctionComponent<ITokenStructuresListPr
             <TokenStructureItem
               token={token}
               key={index}
-              checked={tokensNameList.includes(token)}
+              checked={list.includes(token)}
+              toggleHandler={itemToggleHandler}
             />
           ))}
         </ul>

@@ -1,6 +1,6 @@
 import { ISelection, IState } from "../../common/types";
 import { getHandoffMetadata } from "./metadata";
-import { getHandoffComponents, getParentComponentSetNode, getPathRelativeToComponentSet, isComponentSet, isWithinComponentSet } from "./nodes";
+import { getHandoffComponents, getParentComponentSetNode, getPathRelativeToParentComponentSet, isComponentSet, isWithinComponentSet } from "./nodes";
 
 export function getCurrentPageSelection() {
   if (figma.currentPage.selection.length > 0) {
@@ -18,7 +18,7 @@ export function getCurrentPageSelection() {
 
         const variantProperties = componentSetNode.variantGroupProperties;
 
-        const path = getPathRelativeToComponentSet(selectedNode);
+        const path = getPathRelativeToParentComponentSet(selectedNode);
         const metadata = getHandoffMetadata(componentSetNode);
 
         return {

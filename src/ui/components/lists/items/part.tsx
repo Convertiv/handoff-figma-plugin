@@ -1,55 +1,54 @@
-import React, { ElementRef, forwardRef } from "react";
+import React, { ElementRef, forwardRef, useCallback } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
-import * as Checkbox from '@radix-ui/react-checkbox';
-import { CheckIcon } from '@radix-ui/react-icons';
-import { IComponentPart } from "../../../../common/types";
-import { Exportables } from "../../../../common/types";
-import { slugify } from "../../../utils";
+import { IComponentPart, IExportDefinition } from "../../../../common/types";
+import { useListController } from "../../../hooks/useListController";
+import { ExportablesList } from "../exportables";
 
 export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
   part: IComponentPart;
+  index: number;
+  partItemUpdateHandler: (part: IComponentPart, index: number) => void;
 };
-
-// Convert to proper case
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.substring(1).toLowerCase();
 
 export const PartListItem: React.FunctionComponent<IPartListItemProps> = forwardRef<
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
->(({ part }, forwardedRef) => {
+>(({ part, index, partItemUpdateHandler }, forwardedRef) => {
+
+  const definitionsUpdateHandler = useCallback((definitions: IExportDefinition[]) => {
+    partItemUpdateHandler({
+      ...part,
+      definitions,
+    }, index);
+  }, [part]); 
+
+  const { list, itemUpdateHandler } = useListController(part.definitions ?? [], definitionsUpdateHandler);
+
+  const styleCount = part.definitions ? part.definitions.reduce((acc, definition) => acc + definition.export.length, 0) : 0;
+
   return (
-    <Accordion.Item className="AccordionItem" value={slugify(part.name)} ref={forwardedRef}>
+    <Accordion.Item className="AccordionItem" value={`part-${index}`} ref={forwardedRef}>
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
           <div>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
             {part.name}
           </div>
-          <span className="mono">Styles: {Exportables.length}</span>
+          <span className="mono">Styles: {styleCount}</span>
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content className="AccordionContent">
         <div className="AccordionContentText">
           <div className="checkbox-grid">
-            {part.definitions.map((definition) => (
-              Exportables.map((exportable, index) => (
-                <div className="checkbox-wrapper" key={index}>
-                  <Checkbox.Root
-                    className="CheckboxRoot"
-                    defaultChecked={definition.export.includes(exportable)}
-                    value={exportable}
-                    id={`${slugify(part.name)}-${exportable}-${index}`}
-                  >
-                    <Checkbox.Indicator className="CheckboxIndicator">
-                      <CheckIcon />
-                    </Checkbox.Indicator>
-                  </Checkbox.Root>
-                  <label className="Label" htmlFor={`${slugify(part.name)}-${exportable}-${index}`}>
-                    {capitalize(exportable)}
-                  </label>
-                </div>
-              ))
+            {list.map((definition, index) => (
+              <ExportablesList
+                key={index}
+                definition={definition}
+                index={index}
+                partName={part.name}
+                definitionItemUpdateHandler={itemUpdateHandler}
+              />
             ))}
           </div>
         </div>
