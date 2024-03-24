@@ -1,5 +1,5 @@
 import React from 'react';
-import PartListItem from './items/part';
+import PartListItem from '../items/part';
 import * as Accordion from '@radix-ui/react-accordion';
 import { IComponentPart } from '../../../common/types';
 import { slugify } from '../../utils';

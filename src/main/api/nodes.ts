@@ -14,7 +14,7 @@ export function getParentComponentSetNode(node: BaseNode) {
   return null;
 }
 
-export function getPathRelativeToComponentSet(node: BaseNode): string {
+export function getPathRelativeToParentComponentSet(node: BaseNode): string {
   let path = "";
   let currentNode = node;
 

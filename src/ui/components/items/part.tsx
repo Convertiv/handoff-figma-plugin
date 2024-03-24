@@ -1,9 +1,9 @@
 import React, { ElementRef, forwardRef, useCallback } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
-import { IComponentPart, IExportDefinition } from "../../../../common/types";
-import { useListController } from "../../../hooks/useListController";
-import { ExportablesList } from "../exportables";
+import { IComponentPart, IExportDefinition } from "../../../common/types";
+import { useListController } from "../../hooks/useListController";
+import { ExportablesList } from "../lists/exportables";
 
 export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
   part: IComponentPart;

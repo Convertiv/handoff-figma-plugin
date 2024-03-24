@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as Separator from '@radix-ui/react-separator';
 import useRpcCall from "../hooks/useRpcCall";
 import { getComponentSetsFromMain } from "../../common/messages/definitions";
-import ComponentItem from "../components/lists/items/component";
+import ComponentItem from "../components/items/component";
 
 export interface IAddComponentViewProps {
 }

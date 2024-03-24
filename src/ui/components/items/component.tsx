@@ -1,7 +1,7 @@
 import React, { ElementRef, forwardRef } from "react";
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
-import { IHandoffComponentNode } from "../../../../common/types";
+import { IHandoffComponentNode } from "../../../common/types";
 
 export interface IComponentItemProps extends React.HTMLAttributes<HTMLDivElement> {
   component: IHandoffComponentNode;

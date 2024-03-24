@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import TokenStructureItem from './items/token-structure';
+import TokenStructureItem from '../items/token-structure';
 import { getAllTokenNameSegmentsFromMain } from '../../../common/messages/definitions';
 import { VariantGroupProperties } from '../../../common/types';
 import useRpcCall from '../../hooks/useRpcCall';
