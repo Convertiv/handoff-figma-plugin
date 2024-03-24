@@ -1,8 +1,10 @@
 import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
-import { changeSelection, closePlugin, documentChanged, getComponentSetsFromMain, getHandoffComponentsFromMain, pingMain, selectionChanged } from "../common/messages/definitions";
+import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, pingMain, selectionChanged } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
 import { getCurrentState } from "./api/figma";
+import { getVariantNames } from "./api/metadata";
+import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
 import { getComponentSets, getHandoffComponents } from "./api/nodes";
 
 function initPlugin() {
@@ -51,6 +53,10 @@ function registerRpcHandlers() {
 
   FigmaRpc.handle(getComponentSetsFromMain, () => {
     return getComponentSets(figma.root);
+  });
+
+  FigmaRpc.handle(getAllTokenNameSegmentsFromMain, (variantPropertyGroup) => {
+    return getAllTokenNameSegments(getVariantNames(variantPropertyGroup));
   });
 }
 

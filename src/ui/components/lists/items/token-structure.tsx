@@ -4,6 +4,7 @@ import { CheckIcon } from '@radix-ui/react-icons';
 
 export interface ITokenStructureItemProps extends React.HTMLAttributes<HTMLDivElement> {
   token: string;
+  checked?: boolean;
 };
 
 // Normalize token name. Examples:
@@ -21,13 +22,13 @@ const normalizeTokenName = (token: string) => {
 export const TokenStructureItem: React.FunctionComponent<ITokenStructureItemProps> = forwardRef<
 ElementRef<typeof Checkbox.Root>,
 ITokenStructureItemProps
->(({ token }, forwardedRef) => {
+>(({ token, checked }, forwardedRef) => {
   const tokenName = useMemo(() => normalizeTokenName(token), [token]);
 
   return (
     <li>
       <div className="checkbox-wrapper">
-        <Checkbox.Root className="CheckboxRoot" defaultChecked id={tokenName} ref={forwardedRef}>
+        <Checkbox.Root className="CheckboxRoot" checked={checked} id={tokenName} ref={forwardedRef}>
           <Checkbox.Indicator className="CheckboxIndicator">
             <CheckIcon />
           </Checkbox.Indicator>
