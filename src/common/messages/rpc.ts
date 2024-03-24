@@ -77,10 +77,12 @@ export class FigmaRpc {
    * @returns {Promise<R>} - A Promise that resolves to the result of the remote procedure.
    */
   static async call<D extends RpcDefinition, P extends TParams<D>, R extends TReturn<D>>(definition: D, params?: P): Promise<R> {
+    const now = performance.now();
     const id = FigmaRpc.generateRPCId();
     return new Promise((resolve, reject) => {
       figmaMessages.subscribe(definition.response, (message) => {
         if (message.id === id) {
+          console.log(`RPC call ${definition.request({}).type} took ${performance.now() - now}ms`);
           if (message.error) {
             reject(new Error(message.error));
           } else {

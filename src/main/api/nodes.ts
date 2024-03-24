@@ -48,9 +48,15 @@ export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {
   return componentSets;
 };
 
-export function getComponentSets(node: BaseNode): IHandoffComponentNode[] {
+// TODO: there is a perfomance impact here because of the recursion and parsing all document pages
+// A full parse on some document takes a second and creates lag on updates
+// We should figure out an impact on UI performance and consider caching ComponentSet nodes
+// Details https://www.figma.com/plugin-docs/accessing-document/#full-document-traversal
+export function getComponentSets(node: BaseNode, level = 0): IHandoffComponentNode[] {
   let componentSets: IHandoffComponentNode[] = [];
+  
   if (isComponentSet(node)) {
+    // console.log('Component set:', node.name, level)
     const metadata = getHandoffMetadata(node);
     
     componentSets.push({
@@ -63,9 +69,9 @@ export function getComponentSets(node: BaseNode): IHandoffComponentNode[] {
     });
   }
 
-  if ('children' in node) {
+  if (level < 20 && 'children' in node) {
     for (const child of node.children) {
-      const childComponentSets = getComponentSets(child);
+      const childComponentSets = getComponentSets(child, level++);
       componentSets = componentSets.concat(childComponentSets);
     }
   }

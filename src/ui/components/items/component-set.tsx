@@ -7,7 +7,7 @@ export interface IComponentItemProps extends React.HTMLAttributes<HTMLDivElement
   component: IHandoffComponentNode;
   checked: boolean;
   index: number
-  onCheckedChangeHandler: (component: IHandoffComponentNode, index) => void;
+  onCheckedChangeHandler: (component: IHandoffComponentNode, index: number) => void;
 };
 
 export const ComponentSetItem: React.FunctionComponent<IComponentItemProps> = forwardRef<
