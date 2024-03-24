@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import TokenStructureItem from '../items/token-structure';
 import { getAllTokenNameSegmentsFromMain } from '../../../common/messages/definitions';
 import { VariantGroupProperties } from '../../../common/types';

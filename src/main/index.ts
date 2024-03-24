@@ -20,6 +20,7 @@ function registerFigmaEventHandlers() {
   });
 
   figma.on("documentchange", () => {
+    console.log("Document changed");
     figmaMessages.publish(documentChanged(null));
   });
 
@@ -36,6 +37,11 @@ function registerCommands() {
     figma.currentPage.selection = [node];
     figma.viewport.scrollAndZoomIntoView([node]);
   });
+
+  figmaMessages.subscribe(setHandoffMetadataFromMain, ({ node, metadata }) => {
+    setHandoffMetadata(node, metadata);
+  });
+  
 }
 
 function registerRpcHandlers() {
@@ -57,10 +63,6 @@ function registerRpcHandlers() {
 
   FigmaRpc.handle(getAllTokenNameSegmentsFromMain, (variantPropertyGroup) => {
     return getAllTokenNameSegments(getVariantNames(variantPropertyGroup));
-  });
-
-  FigmaRpc.handle(setHandoffMetadataFromMain, ({ node, metadata }) => {
-    setHandoffMetadata(node, metadata);
   });
 }
 

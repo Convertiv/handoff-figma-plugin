@@ -1,27 +1,31 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import * as Separator from '@radix-ui/react-separator';
 import useRpcCall from "../hooks/useRpcCall";
 import { getComponentSetsFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import { ComponentSetsList } from "../components/lists/component-sets";
-import { FigmaRpc } from "../../common/messages/rpc";
+import figmaMessages from "../../common/messages/bus";
 
 export interface IAddComponentViewProps {
 }
 
 export const AddComponentView: React.FunctionComponent<IAddComponentViewProps> = () => {
-  const componentSets = useRpcCall(getComponentSetsFromMain);
+  const [isDirty, setIsDirty] = useState<boolean>(true);
+  const componentSets = useRpcCall(getComponentSetsFromMain, null, isDirty);
   
-  const componentSetUpdateHandler = useCallback(async (componentSet) => {
-    await FigmaRpc.call(setHandoffMetadataFromMain, {
+  const componentSetUpdateHandler = useCallback((componentSet) => {
+    figmaMessages.publish(setHandoffMetadataFromMain({
       node: componentSet,
       metadata: {
         ...componentSet.metadata,
         name: componentSet.name,
         exposed: !componentSet.metadata.exposed,
       },
-    });
+    }));
+    setIsDirty(true);
+  }, [componentSets]);
 
-    console.log('Component set updated:', componentSet.name);
+  useEffect(() => {
+    setIsDirty(false);
   }, [componentSets]);
   
   return (

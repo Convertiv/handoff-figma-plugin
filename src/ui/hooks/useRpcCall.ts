@@ -16,11 +16,11 @@ function useRpcCall<D extends RpcDefinition, P extends TParams<D>>(definition: D
         console.error(error);
       }
     };
-    
+
     if (shouldCall) {
       remoteCall()
     };
-  }, [definition, params]);
+  }, [definition, params, shouldCall]);
 
   return result;
 }
