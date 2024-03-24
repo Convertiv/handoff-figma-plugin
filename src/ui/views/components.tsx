@@ -18,12 +18,14 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
   // Open first component if there are any, otherwise open add component view
   // TODO: component mounts while components aren't fetched yet.
   useEffect(() => {
+    if (!hasLoaded) return;
+
     if (components.length > 0) {
       setTabValue(slugify(components[0].name));
     } else {
       setAddingComponent(true);
     }
-  }, []);
+  }, [components, hasLoaded]);
 
   // Switch view to add component
   const addComponentViewHandler = (state?: boolean) => {

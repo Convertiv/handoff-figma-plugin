@@ -13,14 +13,16 @@ export const AddComponentView: React.FunctionComponent<IAddComponentViewProps> =
   const componentSets = useRpcCall(getComponentSetsFromMain, null, isDirty);
   
   const componentSetUpdateHandler = useCallback((componentSet) => {
-    figmaMessages.publish(setHandoffMetadataFromMain({
-      node: componentSet,
-      metadata: {
-        ...componentSet.metadata,
-        name: componentSet.name,
-        exposed: !componentSet.metadata.exposed,
-      },
-    }));
+    // const now = performance.now();
+    // figmaMessages.publish(setHandoffMetadataFromMain({
+    //   node: componentSet,
+    //   metadata: {
+    //     ...componentSet.metadata,
+    //     name: componentSet.name,
+    //     exposed: !componentSet.metadata.exposed,
+    //   },
+    // }));
+    // console.log(`Component set ${componentSet.name} updated in`, performance.now() - now, 'ms');
     setIsDirty(true);
   }, [componentSets]);
 
