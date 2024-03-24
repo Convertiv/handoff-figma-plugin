@@ -6,20 +6,19 @@ import { IHandoffComponentNode } from "../../../common/types";
 export interface IComponentItemProps extends React.HTMLAttributes<HTMLDivElement> {
   component: IHandoffComponentNode;
   checked: boolean;
-  clickHandler?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, component:IHandoffComponentNode) => void;
+  index: number
+  onCheckedChangeHandler: (component: IHandoffComponentNode, index) => void;
 };
 
-export const ComponentItem: React.FunctionComponent<IComponentItemProps> = forwardRef<
+export const ComponentSetItem: React.FunctionComponent<IComponentItemProps> = forwardRef<
 ElementRef<typeof Checkbox.Root>,
 IComponentItemProps
->(({ component, checked, clickHandler }, forwardedRef) => {
+>(({ component, checked, onCheckedChangeHandler, index }, forwardedRef) => {
   return (
     <li>
       <div className="checkbox-wrapper">
-        <Checkbox.Root className="CheckboxRoot" checked={checked} id={component.id} ref={forwardedRef} onClick={(event) => {
-          if (clickHandler) {
-            clickHandler(event, component);
-          }
+        <Checkbox.Root className="CheckboxRoot" checked={checked} id={component.id} ref={forwardedRef} onCheckedChange={() => {
+          onCheckedChangeHandler(component, index);
         }}>
           <Checkbox.Indicator className="CheckboxIndicator">
             <CheckIcon />
@@ -33,4 +32,4 @@ IComponentItemProps
   );
 });
 
-export default ComponentItem;
+export default ComponentSetItem;
