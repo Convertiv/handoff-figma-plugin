@@ -99,7 +99,6 @@ export class FigmaMessageBus {
    */
   private handleMessage<T extends object = any>(message: FigmaMessage<T>): void {
     const handlers = this.subscribers[message.type]
-    console.log('handlers', handlers);
     if (handlers) {
       handlers.forEach(handler => {
         handler(message.payload)
