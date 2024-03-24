@@ -2,7 +2,6 @@ import React from 'react';
 import PartListItem from '../items/part';
 import * as Accordion from '@radix-ui/react-accordion';
 import { IComponentPart } from '../../../common/types';
-import { slugify } from '../../utils';
 import { useListController } from '../../hooks/useListController';
 
 export type IPartsListProps = {
@@ -19,10 +18,10 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       <Accordion.Root
         className="AccordionRoot"
         type="single"
-        defaultValue={slugify(parts[0].name)}
+        defaultValue="part-0"
         collapsible
       >
-        {list.map((part, index) => (
+        {list && list.map((part, index) => (
           <PartListItem
             index={index}
             partItemUpdateHandler={itemUpdateHandler}
@@ -30,6 +29,9 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
             key={index}
           />
         ))}
+        {!list || list.length === 0 && (
+          <p>No parts right now.</p>
+        )}
       </Accordion.Root>
     </div>
   );
