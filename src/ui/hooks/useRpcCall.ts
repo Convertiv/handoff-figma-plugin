@@ -4,7 +4,7 @@ import { FigmaRpc, RpcDefinition, TParams, TReturn } from "../../common/messages
 // Beware of using object literals in component render functions.
 // This can lead to unnecessary re-renders and infinite loops.
 // TODO: figure out how to get a TReturn | undefined return type from the rpc call
-function useRpcCall<D extends RpcDefinition, P extends TParams<D>>(definition: D, params?: P) {
+function useRpcCall<D extends RpcDefinition, P extends TParams<D>>(definition: D, params?: P, shouldCall = true) {
   const [result, setResult] = useState<TReturn<D> | undefined>();
   
   useEffect(() => {
@@ -16,8 +16,10 @@ function useRpcCall<D extends RpcDefinition, P extends TParams<D>>(definition: D
         console.error(error);
       }
     };
-
-    remoteCall();
+    
+    if (shouldCall) {
+      remoteCall()
+    };
   }, [definition, params]);
 
   return result;
