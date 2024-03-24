@@ -15,17 +15,25 @@ export const AddComponentView: React.FunctionComponent<IAddComponentViewProps> =
       <h2>Add Components</h2>
       <p>All components inside the current Figma file, select to add to Handoff.</p>
       <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
-      <div className="drag-and-drop">
-        <ul>
-          {componentSets && componentSets.map((componentSet) => (
-            <ComponentItem
-              component={componentSet}
-              key={componentSet.name}
-              checked={componentSet.metadata.exposed}
-            />
-          ))}
-        </ul>
-      </div>
+      {componentSets && componentSets.length > 0 && (
+        <div className="drag-and-drop">
+          <ul>
+            {componentSets && componentSets.map((componentSet) => (
+              <ComponentItem
+                component={componentSet}
+                key={componentSet.name}
+                checked={componentSet.metadata.exposed}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
+      {componentSets && componentSets.length === 0 && (
+        <p>No component sets found in the current Figma file.</p>
+      )}
+      {!componentSets && (
+        <p>Loading components...</p>
+      )}
     </>    
   );
 };
