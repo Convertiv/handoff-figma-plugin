@@ -140,7 +140,9 @@ export class FigmaMessageBus {
     if (!this.subscribers[message.type]) {
       this.subscribers[message.type] = []
     }
-    this.subscribers[message.type].push(handler)
+    if (!this.subscribers[message.type].includes(handler)) {
+      this.subscribers[message.type].push(handler)
+    }
 
     if (once) {
       this.onceSubscribers.push(handler);
