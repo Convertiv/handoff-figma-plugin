@@ -12,7 +12,7 @@ export interface ComponentsViewProps {
 export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () => {
   const [addingComponent, setAddingComponent] = React.useState(false);
   const [tabValue, setTabValue] = React.useState('');
-  const { components, selection } = usePluginContext();
+  const { components, selection, hasLoaded } = usePluginContext();
 
   // Initialize views on mount
   // Open first component if there are any, otherwise open add component view
@@ -33,6 +33,14 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
       setAddingComponent((prev) => !prev);
     }
   };
+
+  if (!hasLoaded) {
+    return (
+      <div>
+        <p>Loading components...</p>
+      </div>
+    );
+  }
   
   return (
     <Tabs.Root orientation="vertical" className="main-content" value={tabValue} >
@@ -67,9 +75,9 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
       {!addingComponent && (
         <div>
           {components.map((component) => (
-          <Tabs.Content value={slugify(component.name)} key={slugify(component.name)}>
-            <ComponentView component={component} />
-          </Tabs.Content>
+            <Tabs.Content value={slugify(component.name)} key={slugify(component.name)}>
+              <ComponentView component={component} />
+            </Tabs.Content>
           ))}
         </div>
       )}
