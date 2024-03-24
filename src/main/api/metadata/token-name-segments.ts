@@ -1,19 +1,16 @@
-import { IComponentSetMetadata } from "../../../common/types";
+import { TokenNameSegments, VariantPropertyNames } from "../../../common/types";
 
-type Segments = IComponentSetMetadata["tokenNameSegments"];
-type VariantGroupProperties = ComponentSetNode["variantGroupProperties"];
-type VariantProps = string[];
 
 /**
- * Initialize default token name segments array
- * @param variants 
+ * Compile a complete list of token name segments possible for the given variant properties.
+ * @param variantGroupProperties 
  * @returns 
  */
-export function initializeTokenNameSegments(variants: VariantProps): VariantProps {
+export function getAllTokenNameSegments(variantNames: VariantPropertyNames): TokenNameSegments {
   const segments = [
     "${Component}",
-    ...variants.map(
-      (propery) => "${Variant." + propery + "}"
+    ...variantNames.map(
+      (variant) => "${Variant." + variant + "}"
     ),
     "${Part}",
     "${Property}",
@@ -22,53 +19,43 @@ export function initializeTokenNameSegments(variants: VariantProps): VariantProp
   return segments;
 }
 
-export function updateTokenNameSegments(segments: Segments, variants: VariantProps): Segments {
-
-  // Construct array of variant props currently used as token name segments
-  const tokenNameVariantSegments = segments
-    .map((segment) => {
-      const match = segment.match(/\${Variant\.(\w+\s*\w*)}/);
-      return match ? match[1] : null;
-    })
-    .filter((segment) => segment !== null);
-
-  // Append new variant properties as token name segments (if any)
-  const variantPropertiesToAdd = variants.filter(
-    (variant) => !tokenNameVariantSegments.includes(variant)
-  );
-
-  if (variantPropertiesToAdd.length > 0) {
-    variantPropertiesToAdd.forEach((variant) =>
-      segments.push("${Variant." + variant + "}")
-    );
-  }
-
-  // Remove non-existing variant properties from token name segments (if any)
-  const variantPropertiesToRemove = tokenNameVariantSegments.filter(
-    (segment) => !variants.includes(segment!)
-  );
-
-  if (variantPropertiesToRemove.length > 0) {
-    segments = segments.filter(
-      (segment) => {
-        const match = segment.match(/\${Variant\.(\w+\s*\w*)}/);
-        return !match || !variantPropertiesToRemove.includes(match[1]);
-      }
-    );
-  }
-
-  return segments;
+/**
+ * Remove token name segments that are no longer valid due to changes in the variant properties.
+ * 
+ * @param segments 
+ * @param variantGroupProperties 
+ * @returns 
+ */
+export function removeStaleVariantTokenNameSegments(segments: TokenNameSegments, variantNames: VariantPropertyNames): TokenNameSegments {
+  
+  // Filter out segments that are not avaialble in the variant properties
+  return segments.filter((segment) => {
+    const segmentVariantNameMatch = segment.match(/\${Variant\.(\w+\s*\w*)}/);
+    if (segmentVariantNameMatch) {
+      return variantNames.includes(segmentVariantNameMatch[1]);
+    } else {
+      return true;
+    }
+  });
 }
 
-export function getTokenNameSegments(variantGroupProperties: VariantGroupProperties, currentSegments?: Segments): Segments  {
-  const variants = Object.keys(variantGroupProperties);
+/**
+ * General token name segments accessor, ensuring that the segments are up-to-date with the available variant properties.
+ * Available variant properties in the Figma file can change regardless of use of the Handoff plugin.
+ * Initializes the token name segments if they are not already set.
+ * 
+ * @param variantGroupProperties 
+ * @param currentSegments 
+ * @returns 
+ */
+export function getUpdatedTokenNameSegments(variantNames: VariantPropertyNames, currentSegments?: TokenNameSegments): TokenNameSegments  {
 
   const hasTokenNameSegments =
     currentSegments && currentSegments.length > 0;
 
   if (!hasTokenNameSegments) {
-    return initializeTokenNameSegments(variants);
+    return getAllTokenNameSegments(variantNames);
   } else {
-    return updateTokenNameSegments(currentSegments, variants);
+    return removeStaleVariantTokenNameSegments(currentSegments, variantNames);
   }
 }

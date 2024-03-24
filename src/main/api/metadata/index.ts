@@ -1,9 +1,10 @@
 import config from "../../../common/config";
-import { IComponentSetMetadata } from "../../../common/types";
+import { IComponentSetMetadata, VariantGroupProperties, VariantPropertyNames } from "../../../common/types";
 import { debugMain } from "../../utilities";
 import { isComponentSet } from "../nodes";
-import { getVariantDefaults } from "./defaults";
-import { getTokenNameSegments } from "./token-name-segments";
+import { getUpdatedVariantDefaults } from "./defaults";
+import { getUpdatedReplacements } from "./replacements";
+import { getUpdatedTokenNameSegments } from "./token-name-segments";
 
 /**
  * Generate a namespaced key for plugin metadata on the node.
@@ -43,13 +44,13 @@ export function getMetadata(nodeId: string, key: string): IComponentSetMetadata 
   debugMain(`Metadata "${key}" retrieved for node ${nodeId}:`, value);
 
   if (!value || value.length === 0) {
-    return getDefaultMetadata();
+    return undefined;
   }
 
   return JSON.parse(value);
 }
 
-export function getDefaultMetadata(): IComponentSetMetadata {
+export function getDefaultHandoffMetadata(): IComponentSetMetadata {
   return {
     exposed: false,
     name: "",
@@ -61,13 +62,35 @@ export function getDefaultMetadata(): IComponentSetMetadata {
   };
 }
 
-export function getHandoffMetadata(node: ComponentSetNode): IComponentSetMetadata {
+/**
+ * Wrapper for getting the variant property names from the variantGroupProperties.
+ * @param variantGroupProperties 
+ * @returns 
+ */
+export function getVariantNames(variantGroupProperties: VariantGroupProperties): VariantPropertyNames {
+  return Object.keys(variantGroupProperties);
+}
 
+export function getHandoffMetadata(node: ComponentSetNode): IComponentSetMetadata {
   const metadata = getMetadata(node.id, "settings");
-  const tokenNameSegments = getTokenNameSegments(node.variantGroupProperties, metadata.tokenNameSegments);
-  const defaults = getVariantDefaults(node.variantGroupProperties, metadata.defaults);
-  // TODO: Properly handle non-existing variant properties in replacements
-  const replacements = metadata.replacements? metadata.replacements : [];
+
+  if (!metadata) {
+    return getDefaultHandoffMetadata();
+  }
+  
+  return getMetadata(node.id, "settings");
+};
+
+export function setHandoffMetadata(node: ComponentSetNode, metadata: IComponentSetMetadata): void {
+  setMetadata(node.id, "settings", metadata);
+}
+
+export function getUpdatedHandoffMetadata(node: ComponentSetNode): IComponentSetMetadata {
+  const metadata = getHandoffMetadata(node);
+
+  const tokenNameSegments = getUpdatedTokenNameSegments(getVariantNames(node.variantGroupProperties), metadata.tokenNameSegments);
+  const defaults = getUpdatedVariantDefaults(node.variantGroupProperties, metadata.defaults);
+  const replacements = getUpdatedReplacements(node.variantGroupProperties, metadata.replacements);
 
   return {
     ...metadata,
@@ -75,4 +98,4 @@ export function getHandoffMetadata(node: ComponentSetNode): IComponentSetMetadat
     defaults,
     replacements,
   }
-};
+}

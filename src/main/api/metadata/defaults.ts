@@ -1,9 +1,7 @@
-import { IComponentSetMetadata } from "../../../common/types";
+import { VariantDefaults, VariantGroupProperties } from "../../../common/types";
 
-type VariantGroupProperties = ComponentSetNode["variantGroupProperties"];
-type Defaults= IComponentSetMetadata["defaults"];
 
-export function getVariantDefaults(variantProperties: VariantGroupProperties, currentDefaults?: Defaults): Defaults {
+export function getUpdatedVariantDefaults(variantProperties: VariantGroupProperties, currentDefaults?: VariantDefaults): VariantDefaults {
   const hasDefaults =
     currentDefaults.defaults && Object.keys(currentDefaults.defaults).length > 0;
 

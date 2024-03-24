@@ -1,7 +1,12 @@
 export const Exportables = ['BACKGROUND', 'BORDER', 'SPACING', 'TYPOGRAPHY', 'FILL', 'EFFECT', 'OPACITY', 'SIZE'];
 
 export type Exportable = typeof Exportables[number];
-export type IVariantPropValueReplacement = [variantProperty: string, find: string, replace: string];
+export type TokenNameSegments = IComponentSetMetadata["tokenNameSegments"]; // Handoff token name segments in format of ${Variant.Name}
+export type VariantGroupProperties = ComponentSetNode["variantGroupProperties"]; // Figma variantGroupProperties
+export type VariantPropertyNames = string[]; // Variant property names for the metadata
+export type VariantDefaults = { [variantProperty: string]: string };
+export type VariantPropertyValueReplacement = [variantProperty: string, find: string, replace: string];
+export type VariantReplacements = VariantPropertyValueReplacement[];
 
 export interface IHandoffComponentNode extends Pick<ComponentSetNode, "variantGroupProperties" | "id" | "name" | "description">{
   name: string;
@@ -27,8 +32,8 @@ export interface IComponentSetMetadata {
   name: string;
   parts: IComponentPart[];
   tokenNameSegments: string[];
-  defaults: { [variantProperty: string]: string };
-  replacements: IVariantPropValueReplacement[];
+  defaults: VariantDefaults;
+  replacements: VariantReplacements;
   sharedVariants: ISharedComponentVariant[];
 }
 
