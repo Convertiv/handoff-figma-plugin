@@ -1,9 +1,9 @@
 import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
-import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, pingMain, selectionChanged } from "../common/messages/definitions";
+import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
 import { getCurrentState } from "./api/figma";
-import { getVariantNames } from "./api/metadata";
+import { getVariantNames, setHandoffMetadata } from "./api/metadata";
 import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
 import { getComponentSets, getHandoffComponents } from "./api/nodes";
 
@@ -57,6 +57,10 @@ function registerRpcHandlers() {
 
   FigmaRpc.handle(getAllTokenNameSegmentsFromMain, (variantPropertyGroup) => {
     return getAllTokenNameSegments(getVariantNames(variantPropertyGroup));
+  });
+
+  FigmaRpc.handle(setHandoffMetadataFromMain, ({ node, metadata }) => {
+    setHandoffMetadata(node, metadata);
   });
 }
 

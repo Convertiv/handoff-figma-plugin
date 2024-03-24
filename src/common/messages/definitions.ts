@@ -1,4 +1,4 @@
-import { IHandoffComponentNode, ISelection, TokenNameSegments, VariantGroupProperties } from "../types";
+import { IComponentSetMetadata, IHandoffComponentNode, ISelection, TokenNameSegments, VariantGroupProperties } from "../types";
 import { createFigmaMessageDefinition } from "./bus";
 import { createFigmaRpcDefinition } from "./rpc";
 
@@ -26,3 +26,4 @@ export const getMetadataFromMain = createFigmaRpcDefinition<{ nodeId: string, ke
 export const getAllTokenNameSegmentsFromMain = createFigmaRpcDefinition<VariantGroupProperties, TokenNameSegments>("GET_METADATA_FROM_MAIN");
 export const getHandoffComponentsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_HANDOFF_COMPONENTS_FROM_MAIN");
 export const getComponentSetsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_COMPONENT_SETS_FROM_MAIN");
+export const setHandoffMetadataFromMain = createFigmaRpcDefinition<{ node: ComponentSetNode, metadata: IComponentSetMetadata }>("SET_HANDOFF_METADATA_FROM_MAIN");
