@@ -77,7 +77,7 @@ export function getHandoffMetadata(node: ComponentSetNode): IComponentSetMetadat
   if (!metadata) {
     return getDefaultHandoffMetadata();
   }
-  
+
   return getMetadata(node.id, "settings");
 };
 

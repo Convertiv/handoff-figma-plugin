@@ -1,5 +1,5 @@
-import { IComponentSetMetadata, IHandoffComponentNode } from "../../common/types";
-import { getHandoffMetadata, getMetadata } from "./metadata";
+import { IHandoffComponentNode } from "../../common/types";
+import { getHandoffMetadata } from "./metadata";
 
 export function getParentComponentSetNode(node: BaseNode) {
   let parent = node.parent;
