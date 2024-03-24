@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
 // Custom hook for managing lists of items with a update callback
-export function useListController<T = any>(initialList: T[], listUpdateHandler: (list: T[]) => void) {
+export function useListController<T = any>(initialList: T[], listUpdateHandler?: (list: T[]) => void) {
   const [list, setList] = useState(initialList);
 
   const itemToggleHandler = useCallback((item: T) => {
@@ -15,7 +15,9 @@ export function useListController<T = any>(initialList: T[], listUpdateHandler: 
         newList = prevList.filter((_, index) => index !== itemIndex);
       }
       
-      listUpdateHandler(newList);
+      if (listUpdateHandler) {
+        listUpdateHandler(newList);
+      }
       return newList;
     });
   }, [initialList]);
@@ -27,7 +29,9 @@ export function useListController<T = any>(initialList: T[], listUpdateHandler: 
       newList.splice(dragIndex, 1);
       newList.splice(hoverIndex, 0, dragItem);
 
-      listUpdateHandler(newList);
+      if (listUpdateHandler) {
+        listUpdateHandler(newList);
+      }
       return newList;
     });
   }, [initialList]);
@@ -36,8 +40,10 @@ export function useListController<T = any>(initialList: T[], listUpdateHandler: 
     setList((prevList) => {
       const newList = [...prevList];
       newList[index] = newItem;
-
-      listUpdateHandler(newList);
+      
+      if (listUpdateHandler) {
+        listUpdateHandler(newList);
+      }
       return newList;
     });
   }, [
@@ -46,7 +52,10 @@ export function useListController<T = any>(initialList: T[], listUpdateHandler: 
 
   const setUpdatedList = useCallback((newList: T[]) => {
     setList(newList);
-    listUpdateHandler(newList);
+    
+    if (listUpdateHandler) {
+      listUpdateHandler(newList);
+    }
   }, [initialList]);
 
   return {
