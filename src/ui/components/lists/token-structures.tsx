@@ -1,6 +1,7 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import TokenStructureItem from '../items/token-structure';
 import { useListController } from '../../hooks/useListController';
+import { Reorder } from 'framer-motion';
 
 export interface ITokenStructuresListProps {
   tokensNameList: string[];
@@ -13,28 +14,27 @@ export const TokenStructuresList: React.FunctionComponent<ITokenStructuresListPr
   availableTokenNames,
   tokenNamesUpdateHandler,
 }) => {
-  
   const isTokenNameUsed = useCallback((token: string) => {
     return tokensNameList.includes(token)
   }, [tokensNameList]);
 
-  const { itemToggleHandler, listIterator } = useListController(availableTokenNames, tokenNamesUpdateHandler, isTokenNameUsed);
+  const { itemToggleHandler, listIterator, fullList, setUpdatedList } = useListController(availableTokenNames, tokenNamesUpdateHandler, isTokenNameUsed);
 
   return (
     <div>
       <p style={{ marginBottom: '12px' }}>Token Structure</p>
       <div className="drag-and-drop">
-        <ul>
+        <Reorder.Group values={fullList} onReorder={setUpdatedList} axis='y'>
           {listIterator((token, active, index) => (
-            <TokenStructureItem
-              token={token}
-              index={index}
-              key={index}
-              checked={active}
-              toggleHandler={itemToggleHandler}
-            />
+              <TokenStructureItem
+                token={token}
+                index={index}
+                key={token}
+                checked={active}
+                toggleHandler={itemToggleHandler}
+              />
           ))}
-        </ul>
+        </Reorder.Group>
       </div>
     </div>
   );

@@ -2,13 +2,13 @@ import { ReactElement, useCallback, useMemo, useState } from "react";
 
 interface ListMap<T> extends Map<number, { item: T, active: boolean }> {}
 
-const mapToList = (map: ListMap<any>) => {
+const mapToList = <T>(map: ListMap<T>, all = false): T[] => {
   // Convert the map to a multidimensional array, sort it by its numeric key, and return the array of active items
   const sortedMap = Array.from([...map.entries()].sort());
   const result: any[] = [];
   // We only want to return the active items
   sortedMap.forEach((item) => {
-    if (item[1].active) {
+    if (all || item[1].active) {
       result.push(item[1].item);
     }
   });
@@ -129,8 +129,11 @@ export function useListController<T = any>(
     return output;
   }, [listMap]);
 
+  const fullList = mapToList(listMap, true);
+
   return {
-    list, // List of active items
+    list, // List of active items, sorted
+    fullList, // List of all items from the initial list, sorted
     listMap, // Map of all items
     itemToggleHandler,
     itemOrderChangeHandler,

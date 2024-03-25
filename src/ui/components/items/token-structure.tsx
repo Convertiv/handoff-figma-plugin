@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
+import { Reorder, DragControls, useDragControls } from 'framer-motion';
 
 export interface ITokenStructureItemProps extends React.HTMLAttributes<HTMLLIElement> {
   token: string;
@@ -21,10 +22,16 @@ const normalizeTokenName = (token: string) => {
 };
 
 export const TokenStructureItem: React.FunctionComponent<ITokenStructureItemProps> = ({ token, checked, toggleHandler, index }) => {
+  const dragControls = useDragControls();
   const tokenName = useMemo(() => normalizeTokenName(token), [token]);
 
   return (
-    <li>
+    <Reorder.Item
+      key={token}
+      value={token}
+      dragControls={dragControls}
+      dragListener={false}
+    >
       <div className="checkbox-wrapper">
         <Checkbox.Root className="CheckboxRoot"
           checked={checked}
@@ -38,9 +45,9 @@ export const TokenStructureItem: React.FunctionComponent<ITokenStructureItemProp
         <label className="Label" htmlFor={tokenName}>
           {tokenName}
         </label>
-        <span draggable className="drag-handle"></span>
+        <span className="drag-handle" onPointerDown={(event) => dragControls.start(event)}></span>
       </div>
-    </li>
+    </Reorder.Item>
   );
 };
 
