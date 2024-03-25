@@ -1,4 +1,4 @@
-import { IHandoffComponentNode } from "../../common/types";
+import { IHandoffComponentNode, SceneNodeTypes } from "../../common/types";
 import { getHandoffMetadata } from "./metadata";
 
 export function getParentComponentSetNode(node: BaseNode) {
@@ -40,6 +40,10 @@ export function isWithinComponentSet(node: BaseNode): boolean {
 
 export function isComponentSet(node: BaseNode): node is ComponentSetNode {
   return node.type === "COMPONENT_SET";
+}
+
+export function isSceneNode(node: BaseNode): node is SceneNode {
+  return SceneNodeTypes.includes(node.type);
 }
 
 export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {

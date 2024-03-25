@@ -5,7 +5,7 @@ import { FigmaRpc } from "../common/messages/rpc";
 import { getCurrentState } from "./api/figma";
 import { getVariantNames, setHandoffMetadata } from "./api/metadata";
 import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
-import { getComponentSets, getHandoffComponents } from "./api/nodes";
+import { getComponentSets, getHandoffComponents, isSceneNode } from "./api/nodes";
 
 function initPlugin() {
   figma.showUI(__html__, config.windowDimensions);
@@ -32,10 +32,13 @@ function registerFigmaEventHandlers() {
 function registerCommands() {
   figmaMessages.subscribe(closePlugin, () => figma.closePlugin());
   
-  figmaMessages.subscribe(changeSelection, ({ node }) => {
+  figmaMessages.subscribe(changeSelection, ({ nodeId }) => {
+    const node = figma.getNodeById(nodeId);
     // const node = getSceneNodeById(node.id);
-    figma.currentPage.selection = [node];
-    figma.viewport.scrollAndZoomIntoView([node]);
+    if (isSceneNode(node)) {
+      figma.currentPage.selection = [node];
+      figma.viewport.scrollAndZoomIntoView([node]);
+    }
   });
 
   figmaMessages.subscribe(setHandoffMetadataFromMain, ({ nodeId, metadata }) => {

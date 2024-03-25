@@ -4,6 +4,9 @@ import ComponentView from './component';
 import { usePluginContext } from '../contexts/plugin-context';
 import { slugify } from '../utils';
 import AddComponentView from './add-component';
+import { IHandoffComponentNode } from '../../common/types';
+import figmaMessages from '../../common/messages/bus';
+import { changeSelection } from '../../common/messages/definitions';
 
 
 export interface ComponentsViewProps {
@@ -43,6 +46,12 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
       </div>
     );
   }
+
+  const componentClickHandler = (component: IHandoffComponentNode) => {
+      setTabValue(slugify(component.name));
+      figmaMessages.publish(changeSelection({ nodeId: component.id }));
+      setAddingComponent(false);
+  };
   
   return (
     <Tabs.Root orientation="vertical" className="main-content" value={tabValue} >
@@ -53,8 +62,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
             key={slugify(component.name)}
             onClick={(event) => {
               event.preventDefault();
-              setTabValue(slugify(component.name));
-              setAddingComponent(false);
+              componentClickHandler(component);
             }}
           >
             {component.name}
