@@ -101,6 +101,7 @@ export class FigmaMessageBus {
     const handlers = this.subscribers[message.type]
     if (handlers) {
       handlers.forEach(handler => {
+        console.log('Received message:', message.type, message.payload);
         handler(message.payload)
         if (this.onceSubscribers.includes(handler)) {
           this.subscribers[message.type] = this.subscribers[message.type].filter(h => h !== handler)

@@ -19,22 +19,27 @@ export const ExportablesList: React.FunctionComponent<IExportablesListProps> = (
   definitionItemUpdateHandler
 }) => {
 
-  const exportablesUpdateHandler = useCallback((exportable: string[]) => {
+  // Update the definition with the new exportables
+  const updateHandler = useCallback((exportables: string[]) => {
     definitionItemUpdateHandler({
       ...definition,
-      export: exportable,
+      export: exportables,
     }, index);  
-  }, [definition]);
+  }, [definition, definitionItemUpdateHandler]);
 
-  const { list, itemToggleHandler } = useListController(definition.export, exportablesUpdateHandler);
+  const isUsed = useCallback((exportable: string) => {
+    return definition.export.includes(exportable);
+  }, [definition.export]);
+
+  const { itemToggleHandler, listIterator } = useListController(AllExportables, updateHandler, isUsed);
   
   return (
     <div className="checkbox-grid">
-        {AllExportables.map((exportable, index) => (
+        {listIterator((exportable, active, index) => (
           <div className="checkbox-wrapper" key={index}>
             <Checkbox.Root
               className="CheckboxRoot"
-              checked={list.includes(exportable)}
+              checked={active}
               value={exportable}
               id={`${slugify(partName)}-${exportable}-${index}`}
               onCheckedChange={() => itemToggleHandler(exportable)}

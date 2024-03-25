@@ -38,8 +38,9 @@ function registerCommands() {
     figma.viewport.scrollAndZoomIntoView([node]);
   });
 
-  figmaMessages.subscribe(setHandoffMetadataFromMain, ({ node, metadata }) => {
-    setHandoffMetadata(node, metadata);
+  figmaMessages.subscribe(setHandoffMetadataFromMain, ({ nodeId, metadata }) => {
+    console.log("Setting metadata from main", nodeId, metadata);
+    setHandoffMetadata(nodeId, metadata);
   });
   
 }

@@ -3,13 +3,15 @@ import * as Separator from '@radix-ui/react-separator';
 import TokenStructuresList from "../components/lists/token-structures";
 import PartsList from "../components/lists/parts";
 import { IComponentPart, IHandoffComponentNode } from "../../common/types";
+import { getAllTokenNameSegmentsFromMain } from "../../common/messages/definitions";
+import useRpcCall from "../hooks/useRpcCall";
 
 export interface IComponentViewProps {
   component: IHandoffComponentNode;
 }
 
 export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ component }) => {
-  
+  const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties);
   const tokenNamesUpdateHandler = useCallback((tokenNames: string[]) => {
     console.log('Token names updated:', tokenNames);
   }, [component]);
@@ -28,11 +30,13 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
           parts={component.metadata.parts}
           partsUpdateHandler={partsUpdateHandler}
         />
-        <TokenStructuresList
-          tokensNameList={component.metadata.tokenNameSegments}
-          variantGroupProperties={component.variantGroupProperties}
-          tokenNamesUpdateHandler={tokenNamesUpdateHandler}
-        />
+        { availableTokenNames && (
+          <TokenStructuresList
+            tokensNameList={component.metadata.tokenNameSegments}
+            availableTokenNames={availableTokenNames}
+            tokenNamesUpdateHandler={tokenNamesUpdateHandler}
+          />
+        )}
       </div>
     </>    
   );

@@ -20,7 +20,7 @@ export const changeSelection =
 export const saveNodeMetadata = 
   createFigmaMessageDefinition<{ node: any, metadata: any }>("SAVE_NODE_METADATA");
 
-export const setHandoffMetadataFromMain = createFigmaMessageDefinition<{ node: ComponentSetNode, metadata: IComponentSetMetadata }>("SET_HANDOFF_METADATA_FROM_MAIN");
+export const setHandoffMetadataFromMain = createFigmaMessageDefinition<{ nodeId: string, metadata: IComponentSetMetadata }>("SET_HANDOFF_METADATA_FROM_MAIN");
 
 export const pingMain = createFigmaRpcDefinition<{ ask: string }, { reply: string }>("PING_MAIN");
 

@@ -4,6 +4,7 @@ import useRpcCall from "../hooks/useRpcCall";
 import { getComponentSetsFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import { ComponentSetsList } from "../components/lists/component-sets";
 import figmaMessages from "../../common/messages/bus";
+import { IHandoffComponentNode } from "../../common/types";
 
 export interface IAddComponentViewProps {
 }
@@ -12,13 +13,12 @@ export const AddComponentView: React.FunctionComponent<IAddComponentViewProps> =
   const [isDirty, setIsDirty] = useState<boolean>(true);
   const componentSets = useRpcCall(getComponentSetsFromMain, null, isDirty);
   
-  const componentSetUpdateHandler = useCallback((componentSet) => {
+  const componentSetUpdateHandler = useCallback((componentSet: IHandoffComponentNode, active: boolean) => {
     figmaMessages.publish(setHandoffMetadataFromMain({
-      node: componentSet,
+      nodeId: componentSet.id,
       metadata: {
         ...componentSet.metadata,
-        name: componentSet.name,
-        exposed: !componentSet.metadata.exposed,
+        exposed: active,
       },
     }));
     setIsDirty(true);

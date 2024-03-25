@@ -1,4 +1,4 @@
-import React, { ElementRef, forwardRef, useCallback } from "react";
+import React, { ElementRef, forwardRef, useCallback, useMemo } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
 import { IComponentPart, IExportDefinition } from "../../../common/types";
@@ -22,8 +22,9 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
       definitions,
     }, index);
   }, [part]); 
+  const definitions = useMemo(() => part.definitions ?? [], [part]);
 
-  const { list, itemUpdateHandler } = useListController(part.definitions ?? [], definitionsUpdateHandler);
+  const { itemUpdateHandler, listIterator } = useListController(definitions ?? [], definitionsUpdateHandler);
 
   const styleCount = part.definitions ? part.definitions.reduce((acc, definition) => acc + definition.export.length, 0) : 0;
 
@@ -41,7 +42,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
       <Accordion.Content className="AccordionContent">
         <div className="AccordionContentText">
           <div className="checkbox-grid">
-            {list.map((definition, index) => (
+            {listIterator((definition, active, index) => (
               <ExportablesList
                 key={index}
                 definition={definition}

@@ -10,7 +10,7 @@ export type IPartsListProps = {
 };
 
 export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, partsUpdateHandler }) => {
-  const { list, itemUpdateHandler } = useListController(parts, partsUpdateHandler);
+  const { list, itemUpdateHandler, listIterator } = useListController(parts, partsUpdateHandler);
   
   return (
     <div>
@@ -21,7 +21,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         defaultValue="part-0"
         collapsible
       >
-        {list && list.map((part, index) => (
+        {listIterator((part, active, index) => (
           <PartListItem
             index={index}
             partItemUpdateHandler={itemUpdateHandler}

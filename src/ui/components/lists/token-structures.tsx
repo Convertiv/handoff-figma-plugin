@@ -1,36 +1,36 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import TokenStructureItem from '../items/token-structure';
-import { getAllTokenNameSegmentsFromMain } from '../../../common/messages/definitions';
-import { VariantGroupProperties } from '../../../common/types';
-import useRpcCall from '../../hooks/useRpcCall';
 import { useListController } from '../../hooks/useListController';
 
 export interface ITokenStructuresListProps {
   tokensNameList: string[];
-  variantGroupProperties: VariantGroupProperties;
+  availableTokenNames: string[];
   tokenNamesUpdateHandler: (tokens: string[]) => void;
 }
 
 export const TokenStructuresList: React.FunctionComponent<ITokenStructuresListProps> = ({
   tokensNameList,
-  variantGroupProperties,
+  availableTokenNames,
   tokenNamesUpdateHandler,
 }) => {
-  const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, variantGroupProperties);
+  
+  const isTokenNameUsed = useCallback((token: string) => {
+    return tokensNameList.includes(token)
+  }, [tokensNameList]);
 
-
-  const { list, itemToggleHandler } = useListController(tokensNameList, tokenNamesUpdateHandler);
+  const { itemToggleHandler, listIterator } = useListController(availableTokenNames, tokenNamesUpdateHandler, isTokenNameUsed);
 
   return (
     <div>
       <p style={{ marginBottom: '12px' }}>Token Structure</p>
       <div className="drag-and-drop">
         <ul>
-          {availableTokenNames && availableTokenNames.map((token, index) => (
+          {listIterator((token, active, index) => (
             <TokenStructureItem
               token={token}
+              index={index}
               key={index}
-              checked={list.includes(token)}
+              checked={active}
               toggleHandler={itemToggleHandler}
             />
           ))}
