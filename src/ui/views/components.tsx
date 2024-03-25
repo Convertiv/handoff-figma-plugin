@@ -53,6 +53,13 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
       setAddingComponent(false);
   };
   
+  const addComponentClickHandler = () => {
+    addComponentViewHandler();
+    setTabValue('');
+    addComponentViewHandler(true);
+  };
+
+
   return (
     <Tabs.Root orientation="vertical" className="main-content" value={tabValue} >
       <Tabs.List className="side-nav">
@@ -72,8 +79,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
           <p>All components inside the current Figma project.</p>
           <a href="#" onClick={(event) => {
             event.preventDefault();
-            setTabValue('');
-            addComponentViewHandler(true);
+            addComponentClickHandler();
           }}>Add Component</a>
         </div>
       </Tabs.List>
