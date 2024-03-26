@@ -3,7 +3,7 @@ import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
 import { IComponentPart, IExportDefinition } from "../../../common/types";
 import { useListController } from "../../hooks/useListController";
-import { ExportablesList } from "../lists/exportables";
+import { ExportsList } from "../lists/exports";
 
 export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
   part: IComponentPart;
@@ -48,7 +48,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
         <div className="AccordionContentText">
           <div className="checkbox-grid">
             {listIterator((definition, active, index) => (
-              <ExportablesList
+              <ExportsList
                 key={index}
                 definition={definition}
                 index={index}

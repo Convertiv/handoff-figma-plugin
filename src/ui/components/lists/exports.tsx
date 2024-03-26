@@ -3,27 +3,27 @@ import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { useListController } from '../../hooks/useListController';
 import { capitalize, slugify } from '../../utils';
-import { Exportables, IExportDefinition } from '../../../common/types';
+import { Exports, IExportDefinition } from '../../../common/types';
 
-export interface IExportablesListProps {
+export interface IExportsListProps {
   definition: IExportDefinition;
   index: number;
   partName: string;
   definitionItemUpdateHandler: (definition: IExportDefinition, index: number) => void;
 }
 
-export const ExportablesList: React.FunctionComponent<IExportablesListProps> = ({
+export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
   definition,
   index,
   partName,
   definitionItemUpdateHandler
 }) => {
 
-  // Update the definition with the new exportables
-  const updateHandler = useCallback((exportables: string[]) => {
+  // Update the definition with the new exports
+  const updateHandler = useCallback((exports: string[]) => {
     definitionItemUpdateHandler({
       ...definition,
-      export: exportables,
+      export: exports,
     }, index);  
   }, [definition, definitionItemUpdateHandler]);
 
@@ -31,26 +31,25 @@ export const ExportablesList: React.FunctionComponent<IExportablesListProps> = (
     return definition.export.includes(exportable);
   }, [definition.export]);
 
-  const { itemToggleHandler, listIterator } = useListController(Exportables, updateHandler, isUsed);
-  console.log('ExportablesList', partName, definition);
+  const { itemToggleHandler, listIterator } = useListController(Exports, updateHandler, isUsed);
   
   return (
     <div className="checkbox-grid">
-        {listIterator((exportable, active, index) => (
+        {listIterator((exportItem, active, index) => (
           <div className="checkbox-wrapper" key={index}>
             <Checkbox.Root
               className="CheckboxRoot"
               checked={active}
-              value={exportable}
-              id={`${slugify(partName)}-${exportable}-${index}`}
-              onCheckedChange={() => itemToggleHandler(exportable)}
+              value={exportItem}
+              id={`${slugify(partName)}-${exportItem}-${index}`}
+              onCheckedChange={() => itemToggleHandler(exportItem)}
             >
               <Checkbox.Indicator className="CheckboxIndicator">
                 <CheckIcon />
               </Checkbox.Indicator>
             </Checkbox.Root>
-            <label className="Label" htmlFor={`${slugify(partName)}-${exportable}-${index}`}>
-              {capitalize(exportable)}
+            <label className="Label" htmlFor={`${slugify(partName)}-${exportItem}-${index}`}>
+              {capitalize(exportItem)}
             </label>
           </div>
         ))}
