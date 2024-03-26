@@ -15,7 +15,7 @@ export interface ComponentsViewProps {
 export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () => {
   const [addingComponent, setAddingComponent] = React.useState(false);
   const [tabValue, setTabValue] = React.useState('');
-  const { components, hasLoaded } = usePluginContext();
+  const { components, selection, hasLoaded } = usePluginContext();
 
   // Initialize views on mount
   // Open first component if there are any, otherwise open add component view
@@ -38,6 +38,17 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
       setAddingComponent((prev) => !prev);
     }
   };
+
+  useEffect(() => {
+    if (!hasLoaded) return;
+    if (selection.length > 0) {
+      const componentIds = components.map((component) => component.id);
+      if (componentIds.includes(selection[0].componentSetId)) {
+        setTabValue(slugify(components.find((component) => component.id === selection[0].componentSetId).name));
+      }
+    }
+    
+  }, [selection]);
 
   if (!hasLoaded) {
     return (

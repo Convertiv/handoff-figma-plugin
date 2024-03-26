@@ -15,7 +15,7 @@ export const selectionChanged =
   createFigmaMessageDefinition<{ components: IHandoffComponentNode[], selection: ISelection[] }>("SELECTION_CHANGED");
 
 export const changeSelection = 
-  createFigmaMessageDefinition<{ node: SceneNode }>("CHANGE_SELECTION");
+  createFigmaMessageDefinition<{ nodeId: string }>("CHANGE_SELECTION");
 
 export const saveNodeMetadata = 
   createFigmaMessageDefinition<{ node: any, metadata: any }>("SAVE_NODE_METADATA");
