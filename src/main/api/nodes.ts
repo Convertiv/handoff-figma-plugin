@@ -1,4 +1,5 @@
-import { IHandoffComponentNode, SceneNodeTypes } from "../../common/types";
+import { IHandoffComponentNode } from "../../common/types";
+import { isComponentSet, isPageNode, hasChildren, isSliceNode } from "../../common/types/node-guards";
 import { getHandoffMetadata } from "./metadata";
 
 export function getParentComponentSetNode(node: BaseNode) {
@@ -34,17 +35,76 @@ export function getPathRelativeToParentComponentSet(node: BaseNode): string {
   return path;
 }
 
+export function getPageNodeForNode(node: BaseNode): PageNode | null {
+  let parent = node.parent;
+
+  while (parent) {
+    if (isPageNode(parent)) {
+      return parent;
+    }
+    parent = parent.parent;
+  }
+
+  return null;
+}
+
+export async function getNodeByPath(startNode: BaseNode, path: string): Promise<BaseNode | null> {
+  const pathSegments = path.split(" > ");
+  let currentNode: BaseNode & ChildrenMixin;
+
+  if (!isComponentSet(startNode)) {
+    throw new Error("Start node must be a component set");
+  }
+
+  if (hasChildren(startNode)) {
+    currentNode = startNode;
+  } else {
+    currentNode = await figma.getNodeByIdAsync((startNode as BaseNode).id) as BaseNode & ChildrenMixin;
+  }
+
+  for (const segment of pathSegments) {
+    if (segment.startsWith("$")) {
+      continue;
+    }
+
+    const match = segment.match(/(\w+)\[name="(.+)"\]/);
+    if (match) {
+      const type = match[1];
+      const name = match[2];
+      const foundNode = currentNode.children.find(
+        (child) => child.type === type && child.name === name
+      );
+
+      if (!foundNode) {
+        return null;
+      }
+
+      if (!isSliceNode(foundNode)) {
+        currentNode = foundNode as BaseNode & ChildrenMixin;
+      }
+    }
+  }
+
+  return currentNode;
+}
+
 export function isWithinComponentSet(node: BaseNode): boolean {
   return !!getParentComponentSetNode(node);
 }
 
-export function isComponentSet(node: BaseNode): node is ComponentSetNode {
-  return node.type === "COMPONENT_SET";
-}
+export function findParent<T>(node: BaseNode, searchFn: (node: any) => node is T): T | null {
+  let parent = node.parent;
 
-export function isSceneNode(node: BaseNode): node is SceneNode {
-  return SceneNodeTypes.includes(node.type);
+  while (parent) {
+    if (searchFn(parent)) {
+      return parent;
+    }
+    parent = parent.parent;
+  }
+
+  return null;
 }
+  
 
 export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {
   const componentSets = getComponentSets(node).filter((componentSet) => componentSet.metadata.exposed);

@@ -1,7 +1,7 @@
 import config from "../../../common/config";
 import { IComponentSetMetadata, VariantGroupProperties, VariantPropertyNames } from "../../../common/types";
 import { debugMain } from "../../utilities";
-import { isComponentSet } from "../nodes";
+import { isComponentSet } from "../../../common/types/node-guards";
 import { getUpdatedVariantDefaults } from "./defaults";
 import { getUpdatedReplacements } from "./replacements";
 import { getUpdatedTokenNameSegments } from "./token-name-segments";
