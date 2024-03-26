@@ -31,7 +31,10 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
 
   const { itemUpdateHandler, listIterator } = useListController(definitions ?? [], definitionsUpdateHandler);
 
-  const styleCount = part.definitions ? part.definitions.reduce((acc, definition) => acc + definition.export.length, 0) : 0;
+  const styleCount = () => {
+    const count = part.definitions ? part.definitions.reduce((acc, definition) => acc + definition.export.length, 0) : 0;
+    return count > 0 ? `Styles: ${count}` : 'No styles';
+  }
 
   return (
     <Accordion.Item className="AccordionItem" value={`part-${index}`} ref={forwardedRef}>
@@ -41,7 +44,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
             {part.name}
           </div>
-          <span className="mono">Styles: {styleCount}</span>
+          <span className="mono">{styleCount()}</span>
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content className="AccordionContent">
