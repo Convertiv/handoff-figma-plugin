@@ -37,7 +37,12 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   const addeablePart = () => {
     return {
       name: 'New Part',
-      definitions: [],
+      definitions: [
+        {
+          from: partsSelectedNode?.path,
+          export: [],
+        },
+      ],
     };
   }
 
