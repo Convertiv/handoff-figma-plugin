@@ -1,4 +1,4 @@
-import { IHandoffComponentNode } from "../../common/types";
+import { IHandoffComponentNode, UiBaseNode } from "../../common/types";
 import { isComponentSet, isPageNode, hasChildren, isSliceNode } from "../../common/types/node-guards";
 import { getHandoffMetadata } from "./metadata";
 
@@ -19,7 +19,7 @@ export function getPathRelativeToParentComponentSet(node: BaseNode): string | nu
   if (!getParentComponentSetNode(node)) {
     return null;
   }
-  
+
   let path = "";
   let currentNode = node;
 
@@ -56,7 +56,26 @@ export function getPageNodeForNode(node: BaseNode): PageNode | null {
   return null;
 }
 
-export async function getNodeByPath(startNode: BaseNode, path: string): Promise<BaseNode | null> {
+// Convenience wrapper to handle deprication in the future
+export function getNodeById(nodeId: string): BaseNode | null {
+  // TODO: sync version was marked as deprecated
+  // Details here: https://www.figma.com/plugin-docs/api/figma/#getnodebyid
+  // Might need to replace with figma.getNodeByIdAsync() or figma.findOne()
+  return figma.getNodeById(nodeId);
+}
+
+export function getUiBaseNodeById(nodeId: string): UiBaseNode | null {
+  const node = getNodeById(nodeId);
+  const path = getPathRelativeToParentComponentSet(node as BaseNode);
+  
+  return {
+    id: node.id,
+    name: node.name,
+    path,
+  }
+}
+
+export function getNodeByPath(startNode: BaseNode, path: string): BaseNode | null {
   const pathSegments = path.split(" > ");
   let currentNode: BaseNode & ChildrenMixin;
 
@@ -67,7 +86,7 @@ export async function getNodeByPath(startNode: BaseNode, path: string): Promise<
   if (hasChildren(startNode)) {
     currentNode = startNode;
   } else {
-    currentNode = await figma.getNodeByIdAsync((startNode as BaseNode).id) as BaseNode & ChildrenMixin;
+    currentNode = getNodeById((startNode as BaseNode).id) as BaseNode & ChildrenMixin;
   }
 
   for (const segment of pathSegments) {

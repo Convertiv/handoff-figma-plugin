@@ -1,0 +1,58 @@
+import React, { ElementRef, forwardRef, useEffect, useRef } from "react";
+import * as Accordion from "@radix-ui/react-accordion";
+import { IComponentPart } from "../../../common/types";
+import { TextFieldInput } from "@radix-ui/themes";
+
+export interface IAddPartItemProps extends React.HTMLAttributes<HTMLDivElement> {
+  part: IComponentPart;
+  addPartHandler: (part: IComponentPart) => void;
+  stopAddingPartHandler: () => void;
+};
+
+export const AddPartItem: React.FunctionComponent<IAddPartItemProps> = forwardRef<
+  ElementRef<typeof Accordion.Item>,
+  IAddPartItemProps
+>(({ part, addPartHandler, stopAddingPartHandler }, forwardedRef) => {
+
+  const fieldRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (fieldRef.current) {
+      fieldRef.current.focus();
+    }
+  }, []);
+
+  return (
+    <Accordion.Item className="AccordionItem" value="newpart" ref={forwardedRef}>
+      <Accordion.Header className="AccordionHeader">
+        <Accordion.Trigger className="AccordionTrigger">
+          <div>
+            <TextFieldInput
+              ref={fieldRef}
+              className="AddPartNameInput"
+              placeholder="Type part name..."
+              style={{ width: 300, border: '0px solid', outline: 'none' }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  fieldRef.current?.blur();
+                  addPartHandler({
+                    ...part,
+                    name: fieldRef.current?.value ?? 'New Part',
+                  });
+                }
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  fieldRef.current?.blur();
+                  stopAddingPartHandler();
+                }
+              }}
+            />
+          </div>
+        </Accordion.Trigger>
+      </Accordion.Header>
+    </Accordion.Item>
+  );
+});
+
+export default AddPartItem;

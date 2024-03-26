@@ -9,7 +9,14 @@ export type VariantDefaults = { [variantProperty: string]: string };
 export type VariantPropertyValueReplacement = [variantProperty: string, find: string, replace: string];
 export type VariantReplacements = VariantPropertyValueReplacement[];
 
-export interface IHandoffComponentNode extends Pick<ComponentSetNode, "variantGroupProperties" | "id" | "name" | "description">{
+export interface UiBaseNode extends Pick<BaseNode, "id" | "name"> {
+  path: string | null;
+}
+
+export interface UiHandoffComponentNode extends Pick<ComponentSetNode, "id" | "name" | "variantGroupProperties" | "description">{
+  metadata: IComponentSetMetadata;
+}
+export interface IHandoffComponentNode extends Pick<ComponentSetNode, "variantGroupProperties" | "id" | "name" | "description"> {
   name: string;
   metadata: IComponentSetMetadata;
 }

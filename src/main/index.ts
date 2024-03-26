@@ -1,12 +1,12 @@
 import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
-import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
+import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, getNodeByIdFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
 import { isSceneNode } from "../common/types/node-guards";
 import { getCurrentState } from "./api/figma";
 import { getVariantNames, setHandoffMetadata } from "./api/metadata";
 import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
-import { getComponentSets, getHandoffComponents, getPageNodeForNode } from "./api/nodes";
+import { getComponentSets, getHandoffComponents, getPageNodeForNode, getUiBaseNodeById } from "./api/nodes";
 
 function initPlugin() {
   figma.showUI(__html__, config.windowDimensions);
@@ -17,7 +17,9 @@ function initPlugin() {
 
 function registerFigmaEventHandlers() {
   figma.on("selectionchange", () => {
-    figmaMessages.publish(selectionChanged(getCurrentState()));
+    if (figma.currentPage.selection.length > 0) {
+      figmaMessages.publish(selectionChanged(getCurrentState()));
+    }
   });
 
   figma.on("documentchange", () => {
@@ -72,6 +74,10 @@ function registerRpcHandlers() {
 
   FigmaRpc.handle(getAllTokenNameSegmentsFromMain, (variantPropertyGroup) => {
     return getAllTokenNameSegments(getVariantNames(variantPropertyGroup));
+  });
+
+  FigmaRpc.handle(getNodeByIdFromMain, ({ nodeId }) => {
+    return getUiBaseNodeById(nodeId);
   });
 }
 
