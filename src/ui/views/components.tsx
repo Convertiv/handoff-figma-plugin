@@ -19,7 +19,6 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
 
   // Initialize views on mount
   // Open first component if there are any, otherwise open add component view
-  // TODO: component mounts while components aren't fetched yet.
   useEffect(() => {
     if (!hasLoaded) return;
 
