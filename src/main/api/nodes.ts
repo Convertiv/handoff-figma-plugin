@@ -2,7 +2,7 @@ import { IHandoffComponentNode } from "../../common/types";
 import { isComponentSet, isPageNode, hasChildren, isSliceNode } from "../../common/types/node-guards";
 import { getHandoffMetadata } from "./metadata";
 
-export function getParentComponentSetNode(node: BaseNode) {
+export function getParentComponentSetNode(node: BaseNode): ComponentSetNode | null {
   let parent = node.parent;
 
   while (parent) {
@@ -15,7 +15,11 @@ export function getParentComponentSetNode(node: BaseNode) {
   return null;
 }
 
-export function getPathRelativeToParentComponentSet(node: BaseNode): string {
+export function getPathRelativeToParentComponentSet(node: BaseNode): string | null {
+  if (!getParentComponentSetNode(node)) {
+    return null;
+  }
+  
   let path = "";
   let currentNode = node;
 
@@ -30,6 +34,10 @@ export function getPathRelativeToParentComponentSet(node: BaseNode): string {
         ? `$${path}`
         : `${currentNode.type}[name="${currentNode.name}"]${path}`;
     currentNode = currentNode.parent;
+  }
+
+  if (path == "") {
+    return null;
   }
 
   return path;

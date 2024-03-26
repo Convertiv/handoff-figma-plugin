@@ -1,34 +1,18 @@
 import { ISelection, IState } from "../../common/types";
 import { isComponentSet } from "../../common/types/node-guards";
 import { getHandoffMetadata } from "./metadata";
-import { getHandoffComponents, getParentComponentSetNode, getPathRelativeToParentComponentSet, isWithinComponentSet } from "./nodes";
+import { getHandoffComponents, getPageNodeForNode, getParentComponentSetNode, getPathRelativeToParentComponentSet, isWithinComponentSet } from "./nodes";
 
-export function getCurrentPageSelection() {
+export function getCurrentPageSelection(): ISelection[] {
   if (figma.currentPage.selection.length > 0) {
     return figma.currentPage.selection
-      .filter(
-        (selectedNode) =>
-          isComponentSet(selectedNode) ||
-          isWithinComponentSet(selectedNode)
-      )
       .map((selectedNode) => {
-        const componentSetNode =
-          isComponentSet(selectedNode)
-            ? selectedNode
-            : getParentComponentSetNode(selectedNode)!;
-
-        const variantProperties = componentSetNode.variantGroupProperties;
-
-        const path = getPathRelativeToParentComponentSet(selectedNode);
-        const metadata = getHandoffMetadata(componentSetNode);
 
         return {
-          id: selectedNode.id,
-          type: selectedNode.type,
-          name: selectedNode.name,
-          path,
-          variantProperties,
-          metadata,
+          nodeId: selectedNode.id,
+          componentSetId: isComponentSet(selectedNode) ? selectedNode.id : getParentComponentSetNode(selectedNode)?.id ?? null,
+          pageNodeId: getPageNodeForNode(selectedNode)?.id ?? null,
+          path: getPathRelativeToParentComponentSet(selectedNode),
         } as ISelection;
       });
   } else {

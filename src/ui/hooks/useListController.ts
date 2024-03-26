@@ -1,6 +1,7 @@
 import { ReactElement, useCallback, useMemo, useState } from "react";
 
-interface ListMap<T> extends Map<number, { item: T, active: boolean }> {}
+type ItemState<T> = { item: T, checked: boolean };
+interface ListMap<T> extends Map<number, ItemState<T>> {}
 
 const mapToList = <T>(map: ListMap<T>, all = false): T[] => {
   // Convert the map to a multidimensional array, sort it by its numeric key, and return the array of active items
@@ -8,7 +9,7 @@ const mapToList = <T>(map: ListMap<T>, all = false): T[] => {
   const result: any[] = [];
   // We only want to return the active items
   sortedMap.forEach((item) => {
-    if (all || item[1].active) {
+    if (all || item[1].checked) {
       result.push(item[1].item);
     }
   });
@@ -20,18 +21,18 @@ const mapToList = <T>(map: ListMap<T>, all = false): T[] => {
  * Custom hook for managing lists of items with a update callback.
  * Can be used to manage lists of items with drag and drop, item toggling, and item updating.
  * Uses a map internally to keep track of item ordering regardless of item removal from the output list.
- * All items on the initial list are considered active by default, which can be overridden by providing a callback.
+ * All items on the initial list are considered checked by default, which can be overridden by providing a callback.
  * 
  * @param initialList Initial list of items.
  * @param listUpdateCallback Callback for handling updates using the filtered list.
- * @param isItemActive Callback for determining weather the item is active or not.
+ * @param isItemChecked Callback for determining weather the item is checked or not.
  * @returns List, map and handlers for toggling, reordering, and updating items.
  */
 export function useListController<T = any>(
   initialList: T[],
   listUpdateCallback?: (list: T[]) => void,
-  isItemActive?: (item: T) => boolean,
-  itemUpdateCallback?: (newItem: T, active: boolean, index: number) => void,
+  isItemChecked?: (item: T) => boolean,
+  itemUpdateCallback?: (newItem: T, checked: boolean, index: number) => void,
 ) {
   if (initialList === undefined) {
     // Explicitly warn if the initial list is undefined.
@@ -41,7 +42,7 @@ export function useListController<T = any>(
   const initialListMap: ListMap<T> = useMemo(() => new Map(initialList.map((item, index) => {
     return [index, {
       item,
-      active: isItemActive ? isItemActive(item) : true,
+      checked: isItemChecked ? isItemChecked(item) : true,
     }];
   })), [initialList]);
   const [listMap, setListMap] = useState<ListMap<T>>(initialListMap);
@@ -55,19 +56,19 @@ export function useListController<T = any>(
     }
   }, [listUpdateCallback]);
 
-  const updateItem = useCallback((newItem: T, active: boolean, index: number) => {
-    itemUpdateCallback && itemUpdateCallback(newItem, active, index);
+  const updateItem = useCallback((newItem: T, checked: boolean, index: number) => {
+    itemUpdateCallback && itemUpdateCallback(newItem, checked, index);
   }, [itemUpdateCallback]);
 
   const itemToggleHandler = useCallback((item: T) => {
     setListMap((prevListMap) => {
-      const newListMap = new Map<number, { item: T, active: boolean }>(prevListMap);
+      const newListMap = new Map<number, ItemState<T>>(prevListMap);
       const index = Array.from(newListMap.values()).findIndex((itemData) => itemData.item === item);
       const itemData = newListMap.get(index);
-      newListMap.set(index, { item, active: !itemData.active });
+      newListMap.set(index, { item, checked: !itemData.checked });
       
       const updatedItem = newListMap.get(index);
-      updateItem(updatedItem.item, updatedItem.active, index);
+      updateItem(updatedItem.item, updatedItem.checked, index);
       updateListFromMap(newListMap);
       
       return newListMap;
@@ -75,15 +76,65 @@ export function useListController<T = any>(
     });
   }, [initialList]);
 
+  const itemAddHandler = useCallback((item: T, start = false) => {
+    setListMap((prevListMap) => {
+      const newListMap = new Map<number, ItemState<T>>();
+      let updatedItem: ItemState<T>;
+      let index = 0;
+
+      if (start) {
+        newListMap.set(0, { item, checked: isItemChecked ? isItemChecked(item) : true });
+        prevListMap.forEach((itemData, i) => {
+          newListMap.set(i + 1, itemData);
+        });
+        updatedItem = newListMap.get(index);
+      } else {
+        prevListMap.forEach((itemData, i) => {
+          newListMap.set(i, itemData);
+        });
+        const index = prevListMap.size;
+        newListMap.set(index, { item, checked: isItemChecked ? isItemChecked(item) : true });
+        updatedItem = newListMap.get(index);
+      }
+      
+      updateItem(updatedItem.item, updatedItem.checked, index);
+      updateListFromMap(newListMap);
+      
+      return newListMap;
+    });
+  }, [initialList]);
+
+  const itemRemoveHandler = useCallback((item: T) => {
+    setListMap((prevListMap) => {
+      const newListMap = new Map<number, ItemState<T>>();
+      let updatedItem: ItemState<T>;
+      let index = 0;
+
+      prevListMap.forEach((itemData, i) => {
+        if (itemData.item !== item) {
+          newListMap.set(index, itemData);
+          index++;
+        } else {
+          updatedItem = itemData;
+        }
+      });
+      
+      updateItem(updatedItem.item, updatedItem.checked, index);
+      updateListFromMap(newListMap);
+      
+      return newListMap;
+    });
+  }, [initialList]);
+
   const itemOrderChangeHandler = useCallback((dragIndex: number, hoverIndex: number) => {
     setListMap((prevListMap) => {
-      const newListMap = new Map<number, { item: T, active: boolean }>(prevListMap);
+      const newListMap = new Map<number, ItemState<T>>(prevListMap);
       const dragItem = newListMap.get(dragIndex);
       newListMap.delete(dragIndex);
       newListMap.set(hoverIndex, dragItem);
 
       const updatedItem = newListMap.get(hoverIndex);
-      updateItem(updatedItem.item, updatedItem.active, hoverIndex);
+      updateItem(updatedItem.item, updatedItem.checked, hoverIndex);
       updateListFromMap(newListMap);
       
       return newListMap;
@@ -92,14 +143,14 @@ export function useListController<T = any>(
 
   const itemUpdateHandler = useCallback((newItem: T, index: number) => {
     setListMap((prevListMap) => {
-      const newListMap = new Map<number, { item: T, active: boolean }>(prevListMap);
+      const newListMap = new Map<number, ItemState<T>>(prevListMap);
       newListMap.set(index, {
-        ...newListMap.get(index), // Keep the active state
+        ...newListMap.get(index), // Keep the checked state
         item: newItem,
       });
 
       const updatedItem = newListMap.get(index);
-      updateItem(updatedItem.item, updatedItem.active, index);
+      updateItem(updatedItem.item, updatedItem.checked, index);
       updateListFromMap(newListMap);
       
       return newListMap;
@@ -107,11 +158,11 @@ export function useListController<T = any>(
   }, [initialList]);
 
   const setUpdatedList = useCallback((newList: T[]) => {
-    const newListMap = new Map<number, { item: T, active: boolean }>(newList.map((item) => {
+    const newListMap = new Map<number, { item: T, checked: boolean }>(newList.map((item) => {
       const index = newList.indexOf(item);
       return [index, {
         item,
-        active: isItemActive ? isItemActive(item) : true,
+        checked: isItemChecked ? isItemChecked(item) : true,
       }];
     }));
 
@@ -119,11 +170,11 @@ export function useListController<T = any>(
     updateListFromMap(newListMap);
   }, [initialList]);
 
-  const listIterator = useCallback((fn: (item: T, active: boolean, index: number) => ReactElement) => {
+  const listIterator = useCallback((fn: (item: T, checked: boolean, index: number) => ReactElement) => {
     const output: ReactElement[] = [];
 
     for (const [key, value] of listMap) {
-      output.push(fn(value.item, value.active, key));
+      output.push(fn(value.item, value.checked, key));
     }
 
     return output;
@@ -135,6 +186,8 @@ export function useListController<T = any>(
     list, // List of active items, sorted
     fullList, // List of all items from the initial list, sorted
     listMap, // Map of all items
+    itemRemoveHandler,
+    itemAddHandler,
     itemToggleHandler,
     itemOrderChangeHandler,
     itemUpdateHandler,

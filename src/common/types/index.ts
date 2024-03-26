@@ -20,12 +20,10 @@ export interface IState {
 }
 
 export interface ISelection {
-  id: string;
-  type: SceneNode["type"];
-  name: string;
-  path: string;
-  variantProperties: ComponentSetNode["variantGroupProperties"];
-  metadata: IComponentSetMetadata | undefined;
+  nodeId: string;
+  componentSetId: string | null;
+  pageNodeId: string | null;
+  path: string | null;
 }
 
 export interface IComponentSetMetadata {

@@ -22,7 +22,12 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
       definitions,
     }, index);
   }, [part]); 
-  const definitions = useMemo(() => part.definitions ?? [], [part]);
+  const definitions = useMemo(() => {
+    return part.definitions? part.definitions : [{
+      from: '$',
+      export: [], 
+    }];
+  }, [part]);
 
   const { itemUpdateHandler, listIterator } = useListController(definitions ?? [], definitionsUpdateHandler);
 
