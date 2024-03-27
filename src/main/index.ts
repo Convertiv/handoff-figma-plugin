@@ -2,11 +2,12 @@ import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
 import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, getNodeByIdFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
-import { isSceneNode } from "../common/types/node-guards";
+import { isComponentSet, isSceneNode } from "../common/types/node-guards";
 import { getCurrentState } from "./api/figma";
 import { getVariantNames, setHandoffMetadata } from "./api/metadata";
 import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
 import { getComponentSets, getHandoffComponents, getPageNodeForNode, getUiBaseNodeById } from "./api/nodes";
+import { previewTokens } from "./api/preview/token-preview";
 
 function initPlugin() {
   figma.showUI(__html__, config.windowDimensions);
@@ -18,6 +19,9 @@ function initPlugin() {
 function registerFigmaEventHandlers() {
   figma.on("selectionchange", () => {
     if (figma.currentPage.selection.length > 0) {
+      if (isComponentSet(figma.currentPage.selection[0])) {
+        previewTokens(figma.currentPage.selection[0]);
+      }
       figmaMessages.publish(selectionChanged(getCurrentState()));
     }
   });
