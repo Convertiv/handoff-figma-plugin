@@ -1,8 +1,11 @@
 import { ComponentInstance } from '../exporters/components/types';
 import { ComponentDefinitionOptions, TypographyObject } from "../types";
 import { TokenType } from "./types";
-import { replaceTokens, slugify } from "../utils/index";
-import { capitalize } from "lodash";
+import { replaceTokens } from "../utils/index";
+
+export const capitalize = (text: string) => {
+  return text.charAt(0).toUpperCase() + text.substring(1).toLowerCase()
+};
 
 /**
  * Returns normalized type name

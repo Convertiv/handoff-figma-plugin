@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import * as ExportTypes from './types';
 import * as FigmaTypes from '../../figma/types';
 import {
@@ -27,6 +26,7 @@ export default function extractComponentInstances(
     const variantProperties = extractComponentInstanceVariantProps(component.node.name, options.exporter.variantProperties);
     const id = generateComponentId(variantProperties);
     const name = slugify(definition.name);
+
     const description = component.metadata[component.node.id]?.description ?? '';
 
     let rootNode: FigmaTypes.Component | FigmaTypes.Instance = component.node;
@@ -153,7 +153,13 @@ export default function extractComponentInstances(
     ];
   }, [] as ExportTypes.ComponentInstance[]);
 
-  return _.uniqBy(instances, 'id');
+  function uniq<T extends any>(a: T[], key: string): T[] {
+    var seen = {};
+    return a.filter(function(item) {
+      return seen.hasOwnProperty(item[key]) ? false : (seen[item[key]] = true);
+    });
+  }
+  return uniq(instances, 'id');
 }
 
 function extractComponentPartTokenSets(root: FigmaTypes.Node, part: ComponentPart, tokens: Map<string, string>): ExportTypes.TokenSets {
@@ -253,7 +259,23 @@ function parsePathNodeParams(path: string): { type?: FigmaTypes.Node['type']; na
 }
 
 function mergeTokenSets(first: ExportTypes.TokenSet, second: ExportTypes.TokenSet): ExportTypes.TokenSet {
-  return _.mergeWith({}, first, second, (a, b) => (b === null ? a : undefined));
+  const merged = { ...first };
+
+  for (const key in second) {
+    if (second.hasOwnProperty(key)) {
+      if (second[key] === null) {
+        continue;
+      }
+
+      if (typeof second[key] === 'object' && typeof merged[key] === 'object') {
+        merged[key] = mergeTokenSets(merged[key], second[key]);
+      } else {
+        merged[key] = second[key];
+      }
+    }
+  }
+
+  return merged;
 }
 
 function generateComponentId(variantProperties: Map<string, string>) {
@@ -278,7 +300,8 @@ function extractNodeTypography(node: FigmaTypes.Node): ExportTypes.TypographyTok
   const charactersInNode = 'style' in node;
   return {
     name: 'TYPOGRAPHY',
-    fontFamily: styleInNode ? node.style.fontFamily : '',
+    // TODO: Plugin API does not have fontName as the Rest API does
+    fontFamily: styleInNode ? node.style.fontName.family : '',
     fontSize: styleInNode ? node.style.fontSize : 16,
     fontWeight: styleInNode ? node.style.fontWeight : 100,
     lineHeight: styleInNode ? (node.style.lineHeightPercentFontSize ?? 100) / 100 : 1,

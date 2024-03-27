@@ -934,7 +934,10 @@ export interface PaintOverride {
 /** Metadata for character formatting */
 export interface TypeStyle {
   /** Font family of text (standard name) */
-  readonly fontFamily: string;
+  readonly fontName: {
+    family: string;
+    style: string;
+  };
   /** PostScript font name */
   readonly fontPostScriptName: string;
   /** Space between paragraphs in px, 0 if not present */
