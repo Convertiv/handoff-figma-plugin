@@ -2,6 +2,7 @@ export const Exports = ['BACKGROUND', 'BORDER', 'SPACING', 'TYPOGRAPHY', 'FILL',
 export const SceneNodeTypes = ['COMPONENT', 'INSTANCE', 'FRAME', 'GROUP', 'RECTANGLE', 'ELLIPSE', 'POLYGON', 'STAR', 'LINE', 'VECTOR', 'TEXT', 'BOOLEAN_OPERATION', 'SLICE', 'COMPONENT_SET', 'STICKY', 'PAGE', 'DOCUMENT'];
 
 export type Export = typeof Exports[number];
+export type Exportable = "BACKGROUND" | "BORDER" | "SPACING" | "TYPOGRAPHY" | "FILL" | "EFFECT" | "OPACITY" | "SIZE";
 export type TokenNameSegments = IComponentSetMetadata["tokenNameSegments"]; // Handoff token name segments in format of ${Variant.Name}
 export type VariantGroupProperties = ComponentSetNode["variantGroupProperties"]; // Figma variantGroupProperties
 export type VariantPropertyNames = string[]; // Variant property names for the metadata
@@ -50,7 +51,7 @@ export interface IComponentPart {
 
 export interface IExportDefinition {
   from: string;
-  export?: Export[];
+  export?: Exportable[];
 }
 
 export interface ISharedComponentVariant {
