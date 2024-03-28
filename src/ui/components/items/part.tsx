@@ -19,7 +19,8 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
 >(({ part, index, partItemUpdateHandler, componentId }, forwardedRef) => {
-  const partNodes = useRpcCall(getPartNodesFromMain, { componentSetId: componentId });
+  // const rpcArg = useMemo(() => ({ componentSetId: componentId }), [componentId]);
+  const partNodes = useRpcCall(getPartNodesFromMain, { componentSetId: componentId }, [componentId]);
 
   const definitionsUpdateHandler = useCallback((definitions: IExportDefinition[]) => {
     partItemUpdateHandler({
