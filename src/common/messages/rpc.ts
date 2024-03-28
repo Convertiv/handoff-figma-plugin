@@ -59,7 +59,7 @@ export class FigmaRpc {
    * @param {(params: P) => R} handler - The handler function to be invoked.
    */
   static handle<D extends RpcDefinition, P extends TParams<D>, R extends TReturn<D>>(definition: D, handler: (params: P) => R) {
-    figmaMessages.subscribe(definition.request, async (message) => {
+    figmaMessages.subscribe(definition.request, async (message: R) => {
       try {
         const result = await handler(message.params);
         figmaMessages.publish(definition.response({ id: message.id, result }));
@@ -80,16 +80,19 @@ export class FigmaRpc {
     const now = performance.now();
     const id = FigmaRpc.generateRPCId();
     return new Promise((resolve, reject) => {
-      figmaMessages.subscribe(definition.response, (message) => {
+      const responseHandler = (message: RPCResponse<R>) => {
+        const type = definition.response({}).type;
         if (message.id === id) {
-          console.log(`RPC call ${definition.request({}).type} took ${performance.now() - now}ms`);
+          console.log(`RPC call ${type} took ${performance.now() - now}ms`);
+          figmaMessages.unsubscribe(type, responseHandler);
           if (message.error) {
             reject(new Error(message.error));
           } else {
             resolve(message.result);
           }
         }
-      }, true);
+      };
+      figmaMessages.subscribe(definition.response, responseHandler);
 
       figmaMessages.publish(definition.request({ id, params }));
     });

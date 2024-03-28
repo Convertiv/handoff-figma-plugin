@@ -5,7 +5,7 @@ export type FigmaMessage<T extends object = any> = {
   payload: T
 }
 
-type Handler<M extends FigmaMessage = FigmaMessage> = ((payload: M["payload"]) => void);
+export type Handler<M extends FigmaMessage = FigmaMessage> = ((payload: M["payload"]) => void);
 
 /**
  * Defines a message type from the TS type and the message type passed to its return function
@@ -101,10 +101,11 @@ export class FigmaMessageBus {
     const handlers = this.subscribers[message.type]
     if (handlers) {
       handlers.forEach(handler => {
-        console.log('Received message:', message.type, message.payload);
+        console.log(`Received message in ${this.runningContext} context:`, message.type, message.payload);
         handler(message.payload)
         if (this.onceSubscribers.includes(handler)) {
-          this.subscribers[message.type] = this.subscribers[message.type].filter(h => h !== handler)
+          // console.log(`Removing handler for message type ${message.type} in ${this.runningContext} context`);
+          this.unsubscribe(message.type, handler);
         }
       });
     }
@@ -142,6 +143,7 @@ export class FigmaMessageBus {
     }
     if (!this.subscribers[message.type].includes(handler)) {
       this.subscribers[message.type].push(handler)
+      // console.log(`Subscribed to message type ${message.type} in ${this.runningContext} context`);
     }
 
     if (once) {
@@ -157,6 +159,21 @@ export class FigmaMessageBus {
     this.publisher(message)
   }
 
+  /**
+   * Unsubscribes from a message type
+   * @param type
+   * @param handler 
+   */
+  unsubscribe<T extends object = any, C extends FigmaMessageDefinition<T> = any>(
+    type: string,
+    handler: Handler<ReturnType<C>>): void
+  {
+    if (this.subscribers[type]) {
+      // console.log(`Unsubscribed from message type: ${type} in ${this.runningContext} context`);
+      this.subscribers[type] = this.subscribers[type].filter(h => h !== handler)
+    }
+  }
+  
 }
 
 export const figmaMessages = new FigmaMessageBus();
