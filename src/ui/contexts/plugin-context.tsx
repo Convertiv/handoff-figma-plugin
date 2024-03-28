@@ -2,7 +2,7 @@ import React, { createContext, useEffect, useState } from "react";
 import { IHandoffComponentNode, ISelection } from "../../common/types";
 import { documentChanged, getHandoffComponentsFromMain, selectionChanged } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
-import useMessageHandler from "../hooks/useMessageCallback";
+import useMessageHandler from "../hooks/useMessageHandler";
 
 interface IPluginContextProps {
   components: IHandoffComponentNode[];
