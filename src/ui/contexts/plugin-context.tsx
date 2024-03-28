@@ -1,8 +1,8 @@
 import React, { createContext, useEffect, useState } from "react";
 import { IHandoffComponentNode, ISelection } from "../../common/types";
-import { figmaMessages } from "../../common/messages/bus";
 import { documentChanged, getHandoffComponentsFromMain, selectionChanged } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
+import useMessageHandler from "../hooks/useMessageCallback";
 
 interface IPluginContextProps {
   components: IHandoffComponentNode[];
@@ -42,11 +42,11 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
     }
   }, [isDirty]);
 
-  figmaMessages.subscribe(documentChanged, () => {
+  useMessageHandler(documentChanged, () => {
     setIsDirty(true);
   });
 
-  figmaMessages.subscribe(selectionChanged, ({ selection }) => {
+  useMessageHandler(selectionChanged, ({ selection }) => {
     setSelection(selection);
   });
 
