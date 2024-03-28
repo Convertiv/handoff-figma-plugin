@@ -1,12 +1,13 @@
 import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
-import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, getNodeByIdFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
+import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, getNodeByIdFromMain, getNodeByPathFromMain, getPartNodesFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
-import { isSceneNode } from "../common/types/node-guards";
+import { UiBaseNode } from "../common/types";
+import { isComponent, isComponentSet, isSceneNode } from "../common/types/node-guards";
 import { getCurrentState } from "./api/figma";
-import { getVariantNames, setHandoffMetadata } from "./api/metadata";
+import { getHandoffMetadata, getVariantNames, setHandoffMetadata } from "./api/metadata";
 import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
-import { getComponentSets, getHandoffComponents, getPageNodeForNode, getUiBaseNodeById } from "./api/nodes";
+import { getComponentSets, getHandoffComponents, getNodeById, getNodeByPath, getPageNodeForNode, getUiBaseNodeById } from "./api/nodes";
 
 function initPlugin() {
   figma.showUI(__html__, config.windowDimensions);
@@ -78,6 +79,35 @@ function registerRpcHandlers() {
 
   FigmaRpc.handle(getNodeByIdFromMain, ({ nodeId }) => {
     return getUiBaseNodeById(nodeId);
+  });
+
+  FigmaRpc.handle(getNodeByPathFromMain, ({ startNodeId, path }) => {
+    const node = figma.getNodeById(startNodeId);
+    return getNodeByPath(node, path);
+  });
+
+  FigmaRpc.handle(getPartNodesFromMain, ({ componentSetId }) => {
+    const componentSet = getNodeById(componentSetId);
+    const partNodes: UiBaseNode[] = [];
+
+    if (isComponentSet(componentSet)) {
+      const metadata = getHandoffMetadata(componentSet);
+      metadata.parts.forEach((part) => {
+        part.definitions.forEach((definition) => {
+          const node = getNodeByPath(componentSet, definition.from);
+          if (node) {
+            console.log("got part node for path", node, definition.from);
+            partNodes.push(node);
+          } else {
+            console.error(`Could not find node for path ${definition.from}`);
+          }
+        });
+      });
+    } else {
+      throw new Error(`${componentSetId} is not a component set`);
+    }
+
+    return partNodes;
   });
 }
 

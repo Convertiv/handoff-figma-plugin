@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import PartListItem from '../items/part';
 import * as Accordion from '@radix-ui/react-accordion';
-import { IComponentPart, UiBaseNode } from '../../../common/types';
+import { IComponentPart, IHandoffComponentNode, UiBaseNode } from '../../../common/types';
 import { useListController } from '../../hooks/useListController';
 import { usePluginContext } from '../../contexts/plugin-context';
 import { FigmaRpc } from '../../../common/messages/rpc';
@@ -9,11 +9,12 @@ import { getNodeByIdFromMain } from '../../../common/messages/definitions';
 import AddPartItem from '../items/add-part';
 
 export type IPartsListProps = {
+  component: IHandoffComponentNode;
   parts: IComponentPart[];
   partsUpdateHandler: (parts: IComponentPart[]) => void;
 };
 
-export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, partsUpdateHandler }) => {
+export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, partsUpdateHandler, component }) => {
   const [ addingPart, setAddingPart ] = React.useState(false);
   const [ partsSelectedNode, setPartsSelectedNode ] = React.useState<UiBaseNode | null>(null);
   const { selection } = usePluginContext();
@@ -81,6 +82,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       )}
         {listIterator((part, active, index) => (
           <PartListItem
+            componentId={component.id}
             index={index}
             partItemUpdateHandler={itemUpdateHandler}
             part={part}

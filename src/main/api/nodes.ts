@@ -75,10 +75,9 @@ export function getUiBaseNodeById(nodeId: string): UiBaseNode | null {
   }
 }
 
-export function getNodeByPath(startNode: BaseNode, path: string): BaseNode | null {
+export function getNodeByPath(startNode: BaseNode, path: string): UiBaseNode | null {
   const pathSegments = path.split(" > ");
   let currentNode: BaseNode & ChildrenMixin;
-
   if (!isComponentSet(startNode)) {
     throw new Error("Start node must be a component set");
   }
@@ -98,9 +97,22 @@ export function getNodeByPath(startNode: BaseNode, path: string): BaseNode | nul
     if (match) {
       const type = match[1];
       const name = match[2];
-      const foundNode = currentNode.children.find(
-        (child) => child.type === type && child.name === name
-      );
+      let foundNode: BaseNode | null = null;
+      const searchNode = (node: BaseNode & ChildrenMixin) => {
+        for (const child of node.children) {
+          if (child.type === type && child.name === name) {
+            foundNode = child;
+            break;
+          }
+          if (hasChildren(child)) {
+            searchNode(child as BaseNode & ChildrenMixin);
+          }
+          if (foundNode) {
+            break;
+          }
+        }
+      };
+      searchNode(currentNode);
 
       if (!foundNode) {
         return null;
@@ -112,7 +124,15 @@ export function getNodeByPath(startNode: BaseNode, path: string): BaseNode | nul
     }
   }
 
-  return currentNode;
+  if (currentNode) {
+    const currentNodePath = getPathRelativeToParentComponentSet(currentNode);
+
+    return {
+      id: currentNode.id,
+      name: currentNode.name,
+      path: currentNodePath,
+    };
+  }
 }
 
 export function isWithinComponentSet(node: BaseNode): boolean {

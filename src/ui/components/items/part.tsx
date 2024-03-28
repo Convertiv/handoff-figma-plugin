@@ -1,11 +1,16 @@
-import React, { ElementRef, forwardRef, useCallback, useMemo } from "react";
+import React, { ElementRef, forwardRef, useCallback, useEffect, useMemo, useState } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
-import { IComponentPart, IExportDefinition } from "../../../common/types";
+import { IComponentPart, IExportDefinition, UiBaseNode } from "../../../common/types";
 import { useListController } from "../../hooks/useListController";
 import { ExportsList } from "../lists/exports";
+import { Tabs } from "@radix-ui/themes";
+import { FigmaRpc } from "../../../common/messages/rpc";
+import { getNodeByPathFromMain, getPartNodesFromMain } from "../../../common/messages/definitions";
+import useRpcCall from "../../hooks/useRpcCall";
 
 export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
+  componentId: string;
   part: IComponentPart;
   index: number;
   partItemUpdateHandler: (part: IComponentPart, index: number) => void;
@@ -14,7 +19,8 @@ export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement>
 export const PartListItem: React.FunctionComponent<IPartListItemProps> = forwardRef<
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
->(({ part, index, partItemUpdateHandler }, forwardedRef) => {
+>(({ part, index, partItemUpdateHandler, componentId }, forwardedRef) => {
+  const partNodes = useRpcCall(getPartNodesFromMain, { componentSetId: componentId });
 
   const definitionsUpdateHandler = useCallback((definitions: IExportDefinition[]) => {
     partItemUpdateHandler({
@@ -30,11 +36,13 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   }, [part]);
 
   const { itemUpdateHandler, listIterator } = useListController(definitions ?? [], definitionsUpdateHandler);
-
+  
   const styleCount = () => {
     const count = part.definitions ? part.definitions.reduce((acc, definition) => acc + definition.export.length, 0) : 0;
     return count > 0 ? `Styles: ${count}` : 'No styles';
   }
+
+  const hasMultipleDefinitions = definitions && definitions.length > 1;
 
   return (
     <Accordion.Item className="AccordionItem" value={`part-${index}`} ref={forwardedRef}>
@@ -48,19 +56,31 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content className="AccordionContent">
-        <div className="AccordionContentText">
-          <div className="checkbox-grid">
-            {listIterator((definition, active, index) => (
-              <ExportsList
-                key={index}
-                definition={definition}
-                index={index}
-                partName={part.name}
-                definitionItemUpdateHandler={itemUpdateHandler}
-              />
-            ))}
+        <Tabs.Root defaultValue="definition-0" className="part-wrapper">
+          <div className="AccordionContentText">
+            {hasMultipleDefinitions && (
+              <Tabs.List className="part-nodes">
+                {listIterator((definition, active, index) => (
+                  <Tabs.Trigger key={index} value={`definition-${index}`}>
+                  { partNodes && partNodes[index].name}
+                  </Tabs.Trigger>
+                ))}
+              </Tabs.List>
+            )}
+            <div className="checkbox-grid">
+              {listIterator((definition, active, index) => (
+                <Tabs.Content key={index} value={`definition-${index}`}>
+                  <ExportsList
+                  definition={definition}
+                  index={index}
+                  partName={part.name}
+                  definitionItemUpdateHandler={itemUpdateHandler}
+                  />
+                </Tabs.Content>
+                ))}
+            </div>
           </div>
-        </div>
+        </Tabs.Root>
       </Accordion.Content>
     </Accordion.Item>
   );

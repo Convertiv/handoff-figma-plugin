@@ -29,3 +29,5 @@ export const getAllTokenNameSegmentsFromMain = createFigmaRpcDefinition<VariantG
 export const getHandoffComponentsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_HANDOFF_COMPONENTS_FROM_MAIN");
 export const getNodeByIdFromMain = createFigmaRpcDefinition<{ nodeId: string }, UiBaseNode>("GET_NODE_BY_ID_FROM_MAIN");
 export const getComponentSetsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_COMPONENT_SETS_FROM_MAIN");
+export const getNodeByPathFromMain = createFigmaRpcDefinition<{ startNodeId: string, path: string }, UiBaseNode>("GET_NODE_BY_PATH_FROM_MAIN");
+export const getPartNodesFromMain = createFigmaRpcDefinition<{ componentSetId: string }, UiBaseNode[]>("GET_PART_NODES_FROM_MAIN");
