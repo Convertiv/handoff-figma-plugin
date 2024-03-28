@@ -1,7 +1,6 @@
 import { ISelection, IState } from "../../common/types";
 import { isComponentSet } from "../../common/types/node-guards";
-import { getHandoffMetadata } from "./metadata";
-import { getHandoffComponents, getPageNodeForNode, getParentComponentSetNode, getPathRelativeToParentComponentSet, isWithinComponentSet } from "./nodes";
+import { getHandoffComponents, getPageNodeForNode, getParentComponentSetNode, getPathRelativeToParentComponentSet } from "./nodes";
 
 export function getCurrentPageSelection(): ISelection[] {
   if (figma.currentPage.selection.length > 0) {
@@ -23,7 +22,6 @@ export function getCurrentPageSelection(): ISelection[] {
 export function getCurrentState(): IState {
   const components = getHandoffComponents(figma.root);
   const selection = getCurrentPageSelection();
-  console.log("Current state:", { components, selection });
   return {
     components,
     selection

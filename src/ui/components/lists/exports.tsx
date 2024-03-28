@@ -4,17 +4,20 @@ import { CheckIcon } from '@radix-ui/react-icons';
 import { useListController } from '../../hooks/useListController';
 import { capitalize, slugify } from '../../utils';
 import { Exportable, Exports, IExportDefinition } from '../../../common/types';
+import classNames from 'classnames';
 
 export interface IExportsListProps {
   definition: IExportDefinition;
-  index: number;
+  definitionIndex: number;
   partName: string;
+  availableExports: (definitionIndex: number) => Exportable[];
   definitionItemUpdateHandler: (definition: IExportDefinition, index: number) => void;
 }
 
 export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
+  availableExports,
   definition,
-  index,
+  definitionIndex,
   partName,
   definitionItemUpdateHandler
 }) => {
@@ -24,7 +27,7 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
     definitionItemUpdateHandler({
       ...definition,
       export: exports,
-    }, index);  
+    }, definitionIndex);  
   }, [definition, definitionItemUpdateHandler]);
 
   const isUsed = useCallback((exportable: Exportable) => {
@@ -32,15 +35,26 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
   }, [definition.export]);
 
   const { itemToggleHandler, listIterator } = useListController(Exports, updateHandler, isUsed);
-  
+
+  const isDisabled = (exportItem: string) => {
+    return availableExports(definitionIndex).includes(exportItem as Exportable);
+  };
+
   return (
     <div className="checkbox-grid">
         {listIterator((exportItem, active, index) => (
-          <div className="checkbox-wrapper" key={index}>
+          <div
+            className={classNames([
+              "checkbox-wrapper", 
+              { 'disabled': isDisabled(exportItem) }
+            ])}
+            key={index}
+          >
             <Checkbox.Root
               className="CheckboxRoot"
               checked={active}
               value={exportItem}
+              disabled={isDisabled(exportItem)}
               id={`${slugify(partName)}-${exportItem}-${index}`}
               onCheckedChange={() => itemToggleHandler(exportItem)}
             >

@@ -1,12 +1,11 @@
 import React, { ElementRef, forwardRef, useCallback, useEffect, useMemo, useState } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
-import { IComponentPart, IExportDefinition, UiBaseNode } from "../../../common/types";
+import { Exportable, IComponentPart, IExportDefinition, UiBaseNode } from "../../../common/types";
 import { useListController } from "../../hooks/useListController";
 import { ExportsList } from "../lists/exports";
 import { Tabs } from "@radix-ui/themes";
-import { FigmaRpc } from "../../../common/messages/rpc";
-import { getNodeByPathFromMain, getPartNodesFromMain } from "../../../common/messages/definitions";
+import { getPartNodesFromMain } from "../../../common/messages/definitions";
 import useRpcCall from "../../hooks/useRpcCall";
 
 export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -42,6 +41,17 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
     return count > 0 ? `Styles: ${count}` : 'No styles';
   }
 
+  const availableExports = (definitionIndex: number) => {
+    const exports: Exportable[] = [];
+
+    definitions.forEach((definition, index) => {
+      if (index !== definitionIndex) {
+        exports.push(...definition.export);
+      }
+    });
+    return exports;
+  };
+
   const hasMultipleDefinitions = definitions && definitions.length > 1;
 
   return (
@@ -72,7 +82,8 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                 <Tabs.Content key={index} value={`definition-${index}`}>
                   <ExportsList
                   definition={definition}
-                  index={index}
+                  definitionIndex={index}
+                  availableExports={availableExports}
                   partName={part.name}
                   definitionItemUpdateHandler={itemUpdateHandler}
                   />

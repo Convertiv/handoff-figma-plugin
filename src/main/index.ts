@@ -96,10 +96,9 @@ function registerRpcHandlers() {
         part.definitions.forEach((definition) => {
           const node = getNodeByPath(componentSet, definition.from);
           if (node) {
-            console.log("got part node for path", node, definition.from);
             partNodes.push(node);
           } else {
-            console.error(`Could not find node for path ${definition.from}`);
+            throw new Error(`Could not find node for path ${definition.from}`);
           }
         });
       });
