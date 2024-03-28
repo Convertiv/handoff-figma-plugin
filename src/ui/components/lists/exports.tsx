@@ -3,7 +3,7 @@ import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { useListController } from '../../hooks/useListController';
 import { capitalize, slugify } from '../../utils';
-import { Exports, IExportDefinition } from '../../../common/types';
+import { Exportable, Exports, IExportDefinition } from '../../../common/types';
 
 export interface IExportsListProps {
   definition: IExportDefinition;
@@ -20,14 +20,14 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
 }) => {
 
   // Update the definition with the new exports
-  const updateHandler = useCallback((exports: string[]) => {
+  const updateHandler = useCallback((exports: Exportable[]) => {
     definitionItemUpdateHandler({
       ...definition,
       export: exports,
     }, index);  
   }, [definition, definitionItemUpdateHandler]);
 
-  const isUsed = useCallback((exportable: string) => {
+  const isUsed = useCallback((exportable: Exportable) => {
     return definition.export.includes(exportable);
   }, [definition.export]);
 
