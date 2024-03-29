@@ -4,8 +4,8 @@ type ItemState<T> = { item: T, checked: boolean };
 interface ListMap<T> extends Map<number, ItemState<T>> {}
 
 const mapToList = <T>(map: ListMap<T>, all = false): T[] => {
-  // Convert the map to a multidimensional array, sort it by its numeric key, and return the array of active items
-  const sortedMap = Array.from([...map.entries()].sort());
+  // Convert the map to a multidimensional array
+  const sortedMap = Array.from([...map.entries()]);
   const result: any[] = [];
   // We only want to return the active items
   sortedMap.forEach((item) => {

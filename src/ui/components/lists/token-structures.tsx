@@ -1,7 +1,8 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import TokenStructureItem from '../items/token-structure';
 import { useListController } from '../../hooks/useListController';
 import { Reorder } from 'framer-motion';
+import { sortAByB } from '../../utils';
 
 export interface ITokenStructuresListProps {
   tokensNameList: string[];
@@ -18,7 +19,9 @@ export const TokenStructuresList: React.FunctionComponent<ITokenStructuresListPr
     return tokensNameList.includes(token)
   }, [tokensNameList]);
 
-  const { itemToggleHandler, listIterator, fullList, setUpdatedList } = useListController(availableTokenNames, tokenNamesUpdateHandler, isTokenNameUsed);
+  const sortedTokenNames = useMemo(() => sortAByB(availableTokenNames, tokensNameList), [availableTokenNames, tokensNameList]);
+
+  const { itemToggleHandler, listIterator, fullList, setUpdatedList } = useListController(sortedTokenNames, tokenNamesUpdateHandler, isTokenNameUsed);
 
   return (
     <div>

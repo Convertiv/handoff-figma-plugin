@@ -32,3 +32,24 @@ export const stringHash = (str: string) => {
   }
   return hash.toString(36).slice(-5);
 }
+
+/**
+ * Sorts list A based on the order of items in list B.
+ * @param listA 
+ * @param listB 
+ * @returns 
+ */
+export const sortAByB = <T>(listA: T[], listB: T[]): T[] => {
+  // Create a map for quick index lookup of items in list B, 
+  // with a default value that's larger than any possible index for items not in B.
+  const indexInB = new Map<T, number>();
+  listB.forEach((item, index) => indexInB.set(item, index));
+
+  // Sorting function: Sorts A based on the order in B.
+  // Items not in B are moved to the end and maintain their original order.
+  return listA.sort((a, b) => {
+      const indexA = indexInB.has(a) ? indexInB.get(a) : listB.length;
+      const indexB = indexInB.has(b) ? indexInB.get(b) : listB.length;
+      return (indexA as number) - (indexB as number);
+  });
+}

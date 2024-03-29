@@ -8,7 +8,9 @@ import useRpcCall from "../hooks/useRpcCall";
 import figmaMessages from "../../common/messages/bus";
 import { RocketIcon } from '@radix-ui/react-icons';
 import TokenPreviewView from "./token-preview";
+import { setDebug } from "../../common/utilities";
 
+const debug = setDebug(false);
 
 export interface IComponentViewProps {
   component: IHandoffComponentNode;
@@ -16,8 +18,9 @@ export interface IComponentViewProps {
 
 export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ component }) => {
   const [ isPreviewing, setIsPreviewing ] = React.useState(false);
-  const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties);
+  const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties, [component]);
   const tokenNamesUpdateHandler = useCallback((tokenNames: string[]) => {
+    debug.log('Token names updated', tokenNames);
     figmaMessages.publish(setHandoffMetadataFromMain({
       nodeId: component.id,
       metadata: {
