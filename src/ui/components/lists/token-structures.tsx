@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback } from 'react';
 import TokenStructureItem from '../items/token-structure';
 import { useListController } from '../../hooks/useListController';
 import { Reorder } from 'framer-motion';

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import PartListItem from '../items/part';
 import * as Accordion from '@radix-ui/react-accordion';
 import { IComponentPart, IHandoffComponentNode, UiBaseNode } from '../../../common/types';
@@ -119,7 +119,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
           stopAddingPartHandler={() => setAddingPart(false)}
         />
       )}
-        {listIterator((part, active, index) => (
+        {listIterator((part, _active, index) => (
           isRenaming(part)? (
             <RenamePartItem
               part={part}

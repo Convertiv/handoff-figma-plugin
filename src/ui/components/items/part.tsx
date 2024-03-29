@@ -1,7 +1,7 @@
-import React, { ElementRef, forwardRef, useCallback, useEffect, useMemo, useState } from "react";
+import React, { ElementRef, forwardRef, useCallback, useMemo } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
-import { Exportable, IComponentPart, IExportDefinition, UiBaseNode } from "../../../common/types";
+import { Exportable, IComponentPart, IExportDefinition } from "../../../common/types";
 import { useListController } from "../../hooks/useListController";
 import { ExportsList } from "../lists/exports";
 import { Tabs } from "@radix-ui/themes";
@@ -92,7 +92,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
           <div className="AccordionContentText">
             {hasMultipleDefinitions && (
               <Tabs.List className="part-nodes">
-                {listIterator((definition, active, index) => (
+                {listIterator((_definition, _active, index) => (
                   <Tabs.Trigger key={index} value={`definition-${index}`}>
                   { partNodes && partNodes[index].name}
                   </Tabs.Trigger>
@@ -100,7 +100,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
               </Tabs.List>
             )}
             <div className="checkbox-grid">
-              {listIterator((definition, active, index) => (
+              {listIterator((definition, _active, index) => (
                 <Tabs.Content key={index} value={`definition-${index}`}>
                   <ExportsList
                   definition={definition}

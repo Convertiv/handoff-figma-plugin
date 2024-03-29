@@ -6,7 +6,7 @@ function useMessageHandler<T extends object = any, C extends FigmaMessageDefinit
   handler: Handler<ReturnType<C>>,
   dependencies: any[] = [])
 {
-  const [prevHandler, setPrevHandler] = useState<Handler<ReturnType<C>> | undefined>();
+  const [_prevHandler, setPrevHandler] = useState<Handler<ReturnType<C>> | undefined>();
   const messageHandler = useCallback(handler, dependencies);
 
   useEffect(() => {

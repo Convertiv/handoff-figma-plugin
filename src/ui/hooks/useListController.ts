@@ -110,7 +110,7 @@ export function useListController<T = any>(
       let updatedItem: ItemState<T>;
       let index = 0;
 
-      prevListMap.forEach((itemData, i) => {
+      prevListMap.forEach((itemData) => {
         if (itemData.item !== item) {
           newListMap.set(index, itemData);
           index++;
