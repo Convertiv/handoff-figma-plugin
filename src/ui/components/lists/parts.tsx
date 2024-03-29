@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import PartListItem from '../items/part';
 import * as Accordion from '@radix-ui/react-accordion';
 import { IComponentPart, IHandoffComponentNode, UiBaseNode } from '../../../common/types';
@@ -6,7 +6,10 @@ import { useListController } from '../../hooks/useListController';
 import { usePluginContext } from '../../contexts/plugin-context';
 import { FigmaRpc } from '../../../common/messages/rpc';
 import { getNodeByIdFromMain } from '../../../common/messages/definitions';
+import { setDebug } from '../../../common/utilities';
 import AddPartItem from '../items/add-part';
+
+const debug = setDebug(false);
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;
@@ -16,34 +19,47 @@ export type IPartsListProps = {
 
 export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, partsUpdateHandler, component }) => {
   const [ addingPart, setAddingPart ] = React.useState(false);
-  const [ partsSelectedNode, setPartsSelectedNode ] = React.useState<UiBaseNode | null>(null);
+  const [ partsSelectedNode, setPartsSelectedNode ] = React.useState<UiBaseNode[] | null>(null);
   const { selection } = usePluginContext();
   const { list, itemUpdateHandler, listIterator, itemAddHandler } = useListController(parts, partsUpdateHandler);
 
+  // Part selection handling
   useEffect(() => {
-    const getNode = async (nodeId: string) => {
-      const node = await FigmaRpc.call(getNodeByIdFromMain, {
-        nodeId,
-      });
-      setPartsSelectedNode(node);
+    const async = async (nodeIds: string[]) => {
+      const nodes = await Promise.all(nodeIds.map(async (nodeId) => FigmaRpc.call(getNodeByIdFromMain, { nodeId })));
+      setPartsSelectedNode(nodes);
     };
 
-    if (selection.length > 0 && selection[0].componentSetId && selection[0].path) {
-      getNode(selection[0].nodeId);
+    if (selection.length > 0) {
+      if (selection.length === 1) {
+        // Handle single node selection
+        async([selection[0].nodeId]);
+      } else {
+        // Check whether all selected nodes are part of the same component set
+        const isSameComponentSet = selection.every((selected) => selected.componentSetId === selection[0].componentSetId);
+        if (isSameComponentSet) {
+          const nodes: string[] = selection.map((selected) => selected.nodeId);
+          async(nodes);
+        } else {
+          setPartsSelectedNode(null);
+        }
+      }
     } else {
       setPartsSelectedNode(null);
     }
   }, [selection, parts]);
 
+  // Set some default part data to be added when the user confirms the name
   const addeablePart = () => {
+    // Create an empty definition for each selected node
+    const definitions = partsSelectedNode?.map((node) => ({
+      from: node.path,
+      export: [],
+    }));
+
     return {
       name: 'New Part',
-      definitions: [
-        {
-          from: partsSelectedNode?.path,
-          export: [],
-        },
-      ],
+      definitions,
     };
   }
 
@@ -53,8 +69,14 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   }
 
   const addPartHandler = (part: IComponentPart) => {
+    debug.log('Adding part:', part);
     itemAddHandler(part, true);
     setAddingPart(false);
+  }
+
+  // Concatinate the node names for display in the selection hint
+  const getPartNodeNames = () => {
+    return partsSelectedNode?.map((node) => node.name).join(', ');
   }
   
   return (
@@ -63,7 +85,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         Parts
         <span style={{ marginLeft: '12px', fontSize: '12px', color: 'var(--gray-600)' }}>
           {partsSelectedNode && (
-            <a href="#" onClick={addPartClickHandler}>Add Part ({partsSelectedNode.name})</a>
+            <a href="#" onClick={addPartClickHandler}>Add Part ({getPartNodeNames()})</a>
           )}
         </span>
       </p>
@@ -86,7 +108,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
             index={index}
             partItemUpdateHandler={itemUpdateHandler}
             part={part}
-            key={index}
+            key={part.name}
           />
         ))}
         {!list || list.length === 0 && (

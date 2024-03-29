@@ -3,8 +3,9 @@ import * as Separator from '@radix-ui/react-separator';
 import TokenStructuresList from "../components/lists/token-structures";
 import PartsList from "../components/lists/parts";
 import { IComponentPart, IHandoffComponentNode } from "../../common/types";
-import { getAllTokenNameSegmentsFromMain } from "../../common/messages/definitions";
+import { getAllTokenNameSegmentsFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import useRpcCall from "../hooks/useRpcCall";
+import figmaMessages from "../../common/messages/bus";
 
 export interface IComponentViewProps {
   component: IHandoffComponentNode;
@@ -17,7 +18,13 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
   }, [component]);
 
   const partsUpdateHandler = useCallback((parts: IComponentPart[]) => {
-    console.log('Parts updated:', parts);
+    figmaMessages.publish(setHandoffMetadataFromMain({
+      nodeId: component.id,
+      metadata: {
+        ...component.metadata,
+        parts,
+      },
+    }));
   }, [component]);
 
   return (

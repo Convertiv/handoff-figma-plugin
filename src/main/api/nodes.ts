@@ -3,6 +3,10 @@ import { isComponentSet, isPageNode, hasChildren, isSliceNode } from "../../comm
 import { getHandoffMetadata } from "./metadata";
 
 export function getParentComponentSetNode(node: BaseNode): ComponentSetNode | null {
+  if (isComponentSet(node)) {
+    return node;
+  }
+  
   let parent = node.parent;
 
   while (parent) {
@@ -16,6 +20,7 @@ export function getParentComponentSetNode(node: BaseNode): ComponentSetNode | nu
 }
 
 export function getPathRelativeToParentComponentSet(node: BaseNode): string | null {
+
   if (!getParentComponentSetNode(node)) {
     return null;
   }
@@ -36,8 +41,9 @@ export function getPathRelativeToParentComponentSet(node: BaseNode): string | nu
     currentNode = currentNode.parent;
   }
 
+  // We're already at the top level
   if (path == "") {
-    return null;
+    return "$";
   }
 
   return path;
