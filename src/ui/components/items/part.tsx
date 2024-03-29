@@ -6,6 +6,8 @@ import { useListController } from "../../hooks/useListController";
 import { ExportsList } from "../lists/exports";
 import { Tabs } from "@radix-ui/themes";
 import { getPartNodesFromMain } from "../../../common/messages/definitions";
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { DotsVerticalIcon } from '@radix-ui/react-icons';
 import useRpcCall from "../../hooks/useRpcCall";
 
 export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -13,13 +15,14 @@ export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement>
   part: IComponentPart;
   index: number;
   partItemUpdateHandler: (part: IComponentPart, index: number) => void;
+  partRemoveHandler: (part: IComponentPart) => void;
+  startRenamingPartHandler: (part: IComponentPart) => void;
 };
 
 export const PartListItem: React.FunctionComponent<IPartListItemProps> = forwardRef<
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
->(({ part, index, partItemUpdateHandler, componentId }, forwardedRef) => {
-  // const rpcArg = useMemo(() => ({ componentSetId: componentId }), [componentId]);
+>(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler }, forwardedRef) => {
   const partNodes = useRpcCall(getPartNodesFromMain, { componentSetId: componentId }, [componentId]);
 
   const definitionsUpdateHandler = useCallback((definitions: IExportDefinition[]) => {
@@ -64,6 +67,24 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
             {part.name}
           </div>
           <span className="mono">{styleCount()}</span>
+          {/* TODO: Button cannot appear as a descendant of button ;) */}
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger className="part-dropdown-trigger">
+              <DotsVerticalIcon />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content className="part-dropdown-menu">
+              <DropdownMenu.Item onClick={() => {
+                partRemoveHandler(part);
+              }}>
+                  Remove
+              </DropdownMenu.Item>
+              <DropdownMenu.Item onClick={() => {
+                startRenamingPartHandler(part);
+              } }>
+                  Rename
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content className="AccordionContent">

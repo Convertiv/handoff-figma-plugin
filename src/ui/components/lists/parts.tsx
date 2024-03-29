@@ -8,6 +8,7 @@ import { FigmaRpc } from '../../../common/messages/rpc';
 import { getNodeByIdFromMain } from '../../../common/messages/definitions';
 import { setDebug } from '../../../common/utilities';
 import AddPartItem from '../items/add-part';
+import RenamePartItem from '../items/rename-part';
 
 const debug = setDebug(false);
 
@@ -19,12 +20,14 @@ export type IPartsListProps = {
 
 export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, partsUpdateHandler, component }) => {
   const [ addingPart, setAddingPart ] = React.useState(false);
+  const [ renamingPart, setRenamingPart ] = React.useState<string | null>(null);
   const [ partsSelectedNode, setPartsSelectedNode ] = React.useState<UiBaseNode[] | null>(null);
   const { selection } = usePluginContext();
-  const { list, itemUpdateHandler, listIterator, itemAddHandler } = useListController(parts, partsUpdateHandler);
+  const { list, itemUpdateHandler, listIterator, itemAddHandler, itemRemoveHandler } = useListController(parts, partsUpdateHandler);
 
   // Part selection handling
   useEffect(() => {
+    // Selected nodes are used to create parts from the partsSelectedNode state
     const async = async (nodeIds: string[]) => {
       const nodes = await Promise.all(nodeIds.map(async (nodeId) => FigmaRpc.call(getNodeByIdFromMain, { nodeId })));
       setPartsSelectedNode(nodes);
@@ -74,6 +77,19 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
     setAddingPart(false);
   }
 
+  const startRenamingPartHandler = (part: IComponentPart) => {
+    debug.log('Renaming part:', part);
+    setRenamingPart(part.name);
+  }
+
+  const stopRenamingPartHandler = () => {
+    setRenamingPart(null);
+  };
+
+  const isRenaming = (part: IComponentPart) => {
+    return renamingPart === part.name;
+  }
+
   // Concatinate the node names for display in the selection hint
   const getPartNodeNames = () => {
     return partsSelectedNode?.map((node) => node.name).join(', ');
@@ -94,6 +110,9 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         type="single"
         defaultValue="part-0"
         collapsible
+        onValueChange={(value) => {
+          console.log('Accordion value changed:', value);
+        }}
       >
       {addingPart && (
         <AddPartItem
@@ -103,13 +122,25 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         />
       )}
         {listIterator((part, active, index) => (
-          <PartListItem
-            componentId={component.id}
-            index={index}
-            partItemUpdateHandler={itemUpdateHandler}
-            part={part}
-            key={part.name}
-          />
+          isRenaming(part)? (
+            <RenamePartItem
+              part={part}
+              index={index}
+              renamePartHandler={itemUpdateHandler}
+              stopRenamingPartHandler={stopRenamingPartHandler}
+              key={part.name}
+            />
+          ):(
+            <PartListItem
+              componentId={component.id}
+              index={index}
+              partItemUpdateHandler={itemUpdateHandler}
+              startRenamingPartHandler={startRenamingPartHandler}
+              partRemoveHandler={itemRemoveHandler}
+              part={part}
+              key={part.name}
+            />
+          )
         ))}
         {!list || list.length === 0 && (
           <p>No parts right now.</p>

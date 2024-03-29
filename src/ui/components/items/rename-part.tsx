@@ -1,0 +1,61 @@
+import React, { ElementRef, forwardRef, useEffect, useRef } from "react";
+import * as Accordion from "@radix-ui/react-accordion";
+import { IComponentPart } from "../../../common/types";
+import { TextFieldInput } from "@radix-ui/themes";
+
+export interface IRenamePartItemProps extends React.HTMLAttributes<HTMLDivElement> {
+  part: IComponentPart;
+  index: number;
+  renamePartHandler: (part: IComponentPart, index: number) => void;
+  stopRenamingPartHandler: () => void;
+};
+
+export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = forwardRef<
+  ElementRef<typeof Accordion.Item>,
+  IRenamePartItemProps
+>(({ part, renamePartHandler, stopRenamingPartHandler, index }, forwardedRef) => {
+
+  const fieldRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (fieldRef.current) {
+      fieldRef.current.focus();
+      fieldRef.current.select();
+    }
+  }, []);
+
+  return (
+    <Accordion.Item className="AccordionItem" value="newpart" ref={forwardedRef}>
+      <Accordion.Header className="AccordionHeader">
+        <Accordion.Trigger className="AccordionTrigger">
+          <div>
+            <TextFieldInput
+              ref={fieldRef}
+              className="AddPartNameInput"
+              placeholder="Type part name..."
+              defaultValue={part.name}
+              style={{ width: 300, border: '0px solid', outline: 'none' }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  fieldRef.current?.blur();
+                  renamePartHandler({
+                    ...part,
+                    name: fieldRef.current?.value ?? 'New Part',
+                  }, index);
+                }
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  fieldRef.current?.blur();
+                  stopRenamingPartHandler();
+                }
+              }}
+            />
+          </div>
+        </Accordion.Trigger>
+      </Accordion.Header>
+    </Accordion.Item>
+  );
+});
+
+export default RenamePartItem;
