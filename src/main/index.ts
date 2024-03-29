@@ -3,7 +3,7 @@ import figmaMessages from "../common/messages/bus";
 import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, getNodeByIdFromMain, getNodeByPathFromMain, getPartNodesFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
 import { UiBaseNode } from "../common/types";
-import { isComponent, isComponentSet, isSceneNode } from "../common/types/node-guards";
+import { isComponentSet, isSceneNode } from "../common/types/node-guards";
 import { getCurrentState } from "./api/figma";
 import { getHandoffMetadata, getVariantNames, setHandoffMetadata } from "./api/metadata";
 import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
