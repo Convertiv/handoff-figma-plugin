@@ -7,7 +7,7 @@ import { ExportsList } from "../lists/exports";
 import { Tabs } from "@radix-ui/themes";
 import { getPartNodesFromMain } from "../../../common/messages/definitions";
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { DotsVerticalIcon } from '@radix-ui/react-icons';
+import { DotsHorizontalIcon } from '@radix-ui/react-icons';
 import useRpcCall from "../../hooks/useRpcCall";
 
 export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -70,7 +70,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
           {/* TODO: Button cannot appear as a descendant of button ;) */}
           <DropdownMenu.Root>
             <DropdownMenu.Trigger className="part-dropdown-trigger">
-              <DotsVerticalIcon />
+              <DotsHorizontalIcon />
             </DropdownMenu.Trigger>
             <DropdownMenu.Content className="part-dropdown-menu">
               <DropdownMenu.Item onClick={() => {
