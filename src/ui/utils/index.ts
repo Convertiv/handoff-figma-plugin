@@ -18,3 +18,17 @@ export const slugify = (text: string) => {
 export const capitalize = (text: string) => {
   return text.charAt(0).toUpperCase() + text.substring(1).toLowerCase()
 };
+
+/**
+ * Returns a 5 character long hash of a string, hashing from the end of a string
+ * Useful for list keys when you don't have unique ids but overlapping strings of variable length (e.g. path)
+ * @param str 
+ */
+export const stringHash = (str: string) => {
+  let hash = 0;
+  for (let i = str.length - 1; i >= 0; i--) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0; // Convert to 32bit integer
+  }
+  return hash.toString(36).slice(-5);
+}
