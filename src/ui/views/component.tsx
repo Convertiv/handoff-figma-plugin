@@ -18,7 +18,13 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
   const [ isPreviewing, setIsPreviewing ] = React.useState(false);
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties);
   const tokenNamesUpdateHandler = useCallback((tokenNames: string[]) => {
-    console.log('Token names updated:', tokenNames);
+    figmaMessages.publish(setHandoffMetadataFromMain({
+      nodeId: component.id,
+      metadata: {
+        ...component.metadata,
+        tokenNameSegments: tokenNames,
+      },
+    }));
   }, [component]);
 
   const partsUpdateHandler = useCallback((parts: IComponentPart[]) => {
