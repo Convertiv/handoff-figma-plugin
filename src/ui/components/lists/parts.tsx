@@ -19,6 +19,7 @@ export type IPartsListProps = {
 };
 
 export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, partsUpdateHandler, component }) => {
+  const [ accordionValue, setAccordionValue ] = React.useState('part-0');
   const [ addingPart, setAddingPart ] = React.useState(false);
   const [ renamingPart, setRenamingPart ] = React.useState<string | null>(null);
   const [ partsSelectedNode, setPartsSelectedNode ] = React.useState<UiBaseNode[] | null>(null);
@@ -72,13 +73,11 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   }
 
   const addPartHandler = (part: IComponentPart) => {
-    debug.log('Adding part:', part);
     itemAddHandler(part, true);
     setAddingPart(false);
   }
 
   const startRenamingPartHandler = (part: IComponentPart) => {
-    debug.log('Renaming part:', part);
     setRenamingPart(part.name);
   }
 
@@ -110,9 +109,8 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         type="single"
         defaultValue="part-0"
         collapsible
-        onValueChange={(value) => {
-          console.log('Accordion value changed:', value);
-        }}
+        value={accordionValue}
+        onValueChange={setAccordionValue}
       >
       {addingPart && (
         <AddPartItem
