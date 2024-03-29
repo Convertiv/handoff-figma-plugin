@@ -8,6 +8,9 @@ import { getCurrentState } from "./api/figma";
 import { getHandoffMetadata, getVariantNames, setHandoffMetadata } from "./api/metadata";
 import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
 import { getComponentSets, getHandoffComponents, getNodeById, getNodeByPath, getPageNodeForNode, getUiBaseNodeById } from "./api/nodes";
+import { setDebug } from "../common/utilities";
+
+const debug = setDebug("main");
 
 function initPlugin() {
   figma.showUI(__html__, config.windowDimensions);
@@ -24,12 +27,12 @@ function registerFigmaEventHandlers() {
   });
 
   figma.on("documentchange", () => {
-    console.log("Document changed");
+    debug.log("Document changed");
     figmaMessages.publish(documentChanged(null));
   });
 
   figma.on("stylechange", () => {
-    console.log("Style changed");
+    debug.log("Style changed");
   });
 }
 
@@ -50,7 +53,7 @@ function registerCommands() {
   });
 
   figmaMessages.subscribe(setHandoffMetadataFromMain, ({ nodeId, metadata }) => {
-    console.log("Setting metadata from main", nodeId, metadata);
+    debug.log("Setting metadata from main", nodeId, metadata);
     setHandoffMetadata(nodeId, metadata);
   });
   
@@ -58,7 +61,7 @@ function registerCommands() {
 
 function registerRpcHandlers() {
   FigmaRpc.handle(pingMain, (params) => {
-    console.log(params);
+    debug.log(params);
   
     return {
       reply: "Pong"

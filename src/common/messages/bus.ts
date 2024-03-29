@@ -1,4 +1,6 @@
-import config from "../config";
+import config from '../config';
+import { setDebug } from '../utilities';
+const debug = setDebug('bus');
 
 export type FigmaMessage<T extends object = any> = {
   type: string,
@@ -101,7 +103,7 @@ export class FigmaMessageBus {
     const handlers = this.subscribers[message.type]
     if (handlers) {
       handlers.forEach(handler => {
-        console.log(`Received message in ${this.runningContext} context:`, message.type, message.payload);
+        debug.log(`Received message in ${this.runningContext} context:`, message.type, message.payload);
         handler(message.payload)
         if (this.onceSubscribers.includes(handler)) {
           // console.log(`Removing handler for message type ${message.type} in ${this.runningContext} context`);

@@ -1,10 +1,12 @@
 import config from "../../../common/config";
+import { setDebug } from "../../../common/utilities";
 import { IComponentSetMetadata, VariantGroupProperties, VariantPropertyNames } from "../../../common/types";
-import { debugMain } from "../../utilities";
 import { isComponentSet } from "../../../common/types/node-guards";
 import { getUpdatedVariantDefaults } from "./defaults";
 import { getUpdatedReplacements } from "./replacements";
 import { getUpdatedTokenNameSegments } from "./token-name-segments";
+
+const debug = setDebug('main.metadata');
 
 /**
  * Generate a namespaced key for plugin metadata on the node.
@@ -27,7 +29,7 @@ export function setMetadata(nodeId: string, key: string, metadata: object) {
   }
   
   node.setSharedPluginData(config.pluginNamespace, metadataKey, JSON.stringify(metadata));
-  debugMain(`Metadata "${key}" set for node ${nodeId}:`, metadata);
+  debug.log(`Metadata "${key}" set for node ${nodeId}:`, metadata);
 }
 
 export function getMetadata(nodeId: string, key: string): IComponentSetMetadata {
@@ -41,7 +43,7 @@ export function getMetadata(nodeId: string, key: string): IComponentSetMetadata 
   }
   
   const value = node.getSharedPluginData(config.pluginNamespace, metadataKey);
-  debugMain(`Metadata "${key}" retrieved for node ${nodeId}:`, value);
+  debug.log(`Metadata "${key}" retrieved for node ${nodeId}:`, value);
 
   if (!value || value.length === 0) {
     return undefined;

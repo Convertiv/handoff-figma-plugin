@@ -3,6 +3,9 @@ import { IHandoffComponentNode, ISelection } from "../../common/types";
 import { documentChanged, getHandoffComponentsFromMain, selectionChanged } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
 import useMessageHandler from "../hooks/useMessageHandler";
+import { setDebug } from "../../common/utilities";
+
+const debug = setDebug('ui');
 
 interface IPluginContextProps {
   components: IHandoffComponentNode[];
@@ -33,7 +36,7 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
         setHasLoaded(true);
         setIsDirty(false);
       } catch (error) {
-        console.error("Failed to get components from main", error);
+        debug.error("Failed to get components from main", error);
       }
     };
 
@@ -51,7 +54,7 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
   });
 
   useEffect(() => {
-    console.log('Selection changed:', selection);
+    debug.log('Selection changed:', selection);
   }, [selection]);
 
   const contextValue: IPluginContextProps = {

@@ -1,4 +1,7 @@
 import { FigmaMessageDefinition, createFigmaMessageDefinition, figmaMessages } from "./bus";
+import { setDebug } from "../utilities";
+
+const debug = setDebug('rpc');
 
 // Shape of the RPC request and response message payloads
 type RPCRequest<T extends object = any> = {
@@ -83,7 +86,7 @@ export class FigmaRpc {
       const responseHandler = (message: RPCResponse<R>) => {
         const type = definition.response({}).type;
         if (message.id === id) {
-          console.log(`RPC call ${type} took ${performance.now() - now}ms`);
+          debug.log(`RPC call ${type} took ${performance.now() - now}ms`);
           figmaMessages.unsubscribe(type, responseHandler);
           if (message.error) {
             reject(new Error(message.error));
