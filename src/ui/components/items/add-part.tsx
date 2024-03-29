@@ -32,6 +32,10 @@ export const AddPartItem: React.FunctionComponent<IAddPartItemProps> = forwardRe
               className="AddPartNameInput"
               placeholder="Type part name..."
               style={{ width: 300, border: '0px solid', outline: 'none' }}
+              onBlur={(event) => {
+                event.preventDefault();
+                stopAddingPartHandler();
+              }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') {
                   event.preventDefault();

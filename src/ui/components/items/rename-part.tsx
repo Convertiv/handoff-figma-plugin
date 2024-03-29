@@ -35,6 +35,10 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
               placeholder="Type part name..."
               defaultValue={part.name}
               style={{ width: 300, border: '0px solid', outline: 'none' }}
+              onBlur={(event) => {
+                event.preventDefault();
+                stopRenamingPartHandler();
+              }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') {
                   event.preventDefault();
