@@ -1,6 +1,6 @@
 export const debug = {
   'bus': false,
-  'rpc': false,
+  'rpc': true,
   'ui': false,
   'ui.metadata': false,
   'main.metadata': false,

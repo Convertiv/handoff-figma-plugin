@@ -31,3 +31,4 @@ export const getNodeByIdFromMain = createFigmaRpcDefinition<{ nodeId: string }, 
 export const getComponentSetsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_COMPONENT_SETS_FROM_MAIN");
 export const getNodeByPathFromMain = createFigmaRpcDefinition<{ startNodeId: string, path: string }, UiBaseNode>("GET_NODE_BY_PATH_FROM_MAIN");
 export const getPartNodesFromMain = createFigmaRpcDefinition<{ componentSetId: string }, UiBaseNode[]>("GET_PART_NODES_FROM_MAIN");
+export const getTokenPreviewFromMain = createFigmaRpcDefinition<{ componentSetId: string }, { tokenPreview: string }>("GET_TOKEN_PREVIEW_FROM_MAIN");

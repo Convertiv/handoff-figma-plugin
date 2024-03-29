@@ -1,6 +1,6 @@
 import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
-import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, getNodeByIdFromMain, getNodeByPathFromMain, getPartNodesFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
+import { changeSelection, closePlugin, documentChanged, getAllTokenNameSegmentsFromMain, getComponentSetsFromMain, getHandoffComponentsFromMain, getNodeByIdFromMain, getNodeByPathFromMain, getPartNodesFromMain, getTokenPreviewFromMain, pingMain, selectionChanged, setHandoffMetadataFromMain } from "../common/messages/definitions";
 import { FigmaRpc } from "../common/messages/rpc";
 import { UiBaseNode } from "../common/types";
 import { isComponentSet, isSceneNode } from "../common/types/node-guards";
@@ -9,6 +9,7 @@ import { getHandoffMetadata, getVariantNames, setHandoffMetadata } from "./api/m
 import { getAllTokenNameSegments } from "./api/metadata/token-name-segments";
 import { getComponentSets, getHandoffComponents, getNodeById, getNodeByPath, getPageNodeForNode, getUiBaseNodeById } from "./api/nodes";
 import { setDebug } from "../common/utilities";
+import { getTokenPreview } from "./api/preview/token-preview";
 
 const debug = setDebug("main");
 
@@ -110,6 +111,17 @@ function registerRpcHandlers() {
     }
 
     return partNodes;
+  });
+
+  FigmaRpc.handle(getTokenPreviewFromMain, ({ componentSetId }) => {
+    const componentSet = getNodeById(componentSetId);
+    if (!isComponentSet(componentSet)) {
+      throw new Error(`${componentSetId} is not a component set`);
+    }
+
+    return {
+      tokenPreview: getTokenPreview(componentSet)
+    };
   });
 }
 

@@ -6,12 +6,16 @@ import { IComponentPart, IHandoffComponentNode } from "../../common/types";
 import { getAllTokenNameSegmentsFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import useRpcCall from "../hooks/useRpcCall";
 import figmaMessages from "../../common/messages/bus";
+import { RocketIcon } from '@radix-ui/react-icons';
+import TokenPreviewView from "./token-preview";
+
 
 export interface IComponentViewProps {
   component: IHandoffComponentNode;
 }
 
 export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ component }) => {
+  const [ isPreviewing, setIsPreviewing ] = React.useState(false);
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties);
   const tokenNamesUpdateHandler = useCallback((tokenNames: string[]) => {
     console.log('Token names updated:', tokenNames);
@@ -27,26 +31,52 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
     }));
   }, [component]);
 
+  const previewClickHandler = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    setIsPreviewing(!isPreviewing);
+  };
+
   return (
-    <>
-      <h2>{component.name}</h2>
-      <p>{component.description}</p>
-      <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
-      <div className="content-split">
-        <PartsList
-          component={component}
-          parts={component.metadata.parts}
-          partsUpdateHandler={partsUpdateHandler}
-        />
-        { availableTokenNames && (
-          <TokenStructuresList
-            tokensNameList={component.metadata.tokenNameSegments}
-            availableTokenNames={availableTokenNames}
-            tokenNamesUpdateHandler={tokenNamesUpdateHandler}
+    isPreviewing? (
+      <>
+        <h2>
+          {component.name}
+          <a className="preview" href="#" onClick={previewClickHandler}><RocketIcon /></a>
+        </h2>
+        <p>{component.description}</p>
+        <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
+        <TokenPreviewView component={component} />
+      </>
+    ) : (
+      <>
+        <h2>
+          {component.name}
+          <a
+            className="preview"
+            href="#"
+            onClick={previewClickHandler}
+          >
+            <RocketIcon />
+          </a>
+        </h2>
+        <p>{component.description}</p>
+        <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
+        <div className="content-split">
+          <PartsList
+            component={component}
+            parts={component.metadata.parts}
+            partsUpdateHandler={partsUpdateHandler}
           />
-        )}
-      </div>
-    </>    
+          { availableTokenNames && (
+            <TokenStructuresList
+              tokensNameList={component.metadata.tokenNameSegments}
+              availableTokenNames={availableTokenNames}
+              tokenNamesUpdateHandler={tokenNamesUpdateHandler}
+            />
+          )}
+        </div>
+      </>    
+    )
   );
 };
 

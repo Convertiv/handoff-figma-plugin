@@ -1,11 +1,12 @@
 import { processComponentSet } from "./extract";
-import { transform } from './handoff/transformers/transformer';
 import { transformComponentsToCssVariables } from './handoff/transformers/css/component';
 
-export const previewTokens = (node: ComponentSetNode) => {
+export function getTokenPreview(node: ComponentSetNode) {
   const tokensets = processComponentSet(node);
+  let tokens: string = "";
+
   for (const key in tokensets) {
-    const tokens = transformComponentsToCssVariables("map", tokensets[key]);
-    console.log("Tokens", tokens);
+    tokens = transformComponentsToCssVariables("map", tokensets[key]);
   }
+  return tokens;
 };
