@@ -23,7 +23,12 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
     if (!hasLoaded) return;
 
     if (components.length > 0 && !addingComponent) {
-      setTabValue(slugify(components[0].name));
+      setTabValue((prev) => {
+        if (prev === '') {
+          return slugify(components[0].name);
+        }
+        return prev;
+      });
     } else {
       setAddingComponent(true);
     }
