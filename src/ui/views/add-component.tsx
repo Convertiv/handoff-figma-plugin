@@ -11,7 +11,7 @@ export interface IAddComponentViewProps {
 
 export const AddComponentView: React.FunctionComponent<IAddComponentViewProps> = () => {
   const [isDirty, setIsDirty] = useState<boolean>(true);
-  const componentSets = useRpcCall(getComponentSetsFromMain, null, isDirty);
+  const componentSets = useRpcCall(getComponentSetsFromMain, null, [], isDirty);
   
   const componentSetUpdateHandler = useCallback((componentSet: IHandoffComponentNode, active: boolean) => {
     figmaMessages.publish(setHandoffMetadataFromMain({
