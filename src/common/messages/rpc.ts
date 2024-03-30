@@ -61,7 +61,7 @@ export class FigmaRpc {
    * @param {D} definition - The RPC definition.
    * @param {(params: P) => R} handler - The handler function to be invoked.
    */
-  static handle<D extends RpcDefinition, P extends TParams<D>, R extends TReturn<D>>(definition: D, handler: (params: P) => R) {
+  static handle<D extends RpcDefinition, P extends TParams<D>, R extends TReturn<D>>(definition: D, handler: (params: P) => R | Promise<R>) {
     figmaMessages.subscribe(definition.request, async (message: R) => {
       try {
         const result = await handler(message.params);

@@ -1,7 +1,7 @@
 import React, { ElementRef, forwardRef, useEffect, useRef } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { IComponentPart } from "../../../common/types";
-import { TextFieldInput } from "@radix-ui/themes";
+import { TextField } from "@radix-ui/themes";
 
 export interface IRenamePartItemProps extends React.HTMLAttributes<HTMLDivElement> {
   part: IComponentPart;
@@ -29,7 +29,7 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
           <div>
-            <TextFieldInput
+            <TextField.Root
               ref={fieldRef}
               className="AddPartNameInput"
               placeholder="Type part name..."
