@@ -1,4 +1,4 @@
-import { IComponentSetMetadata, IHandoffComponentNode, ISelection, TokenNameSegments, UiBaseNode, VariantGroupProperties } from "../types";
+import { IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, TokenNameSegments, UiBaseNode, VariantGroupProperties } from "../types";
 import { createFigmaMessageDefinition } from "./bus";
 import { createFigmaRpcDefinition } from "./rpc";
 
@@ -21,6 +21,7 @@ export const saveNodeMetadata =
   createFigmaMessageDefinition<{ node: any, metadata: any }>("SAVE_NODE_METADATA");
 
 export const setHandoffMetadataFromMain = createFigmaMessageDefinition<{ nodeId: string, metadata: IComponentSetMetadata }>("SET_HANDOFF_METADATA_FROM_MAIN");
+export const setUserPluginSettingsFromUi = createFigmaMessageDefinition<IUserPluginSettings>("SET_USER_PLUGIN_SETTINGS_FROM_MAIN");
 
 export const pingMain = createFigmaRpcDefinition<{ ask: string }, { reply: string }>("PING_MAIN");
 
@@ -32,3 +33,4 @@ export const getComponentSetsFromMain = createFigmaRpcDefinition<null, IHandoffC
 export const getNodeByPathFromMain = createFigmaRpcDefinition<{ startNodeId: string, path: string }, UiBaseNode>("GET_NODE_BY_PATH_FROM_MAIN");
 export const getPartNodesFromMain = createFigmaRpcDefinition<{ componentSetId: string }, UiBaseNode[]>("GET_PART_NODES_FROM_MAIN");
 export const getTokenPreviewFromMain = createFigmaRpcDefinition<{ componentSetId: string }, { tokenPreview: string }>("GET_TOKEN_PREVIEW_FROM_MAIN");
+export const getUserPluginSettingsFromMain = createFigmaRpcDefinition<null, IUserPluginSettings>("GET_USER_PLUGIN_SETTINGS_FROM_MAIN");

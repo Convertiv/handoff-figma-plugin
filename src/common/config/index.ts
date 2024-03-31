@@ -1,7 +1,8 @@
 export const debug = {
-  'bus': false,
+  'bus': true,
   'rpc': true,
   'ui': false,
+  'settings': true,
   'ui.metadata': false,
   'main.metadata': false,
   'main': false,

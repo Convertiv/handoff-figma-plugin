@@ -15,7 +15,7 @@ export interface ComponentsViewProps {
 export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () => {
   const [addingComponent, setAddingComponent] = React.useState(false);
   const [tabValue, setTabValue] = React.useState('');
-  const { components, selection, hasLoaded } = usePluginContext();
+  const { components, selection, hasLoaded, userPluginSettings } = usePluginContext();
 
   // Initialize views on mount
   // Open first component if there are any, otherwise open add component view
@@ -45,7 +45,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
 
   useEffect(() => {
     if (!hasLoaded) return;
-    if (selection.length > 0) {
+    if (selection.length > 0 && userPluginSettings.autoselectComponent) {
       const componentIds = components.map((component) => component.id);
       if (componentIds.includes(selection[0].componentSetId)) {
         setTabValue(slugify(components.find((component) => component.id === selection[0].componentSetId).name));
@@ -64,7 +64,9 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
 
   const componentClickHandler = (component: IHandoffComponentNode) => {
       setTabValue(slugify(component.name));
-      figmaMessages.publish(changeSelection({ nodeId: component.id }));
+      if (userPluginSettings.autoselectComponent) {
+        figmaMessages.publish(changeSelection({ nodeId: component.id }));
+      }
       setAddingComponent(false);
   };
   

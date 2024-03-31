@@ -59,3 +59,7 @@ export interface ISharedComponentVariant {
   sharedVariantProperty?: string;
   distinctiveVariantProperties?: string[];
 }
+
+export interface IUserPluginSettings {
+  autoselectComponent: boolean;
+}

@@ -1,9 +1,10 @@
 import React, { createContext, useEffect, useState } from "react";
-import { IHandoffComponentNode, ISelection } from "../../common/types";
-import { documentChanged, getHandoffComponentsFromMain, selectionChanged } from "../../common/messages/definitions";
+import { IHandoffComponentNode, ISelection, IUserPluginSettings } from "../../common/types";
+import { documentChanged, getHandoffComponentsFromMain, getUserPluginSettingsFromMain, selectionChanged } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
 import useMessageHandler from "../hooks/useMessageHandler";
 import { setDebug } from "../../common/utilities";
+import useRpcCall from "../hooks/useRpcCall";
 
 const debug = setDebug('ui');
 
@@ -12,6 +13,7 @@ interface IPluginContextProps {
   selection: ISelection[];
   hasLoaded: boolean;
   isDirty: boolean;
+  userPluginSettings: IUserPluginSettings;
 }
 
 interface IPluginContextProviderProps {
@@ -25,7 +27,7 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
   const [selection, setSelection] = useState<ISelection[]>([]);
   const [hasLoaded, setHasLoaded] = useState<boolean>(false);
   const [isDirty, setIsDirty] = useState<boolean>(true);
-
+  const [userPluginSettings, setUserPluginSettings] = useState<IUserPluginSettings>();
 
   // Initialize with components from main and update when "dirty" 
   useEffect(() => {
@@ -42,6 +44,22 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
 
     if (isDirty) {
       getComponents();
+    }
+  }, [isDirty]);
+
+  // Load user settings
+  useEffect(() => {
+    const getUserSettings = async () => {
+      try {
+        const settings = await FigmaRpc.call(getUserPluginSettingsFromMain);
+        setUserPluginSettings(settings);
+      } catch (error) {
+        debug.error("Failed to get user settings from main", error);
+      }
+    };
+
+    if (isDirty) {
+      getUserSettings();
     }
   }, [isDirty]);
 
@@ -62,6 +80,7 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
     selection,
     hasLoaded,
     isDirty,
+    userPluginSettings,
   };
 
   return (
