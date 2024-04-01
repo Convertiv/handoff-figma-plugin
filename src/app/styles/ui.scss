@@ -241,18 +241,22 @@ button {
 	justify-content: space-between;
 	background-color: #F0EFEF;
 	box-shadow: 0px 3px 8px 0px rgba(0, 0, 0, 0.04) inset;
-	padding: 6px 10px;
+	padding: 6px 2px;
 	height: auto;
 	& > div {
 		display: flex;
 		&:first-child .rt-TabsTrigger {
 			padding-left: 0;
 		}
+		&:last-child .rt-TabsTrigger:last-child {
+			padding-right: 8px;
+		}
 	}
 
 	.rt-TabsTrigger {
 		height: 32px;
 		transition: all 0.05s ease-in-out;
+		padding-right: 0;
 	}
 
 	.rt-TabsTriggerInner {
