@@ -9,6 +9,7 @@ import { getNodeByIdFromMain } from '../../../common/messages/definitions';
 import { setDebug } from '../../../common/utilities';
 import AddPartItem from '../items/add-part';
 import RenamePartItem from '../items/rename-part';
+import { stringHash } from '../../utils';
 
 const debug = setDebug(false);
 
@@ -93,6 +94,10 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   const getPartNodeNames = () => {
     return partsSelectedNode?.map((node) => node.name).join(', ');
   }
+
+  const keyForPart = (part: IComponentPart) => {
+    return stringHash(part.name + part.definitions.map((definition) => definition.from).join(''));
+  };
   
   return (
     <div>
@@ -126,7 +131,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
               index={index}
               renamePartHandler={itemUpdateHandler}
               stopRenamingPartHandler={stopRenamingPartHandler}
-              key={part.name}
+              key={keyForPart(part)}
             />
           ):(
             <PartListItem
@@ -136,7 +141,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
               startRenamingPartHandler={startRenamingPartHandler}
               partRemoveHandler={itemRemoveHandler}
               part={part}
-              key={part.name}
+              key={keyForPart(part)}
             />
           )
         ))}
