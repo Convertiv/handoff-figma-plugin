@@ -96,7 +96,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   }
 
   const keyForPart = (part: IComponentPart) => {
-    return stringHash(part.name + part.definitions.map((definition) => definition.from).join(''));
+    return stringHash(part.name + part.definitions?.map((definition) => definition.from).join(''));
   };
   
   return (
