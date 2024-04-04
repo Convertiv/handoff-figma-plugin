@@ -10,6 +10,7 @@ import { setDebug } from '../../../common/utilities';
 import AddPartItem from '../items/add-part';
 import RenamePartItem from '../items/rename-part';
 import { stringHash } from '../../utils';
+import classNames from 'classnames';
 
 const debug = setDebug(false);
 
@@ -110,7 +111,13 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         </span>
       </p>
       <Accordion.Root
-        className="AccordionRoot"
+        className={classNames([
+          "AccordionRoot",
+          "PartsList",
+          {
+            'fade': addingPart,
+          }
+        ])}
         type="single"
         defaultValue="part-0"
         collapsible

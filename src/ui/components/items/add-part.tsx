@@ -2,6 +2,7 @@ import React, { ElementRef, forwardRef, useEffect, useRef } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { IComponentPart } from "../../../common/types";
 import { TextField } from "@radix-ui/themes";
+import classNames from "classnames";
 
 export interface IAddPartItemProps extends React.HTMLAttributes<HTMLDivElement> {
   part: IComponentPart;
@@ -23,7 +24,10 @@ export const AddPartItem: React.FunctionComponent<IAddPartItemProps> = forwardRe
   }, []);
 
   return (
-    <Accordion.Item className="AccordionItem" value="newpart" ref={forwardedRef}>
+    <Accordion.Item className={classNames([
+      "AccordionItem",
+      "AddPartItem",
+    ])} value="newpart" ref={forwardedRef}>
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
           <div>
