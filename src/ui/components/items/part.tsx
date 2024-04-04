@@ -10,6 +10,11 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { DotsHorizontalIcon } from '@radix-ui/react-icons';
 import useRpcCall from "../../hooks/useRpcCall";
 
+export enum PartType {
+  default = "default",
+  text = "text",
+}
+
 export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement> {
   componentId: string;
   part: IComponentPart;
@@ -39,13 +44,13 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   }, [part]);
 
 
-  const partType = useMemo(() => {
-    let type = 'default';
+  const partType = useMemo((): PartType => {
+    let type = PartType.default;
 
     if (partNodes) {
       definitions.forEach((_definition, index) => {
         if (partNodes[index].type === 'TEXT') {
-          type = 'text';
+          type = PartType.text;
         }
       });
     }
@@ -80,7 +85,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
         <Accordion.Trigger className="AccordionTrigger">
           <div>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
-            {partType === 'text'? (
+            {partType === "text" ? (
               <FontStyleIcon color="blue" />
             ) : (
               <LayersIcon color="blue" />
@@ -124,11 +129,12 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
               {listIterator((definition, _active, index) => (
                 <Tabs.Content key={index} value={`definition-${index}`}>
                   <ExportsList
-                  definition={definition}
-                  definitionIndex={index}
-                  availableExports={availableExports}
-                  partName={part.name}
-                  definitionItemUpdateHandler={itemUpdateHandler}
+                    definition={definition}
+                    definitionIndex={index}
+                    availableExports={availableExports}
+                    partName={part.name}
+                    partType={partType}
+                    definitionItemUpdateHandler={itemUpdateHandler}
                   />
                 </Tabs.Content>
                 ))}

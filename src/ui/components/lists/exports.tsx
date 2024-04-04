@@ -1,15 +1,17 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { useListController } from '../../hooks/useListController';
 import { capitalize, slugify } from '../../utils';
 import { Exportable, Exports, IExportDefinition } from '../../../common/types';
 import classNames from 'classnames';
+import { PartType } from '../items/part';
 
 export interface IExportsListProps {
   definition: IExportDefinition;
   definitionIndex: number;
   partName: string;
+  partType: PartType;
   availableExports: (definitionIndex: number) => Exportable[];
   definitionItemUpdateHandler: (definition: IExportDefinition, index: number) => void;
 }
@@ -19,7 +21,8 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
   definition,
   definitionIndex,
   partName,
-  definitionItemUpdateHandler
+  partType,
+  definitionItemUpdateHandler,
 }) => {
 
   // Update the definition with the new exports
@@ -34,7 +37,17 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
     return definition.export.includes(exportable);
   }, [definition.export]);
 
-  const { itemToggleHandler, listIterator } = useListController(Exports, updateHandler, isUsed);
+  const exports = useMemo(() => Exports.filter((value) => {
+    // Filter out the "TYPOGRAPHY" export for anything other than text parts
+    if (partType !== PartType.text) {
+      return value !== 'TYPOGRAPHY';
+    } else {
+      return true;
+    }
+  }), [partType]);
+  console.log(exports);
+
+  const { itemToggleHandler, listIterator } = useListController(exports, updateHandler, isUsed);
 
   const isDisabled = (exportItem: string) => {
     return availableExports(definitionIndex).includes(exportItem as Exportable);
