@@ -1,6 +1,6 @@
 import React, { ElementRef, forwardRef, useCallback, useMemo } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
-import { ChevronDownIcon } from '@radix-ui/react-icons';
+import { ChevronDownIcon, FontStyleIcon, LayersIcon } from '@radix-ui/react-icons';
 import { Exportable, IComponentPart, IExportDefinition } from "../../../common/types";
 import { useListController } from "../../hooks/useListController";
 import { ExportsList } from "../lists/exports";
@@ -38,6 +38,22 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
     }];
   }, [part]);
 
+
+  const partType = useMemo(() => {
+    let type = 'default';
+
+    if (partNodes) {
+      definitions.forEach((_definition, index) => {
+        if (partNodes[index].type === 'TEXT') {
+          type = 'text';
+        }
+      });
+    }
+
+    return type;
+    
+  }, [definitions, partNodes]);
+
   const { itemUpdateHandler, listIterator } = useListController(definitions ?? [], definitionsUpdateHandler);
   
   const styleCount = () => {
@@ -64,6 +80,11 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
         <Accordion.Trigger className="AccordionTrigger">
           <div>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
+            {partType === 'text'? (
+              <FontStyleIcon color="blue" />
+            ) : (
+              <LayersIcon color="blue" />
+            )}
             {part.name}
           </div>
           <span className="mono">{styleCount()}</span>
