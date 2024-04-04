@@ -3,3 +3,4 @@ dist
 yarn-error.log
 .vscode/settings.json
 .DS_Store
+stats.json

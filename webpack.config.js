@@ -43,7 +43,18 @@ module.exports = (env, argv) => ({
 
   module: {
     rules: [
-      { test: /\.tsx?$/, use: 'ts-loader', exclude: /node_modules/ },
+      { 
+        test: /\.tsx?$/,
+        use: [
+          {
+            loader: 'ts-loader',
+            options: {
+              transpileOnly: env.transpileOnly === 'true' ? true : false,
+            }
+          },
+        ],
+        exclude: /node_modules/,
+      },
       { test: /\.css$/, use: ['style-loader', { loader: 'css-loader' }], exclude: /node_modules/ },
       {
         test: /\@radix-ui\/themes\/styles\.css$/,
