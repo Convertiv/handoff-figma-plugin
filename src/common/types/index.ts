@@ -10,7 +10,7 @@ export type VariantDefaults = { [variantProperty: string]: string };
 export type VariantPropertyValueReplacement = [variantProperty: string, find: string, replace: string];
 export type VariantReplacements = VariantPropertyValueReplacement[];
 
-export interface UiBaseNode extends Pick<BaseNode, "id" | "name"> {
+export interface UiBaseNode extends Pick<BaseNode, "id" | "name" | "type"> {
   path: string | null;
 }
 

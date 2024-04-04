@@ -77,6 +77,7 @@ export function getUiBaseNodeById(nodeId: string): UiBaseNode | null {
   return {
     id: node.id,
     name: node.name,
+    type: node.type,
     path,
   }
 }
@@ -136,6 +137,7 @@ export function getNodeByPath(startNode: BaseNode, path: string): UiBaseNode | n
     return {
       id: currentNode.id,
       name: currentNode.name,
+      type: currentNode.type,
       path: currentNodePath,
     };
   }
