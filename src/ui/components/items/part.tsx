@@ -136,7 +136,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
               <Tabs.List className="part-nodes">
                 {listIterator((_definition, _active, index) => (
                   <Tabs.Trigger key={index} value={`definition-${index}`}>
-                  { partNodes && partNodes[index].name}
+                  { partNodes.length > 0 && partNodes[index].name}
                   </Tabs.Trigger>
                 ))}
               </Tabs.List>
