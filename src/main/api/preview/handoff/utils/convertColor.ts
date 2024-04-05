@@ -100,8 +100,7 @@ export function transformFigmaPaintToCssColor(paint: FigmaTypes.Paint, asLinearG
     if (!paint.color) {
       return null;
     }
-
-    const { r, g, b, a } = paint.color || { r: 0, g: 0, b: 0, a: 0 };
+    const { r, g, b, a = 1 } = paint.color || { r: 0, g: 0, b: 0, a: 0 };
     return transformFigmaColorToCssColor({ r, g, b, a: a * (paint.opacity ?? 1) });
   }
 
@@ -128,7 +127,7 @@ export const transformFigmaFillsToCssColor = (fills: ReadonlyArray<FigmaTypes.Pa
     } else {
       fills = [...fills].reverse();
       colorValue = fills.map((fill, i) => transformFigmaPaintToCssColor(fill, hasMultipleLayers && i !== (count - 1))).filter(Boolean).join(', ');
-      blendValue = fills.map(fill => fill.blendMode.toLowerCase().replaceAll('_', '-')).filter(Boolean).join(', ');
+      blendValue = fills.map(fill => fill.blendMode.toLowerCase().replace(/_/g, '-')).filter(Boolean).join(', ');
     }
   }
   
