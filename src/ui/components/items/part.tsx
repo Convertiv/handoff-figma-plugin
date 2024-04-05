@@ -1,14 +1,14 @@
-import React, { ElementRef, forwardRef, useCallback, useMemo } from "react";
+import React, { ElementRef, forwardRef, useCallback, useEffect, useMemo } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon, FontStyleIcon, LayersIcon } from '@radix-ui/react-icons';
-import { Exportable, IComponentPart, IExportDefinition } from "../../../common/types";
+import { Exportable, IComponentPart, IExportDefinition, UiBaseNode } from "../../../common/types";
 import { useListController } from "../../hooks/useListController";
 import { ExportsList } from "../lists/exports";
 import { Tabs } from "@radix-ui/themes";
-import { getPartNodesFromMain } from "../../../common/messages/definitions";
+import { getNodeByPathFromMain } from "../../../common/messages/definitions";
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { DotsHorizontalIcon } from '@radix-ui/react-icons';
-import useRpcCall from "../../hooks/useRpcCall";
+import { FigmaRpc } from "../../../common/messages/rpc";
 
 export enum PartType {
   default = "default",
@@ -28,7 +28,8 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
 >(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler }, forwardedRef) => {
-  const partNodes = useRpcCall(getPartNodesFromMain, { componentSetId: componentId }, [componentId]);
+  const [partNodes, setPartNodes] = React.useState<UiBaseNode[]>([]);
+  // const partNodes = useRpcCall(getPartNodesFromMain, { componentSetId: componentId }, [componentId]);
 
   const definitionsUpdateHandler = useCallback((definitions: IExportDefinition[]) => {
     partItemUpdateHandler({
@@ -43,11 +44,26 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
     }];
   }, [part]);
 
+  useEffect(() => {
+    const async = async () => {
+      const nodes: Promise<UiBaseNode>[] = [];
+
+      definitions.forEach(async (definition) => {
+        const node = FigmaRpc.call(getNodeByPathFromMain, { startNodeId: componentId, path: definition.from });
+        nodes.push(node);
+      });
+
+      const resolvedNodes = await Promise.all(nodes);
+      setPartNodes(resolvedNodes);
+    };
+
+    async();
+  }, [definitions]);
 
   const partType = useMemo((): PartType => {
     let type = PartType.default;
 
-    if (partNodes) {
+    if (partNodes.length > 0) {
       definitions.forEach((_definition, index) => {
         if (partNodes[index].type === 'TEXT') {
           type = PartType.text;
