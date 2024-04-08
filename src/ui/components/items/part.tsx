@@ -117,13 +117,13 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
               <DropdownMenu.Trigger className="part-dropdown-trigger">
                 <DotsHorizontalIcon />
               </DropdownMenu.Trigger>
-              <DropdownMenu.Content className="part-dropdown-menu">
-                <DropdownMenu.Item onClick={() => {
+              <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
+                <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
                   partRemoveHandler(part);
                 }}>
                     Remove
                 </DropdownMenu.Item>
-                <DropdownMenu.Item onClick={() => {
+                <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
                   startRenamingPartHandler(part);
                 } }>
                     Rename
