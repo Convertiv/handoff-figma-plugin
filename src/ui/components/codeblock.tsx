@@ -1,8 +1,8 @@
 import React from "react";
 import * as ScrollArea from "@radix-ui/react-scroll-area";
-import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
-import css from "react-syntax-highlighter/dist/esm/languages/prism/css";
-import light from "react-syntax-highlighter/dist/esm/styles/prism/one-light";
+import { Light as SyntaxHighlighter } from 'react-syntax-highlighter';
+import css from "react-syntax-highlighter/dist/esm/languages/hljs/css";
+import light from "react-syntax-highlighter/dist/esm/styles/hljs/stackoverflow-light";
 
 SyntaxHighlighter.registerLanguage('css', css);
 
