@@ -361,13 +361,17 @@ function extractNodeFill(node: BaseNode): ExportTypes.FillTokenSet | null {
 
 function extractNodeTypography(node: BaseNode): ExportTypes.TypographyTokenSet | null {
   if (isTextNode(node)) {
+    const fontSize = node.fontSize !== figma.mixed ? node.fontSize : 16;
+    const lineHeight = node.lineHeight !== figma.mixed && "value" in node.lineHeight? node.lineHeight.value : fontSize;
+    const lineHeightPercentFontSize = lineHeight / fontSize; // Handoff expects line height as a percentage of font size
+
     // TODO: Handle mixed typography
     return {
       name: 'TYPOGRAPHY',
       fontFamily: node.fontName !== figma.mixed ? node.fontName.family : '',
-      fontSize: node.fontSize !== figma.mixed ? node.fontSize : 16,
+      fontSize,
       fontWeight: node.fontWeight !== figma.mixed ? node.fontWeight : 100,
-      lineHeight: node.lineHeight !== figma.mixed && "value" in node.lineHeight? node.lineHeight.value : 1,
+      lineHeight: lineHeightPercentFontSize,
       letterSpacing: node.letterSpacing !== figma.mixed ? node.letterSpacing.value : 0,
       textAlignHorizontal: node.textAlignHorizontal ? node.textAlignHorizontal : 'LEFT',
       textDecoration: node.textDecoration !== figma.mixed ? node.textDecoration ?? 'NONE' : 'NONE',
