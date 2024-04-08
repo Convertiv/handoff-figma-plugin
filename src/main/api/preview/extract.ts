@@ -50,7 +50,7 @@ const getComponentNodesWithMetadata = (
 ) => {
   return componentSet.children.map((component) => {
     return {
-      node: component as unknown as FigmaTypes.Component,
+      node: component,
       metadata: componentsMetadata.get(component.id),
     };
   });

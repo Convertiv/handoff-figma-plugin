@@ -9,12 +9,15 @@ import {
 } from '../utils';
 import { Exportable, ComponentDefinition, ComponentPart, LegacyComponentDefinition } from '../../types';
 import { replaceTokens, slugify } from '../../utils/index';
+import { isTextNode } from '../../../../../../common/types/node-guards';
+// import math from '../../../../../../common/utilities/math';
+import { Matrix } from 'ts-matrix';
 
 type ExportPipeComponentInstance = Omit<ExportTypes.ComponentInstance, 'variantProperties'> & { variantProperties: Map<string, string> };
 type SharedPipeComponentInstance = ExportPipeComponentInstance & { componentId: string };
 
 export default function extractComponentInstances(
-  components: { node: FigmaTypes.Component; metadata: FigmaTypes.ComponentMetadata }[],
+  components: { node: BaseNode; metadata: FigmaTypes.ComponentMetadata }[],
   definition: ComponentDefinition,
   legacyDefinition?: LegacyComponentDefinition,
 ): ExportTypes.ComponentInstance[] {
@@ -29,7 +32,7 @@ export default function extractComponentInstances(
 
     const description = component.metadata[component.node.id]?.description ?? '';
 
-    let rootNode: FigmaTypes.Component | FigmaTypes.Instance = component.node;
+    let rootNode = component.node;
 
     if (legacyDefinition) {
       let isLayoutComponent = false;
@@ -162,7 +165,7 @@ export default function extractComponentInstances(
   return uniq(instances, 'id');
 }
 
-function extractComponentPartTokenSets(root: FigmaTypes.Node, part: ComponentPart, tokens: Map<string, string>): ExportTypes.TokenSets {
+function extractComponentPartTokenSets(root: BaseNode, part: ComponentPart, tokens: Map<string, string>): ExportTypes.TokenSets {
   if (!part.tokens || part.tokens.length === 0) {
     return [];
   }
@@ -204,12 +207,12 @@ function extractComponentPartTokenSets(root: FigmaTypes.Node, part: ComponentPar
   return tokenSets;
 }
 
-function resolveNodeFromPath(root: FigmaTypes.Node, path: string, tokens: Map<string, string>) {
+function resolveNodeFromPath(root: BaseNode, path: string, tokens: Map<string, string>) {
   const pathArr = path
     .split('>')
     .filter((part) => part !== '$')
     .map((part) => part.trim());
-  let currentNode: FigmaTypes.Node | null = root;
+  let currentNode: BaseNode | null = root;
 
   for (const path of pathArr) {
     const nodeDef = parsePathNodeParams(path);
@@ -234,7 +237,7 @@ function resolveNodeFromPath(root: FigmaTypes.Node, path: string, tokens: Map<st
   return currentNode;
 }
 
-function parsePathNodeParams(path: string): { type?: FigmaTypes.Node['type']; name?: string } {
+function parsePathNodeParams(path: string): { type?: BaseNode['type']; name?: string } {
   const type = path.split('[')[0];
   const selectors = new Map<string, string>();
 
@@ -288,49 +291,115 @@ function generateComponentId(variantProperties: Map<string, string>) {
   return parts.join('-');
 }
 
-function extractNodeFill(node: FigmaTypes.Node): ExportTypes.FillTokenSet | null {
+// get the Figma gradient handles from the affine transform matrix
+// https://gist.github.com/yagudaev/0c2b89674c6aee8b38cd379752ef58d0
+// TODO: fix not getting proper gradient handles
+export function convertTransformToGradientHandles(transform: number[][]) {
+  const transformMatrix = new Matrix(3, 3, [...transform, [0, 0, 1]]);
+  const inverseTransform = transformMatrix.inverse();
+
+  const identityMatrixHandlePositions = new Matrix(3, 3, [
+    [0, 1, 0],
+    [0.5, 0.5, 1],
+    [1, 1, 1]
+  ]);
+
+  const mp = inverseTransform.multiply(identityMatrixHandlePositions).values;
+
+  return [
+    { x: mp[0][0], y: mp[1][0] },
+    { x: mp[0][1], y: mp[1][1] },
+    { x: mp[0][2], y: mp[1][2] },
+  ];
+}
+
+function resolvePaint(paint: readonly Paint[]): FigmaTypes.Paint[] {
+  return paint.map((p) => {
+    if (p.type === 'SOLID') {
+      return {
+        blendMode: p.blendMode,
+        color: p.type === 'SOLID'? {...p.color, a: 1} : null, // Plugin API does not have alpha in solid color
+        opacity: p.opacity,
+        type: p.type,
+        visible: p.visible,
+      };
+    } else if (p.type === 'GRADIENT_LINEAR' || p.type === 'GRADIENT_RADIAL' || p.type === 'GRADIENT_DIAMOND') {
+      return {
+        blendMode: p.blendMode,
+        opacity: p.opacity,
+        stops: p.gradientStops,
+        type: p.type,
+        visible: p.visible,
+        gradientHandlePositions: convertTransformToGradientHandles(p.gradientTransform),
+      };
+    }
+    // TODO: Handle other paint types
+  });
+};
+
+function extractNodeFill(node: BaseNode): ExportTypes.FillTokenSet | null {
+  let color: FigmaTypes.Paint[] = [];
+
+  if ("fills" in node) {
+    if (node.fills !== figma.mixed) {
+      color = resolvePaint(node.fills);
+    } else {
+      // TODO: Handle mixed fills
+      color = [];
+    }
+  } else {
+    color = [];
+  }
+
   return {
     name: 'FILL',
-    color: 'fills' in node ? node.fills.slice() : [],
+    color,
   };
 }
 
-function extractNodeTypography(node: FigmaTypes.Node): ExportTypes.TypographyTokenSet | null {
-  const styleInNode = 'style' in node;
-  const charactersInNode = 'style' in node;
-  return {
-    name: 'TYPOGRAPHY',
-    // TODO: Plugin API does not have fontName as the Rest API does
-    fontFamily: styleInNode ? node.style.fontName.family : '',
-    fontSize: styleInNode ? node.style.fontSize : 16,
-    fontWeight: styleInNode ? node.style.fontWeight : 100,
-    lineHeight: styleInNode ? (node.style.lineHeightPercentFontSize ?? 100) / 100 : 1,
-    letterSpacing: styleInNode ? node.style.letterSpacing : 0,
-    textAlignHorizontal: styleInNode ? node.style.textAlignHorizontal : 'LEFT',
-    textDecoration: styleInNode ? node.style.textDecoration ?? 'NONE' : 'NONE',
-    textCase: styleInNode ? node.style.textCase ?? 'ORIGINAL' : 'ORIGINAL',
-    characters: charactersInNode ? node.characters : '',
-  };
+function extractNodeTypography(node: BaseNode): ExportTypes.TypographyTokenSet | null {
+  if (isTextNode(node)) {
+    // TODO: Handle mixed typography
+    return {
+      name: 'TYPOGRAPHY',
+      fontFamily: node.fontName !== figma.mixed ? node.fontName.family : '',
+      fontSize: node.fontSize !== figma.mixed ? node.fontSize : 16,
+      fontWeight: node.fontWeight !== figma.mixed ? node.fontWeight : 100,
+      lineHeight: node.lineHeight !== figma.mixed && "value" in node.lineHeight? node.lineHeight.value : 1,
+      letterSpacing: node.letterSpacing !== figma.mixed ? node.letterSpacing.value : 0,
+      textAlignHorizontal: node.textAlignHorizontal ? node.textAlignHorizontal : 'LEFT',
+      textDecoration: node.textDecoration !== figma.mixed ? node.textDecoration ?? 'NONE' : 'NONE',
+      textCase: node.textCase !== figma.mixed ? node.textCase ?? 'ORIGINAL' : 'ORIGINAL',
+      characters: node.characters ?? '',
+    };
+  } else {
+    return null;
+  }
 }
 
-function extractNodeEffect(node: FigmaTypes.Node): ExportTypes.EffectTokenSet | null {
+function extractNodeEffect(node: BaseNode): ExportTypes.EffectTokenSet | null {
   return {
     name: 'EFFECT',
-    effect: 'effects' in node ? [...node.effects] : [],
+    effect: 'effects' in node ? node.effects.map((effect) => {
+      return {
+        ...effect,
+        spread: 'spread' in effect ? effect.spread : 0,
+      }
+    }) : [],
   };
 }
 
-function extractNodeBorder(node: FigmaTypes.Node): ExportTypes.BorderTokenSet | null {
+function extractNodeBorder(node: BaseNode): ExportTypes.BorderTokenSet | null {
   return {
     name: 'BORDER',
-    weight: 'strokeWeight' in node ? node.strokeWeight ?? 0 : 0,
-    radius: 'cornerRadius' in node ? node.cornerRadius ?? 0 : 0,
-    strokes: 'strokes' in node ? node.strokes.slice() : [],
-    dashes: 'strokeDashes' in node ? node.strokeDashes.concat() : [0, 0],
+    weight: 'strokeWeight' in node && node.strokeWeight !== figma.mixed ? node.strokeWeight ?? 0 : 0,
+    radius: 'cornerRadius' in node && node.cornerRadius !== figma.mixed ? node.cornerRadius ?? 0 : 0,
+    strokes: 'strokes' in node ? resolvePaint(node.strokes) : [],
+    dashes: 'dashPattern' in node ? [...node.dashPattern] : [0, 0],
   };
 }
 
-function extractNodeSpacing(node: FigmaTypes.Node): ExportTypes.SpacingTokenSet | null {
+function extractNodeSpacing(node: BaseNode): ExportTypes.SpacingTokenSet | null {
   return {
     name: 'SPACING',
     padding: {
@@ -343,21 +412,24 @@ function extractNodeSpacing(node: FigmaTypes.Node): ExportTypes.SpacingTokenSet 
   };
 }
 
-function extractNodeBackground(node: FigmaTypes.Node): ExportTypes.BackgroundTokenSet | null {
-  return {
-    name: 'BACKGROUND',
-    background: 'background' in node ? node.background.slice() : [],
-  };
+function extractNodeBackground(node: BaseNode): ExportTypes.BackgroundTokenSet | null {
+  if ("backgrounds" in node) {
+    return {
+      name: 'BACKGROUND',
+      background: resolvePaint(node.backgrounds) ?? [],
+    };
+
+  }
 }
 
-function extractNodeOpacity(node: FigmaTypes.Node): ExportTypes.OpacityTokenSet | null {
+function extractNodeOpacity(node: BaseNode): ExportTypes.OpacityTokenSet | null {
   return {
     name: 'OPACITY',
     opacity: 'opacity' in node ? node.opacity ?? 1 : 1,
   };
 }
 
-function extractNodeSize(node: FigmaTypes.Node): ExportTypes.SizeTokenSet | null {
+function extractNodeSize(node: BaseNode): ExportTypes.SizeTokenSet | null {
   return {
     name: 'SIZE',
     width: 'absoluteBoundingBox' in node ? node.absoluteBoundingBox.width ?? 0 : 0,
@@ -365,7 +437,7 @@ function extractNodeSize(node: FigmaTypes.Node): ExportTypes.SizeTokenSet | null
   };
 }
 
-function extractNodeExportable(node: FigmaTypes.Node, exportable: Exportable): ExportTypes.TokenSet | null {
+function extractNodeExportable(node: BaseNode, exportable: Exportable): ExportTypes.TokenSet | null {
   switch (exportable) {
     case 'BACKGROUND':
       return extractNodeBackground(node);

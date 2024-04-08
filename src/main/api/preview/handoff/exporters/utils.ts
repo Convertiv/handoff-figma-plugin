@@ -1,21 +1,21 @@
 import * as FigmaTypes from '../figma/types';
 import { Exportable } from '../types';
 
-export function filterByNodeType<Type extends FigmaTypes.Node['type']>(type: Type) {
-  return (obj?: FigmaTypes.Node | null): obj is Extract<FigmaTypes.Node, { type: Type }> => obj?.type === type;
+export function filterByNodeType<Type extends BaseNode['type']>(type: Type) {
+  return (obj?: BaseNode | null): obj is Extract<BaseNode, { type: Type }> => obj?.type === type;
 }
 
-export function isNodeType<Type extends FigmaTypes.Node['type']>(
-  obj: FigmaTypes.Node | null | undefined,
+export function isNodeType<Type extends BaseNode['type']>(
+  obj: BaseNode | null | undefined,
   type: Type
-): obj is Extract<FigmaTypes.Node, { type: Type }> {
+): obj is Extract<BaseNode, { type: Type }> {
   return obj?.type === type;
 }
 
-export function findChildNodeWithType<Type extends FigmaTypes.Node['type']>(
-  node: FigmaTypes.Node,
+export function findChildNodeWithType<Type extends BaseNode['type']>(
+  node: BaseNode,
   type: Type
-): Extract<FigmaTypes.Node, { type: Type }> | null {
+): Extract<BaseNode, { type: Type }> | null {
   if (isNodeType(node, type)) {
     return node;
   }
@@ -37,11 +37,11 @@ export function findChildNodeWithType<Type extends FigmaTypes.Node['type']>(
   return null;
 }
 
-export function findChildNodeWithTypeAndName<Type extends FigmaTypes.Node['type']>(
-  node: FigmaTypes.Node,
+export function findChildNodeWithTypeAndName<Type extends BaseNode['type']>(
+  node: BaseNode,
   type: Type,
   name: string
-): Extract<FigmaTypes.Node, { type: Type }> | null {
+): Extract<BaseNode, { type: Type }> | null {
   if (isNodeType(node, type) && node.name.toLowerCase() === name.toLowerCase()) {
     return node;
   }
@@ -88,7 +88,7 @@ export const isExportable = (exportable: string): exportable is Exportable => {
   return ['BACKGROUND', 'BORDER', 'SPACING', 'TYPOGRAPHY', 'FILL', 'EFFECT', 'OPACITY', 'SIZE'].includes(exportable);
 };
 
-export const isValidNodeType = (type: string): type is FigmaTypes.Node['type'] => {
+export const isValidNodeType = (type: string): type is BaseNode['type'] => {
   return [
     'DOCUMENT',
     'CANVAS',
