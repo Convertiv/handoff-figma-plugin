@@ -6,7 +6,7 @@ import { IComponentPart, IHandoffComponentNode } from "../../common/types";
 import { getAllTokenNameSegmentsFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import useRpcCall from "../hooks/useRpcCall";
 import figmaMessages from "../../common/messages/bus";
-import { RocketIcon } from '@radix-ui/react-icons';
+import { ReactComponent as CodeBracketsIcon } from '../assets/icons/code-brackets.svg';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 
@@ -50,9 +50,9 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
       <>
         <h2>
           {component.name}
-          <a className="preview" href="#" onClick={previewClickHandler}><RocketIcon /></a>
         </h2>
         <p>{component.description}</p>
+        <a className="previewTrigger" href="#" onClick={previewClickHandler}><CodeBracketsIcon /></a>
         <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
         <TokenPreviewView component={component} />
       </>
@@ -60,15 +60,15 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
       <>
         <h2>
           {component.name}
-          <a
-            className="preview"
-            href="#"
-            onClick={previewClickHandler}
-          >
-            <RocketIcon />
-          </a>
         </h2>
         <p>{component.description}</p>
+        <a
+          className="previewTrigger"
+          href="#"
+          onClick={previewClickHandler}
+        >
+          <CodeBracketsIcon />
+        </a>
         <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
         <div className="content-split">
           <PartsList
