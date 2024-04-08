@@ -293,9 +293,12 @@ function generateComponentId(variantProperties: Map<string, string>) {
 
 // get the Figma gradient handles from the affine transform matrix
 // https://gist.github.com/yagudaev/0c2b89674c6aee8b38cd379752ef58d0
+// https://github.com/figma-plugin-helper-functions/figma-plugin-helpers/blob/5f3a767212da804054dbb97e0c39c161c5b03f22/src/helpers/extractLinearGradientStartEnd.ts
+// https://github.com/figma-plugin-helper-functions/figma-plugin-helpers/blob/5f3a767212da804054dbb97e0c39c161c5b03f22/src/helpers/extractRadialOrDiamondGradientParams.ts
 // TODO: fix not getting proper gradient handles
+// TODO: implement readial/diamon gradient handles
 export function convertTransformToGradientHandles(transform: number[][]) {
-  const transformMatrix = new Matrix(3, 3, [...transform, [0, 0, 1]]);
+  const transformMatrix = new Matrix(3, 3, transform.length === 2? [...transform, [0, 0, 1] ] : transform);
   const inverseTransform = transformMatrix.inverse();
 
   const identityMatrixHandlePositions = new Matrix(3, 3, [
