@@ -30,6 +30,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
 >(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler }, forwardedRef) => {
+  const [isReady, setIsReady] = React.useState(false);
   const [partNodes, setPartNodes] = React.useState<UiBaseNode[]>([]);
   // const partNodes = useRpcCall(getPartNodesFromMain, { componentSetId: componentId }, [componentId]);
 
@@ -57,6 +58,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
 
       const resolvedNodes = await Promise.all(nodes);
       setPartNodes(resolvedNodes);
+      setIsReady(true);
     };
 
     async();
@@ -96,6 +98,10 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   };
 
   const hasMultipleDefinitions = definitions && definitions.length > 1;
+
+  if (!isReady) {
+    return null;
+  }
 
   return (
     <Accordion.Item className="AccordionItem" value={`part-${index}`} ref={forwardedRef}>

@@ -159,6 +159,24 @@ export function findParent<T>(node: BaseNode, searchFn: (node: any) => node is T
 
   return null;
 }
+
+export function findDescendant<T>(node: BaseNode, searchFn: (node: any) => node is T): T | null {
+  if (hasChildren(node)) {
+    for (const child of node.children) {
+      if (searchFn(child)) {
+        return child;
+      }
+      if (hasChildren(child)) {
+        const found = findDescendant(child, searchFn);
+        if (found) {
+          return found;
+        }
+      }
+    }
+  }
+
+  return null;
+}
   
 
 export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {

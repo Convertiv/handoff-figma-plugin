@@ -45,7 +45,6 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
       return true;
     }
   }), [partType]);
-  console.log(exports);
 
   const { itemToggleHandler, listIterator } = useListController(exports, updateHandler, isUsed);
 
