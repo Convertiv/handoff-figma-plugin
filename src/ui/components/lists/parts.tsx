@@ -95,10 +95,6 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   const getPartNodeNames = () => {
     return partsSelectedNode?.map((node) => node.name).join(', ');
   }
-
-  const keyForPart = (part: IComponentPart) => {
-    return stringHash(part.name + part.definitions?.map((definition) => definition.from).join(''));
-  };
   
   return (
     <div>
@@ -138,7 +134,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
               index={index}
               renamePartHandler={itemUpdateHandler}
               stopRenamingPartHandler={stopRenamingPartHandler}
-              key={keyForPart(part)}
+              key={`${part.name}-${index}`}
             />
           ):(
             <PartListItem
@@ -148,7 +144,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
               startRenamingPartHandler={startRenamingPartHandler}
               partRemoveHandler={itemRemoveHandler}
               part={part}
-              key={keyForPart(part)}
+              key={`${part.name}-${index}`}
             />
           )
         ))}
