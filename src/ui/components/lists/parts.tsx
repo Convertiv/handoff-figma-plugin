@@ -11,6 +11,7 @@ import AddPartItem from '../items/add-part';
 import RenamePartItem from '../items/rename-part';
 import { stringHash } from '../../utils';
 import classNames from 'classnames';
+import EmptyStateImg from '../../assets/empty-state.png';
 
 const debug = setDebug(false);
 
@@ -149,7 +150,11 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
           )
         ))}
         {!list || list.length === 0 && (
-          <p>No parts right now.</p>
+          <div style={{ textAlign: 'center' }}>
+            <img src={EmptyStateImg} alt="empty state" />
+            <p style={{ marginBottom: '6px' }}>Components are made out of smaller parts, at least one.</p>
+            <p>Start by adding parts to define the structure of the component.</p>
+          </div>
         )}
       </Accordion.Root>
     </div>
