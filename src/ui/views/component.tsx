@@ -76,7 +76,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
             parts={component.metadata.parts}
             partsUpdateHandler={partsUpdateHandler}
           />
-          { availableTokenNames && (
+          { component.metadata.parts.length > 0 && availableTokenNames && (
             <TokenStructuresList
               tokensNameList={component.metadata.tokenNameSegments}
               availableTokenNames={availableTokenNames}
