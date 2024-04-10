@@ -296,12 +296,33 @@ function generateComponentId(variantProperties: Map<string, string>) {
 // https://github.com/figma-plugin-helper-functions/figma-plugin-helpers/blob/5f3a767212da804054dbb97e0c39c161c5b03f22/src/helpers/extractLinearGradientStartEnd.ts
 // https://github.com/figma-plugin-helper-functions/figma-plugin-helpers/blob/5f3a767212da804054dbb97e0c39c161c5b03f22/src/helpers/extractRadialOrDiamondGradientParams.ts
 // TODO: implement readial/diamon gradient handles
-export function convertTransformToGradientHandles(transform: number[][]) {
+export function convertTransformToLinearGradientHandles(transform: number[][]) {
   const transformMatrix = new Matrix(3, 3, transform.length === 2? [...transform, [0, 0, 1] ] : transform);
   const inverseTransform = transformMatrix.inverse();
 
+  console.log("identity matrix", transformMatrix.multiply(inverseTransform).values);
+
   const identityMatrixHandlePositions = new Matrix(3, 3, [
     [0, 1, 0],
+    [0.5, 0.5, 1],
+    [1, 1, 1]
+  ]);
+
+  const mp = inverseTransform.multiply(identityMatrixHandlePositions).values;
+
+  return [
+    { x: mp[0][0], y: mp[1][0] },
+    { x: mp[0][1], y: mp[1][1] },
+    { x: mp[0][2], y: mp[1][2] },
+  ];
+}
+
+export function convertTransformToRadialGradientHandles(transform: number[][]) {
+  const transformMatrix = new Matrix(3, 3, transform.length === 2? [...transform, [0, 0, 1] ] : transform);
+  const inverseTransform = transformMatrix.inverse();
+  
+  const identityMatrixHandlePositions = new Matrix(3, 3, [
+    [0.5, 1, 0.5],
     [0.5, 0.5, 1],
     [1, 1, 1]
   ]);
@@ -325,14 +346,23 @@ function resolvePaint(paint: readonly Paint[]): FigmaTypes.Paint[] {
         type: p.type,
         visible: p.visible,
       };
-    } else if (p.type === 'GRADIENT_LINEAR' || p.type === 'GRADIENT_RADIAL' || p.type === 'GRADIENT_DIAMOND') {
+    } else if (p.type === 'GRADIENT_LINEAR') {
       return {
         blendMode: p.blendMode,
         opacity: p.opacity,
         gradientStops: p.gradientStops,
         type: p.type,
         visible: p.visible,
-        gradientHandlePositions: convertTransformToGradientHandles(p.gradientTransform),
+        gradientHandlePositions: convertTransformToLinearGradientHandles(p.gradientTransform),
+      };
+    } else if (p.type === 'GRADIENT_RADIAL' || p.type === 'GRADIENT_DIAMOND') {
+      return {
+        blendMode: p.blendMode,
+        opacity: p.opacity,
+        gradientStops: p.gradientStops,
+        type: p.type,
+        visible: p.visible,
+        gradientHandlePositions: convertTransformToRadialGradientHandles(p.gradientTransform),
       };
     }
     // TODO: Handle other paint types
