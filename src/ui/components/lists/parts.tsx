@@ -6,14 +6,10 @@ import { useListController } from '../../hooks/useListController';
 import { usePluginContext } from '../../contexts/plugin-context';
 import { FigmaRpc } from '../../../common/messages/rpc';
 import { getNodeByIdFromMain } from '../../../common/messages/definitions';
-import { setDebug } from '../../../common/utilities';
 import AddPartItem from '../items/add-part';
 import RenamePartItem from '../items/rename-part';
-import { stringHash } from '../../utils';
 import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
-
-const debug = setDebug(false);
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;

@@ -10,14 +10,14 @@ import {
   getUserPluginSettingsFromMain,
   pingMain,
 } from "../../common/messages/definitions";
-import { IUserPluginSettings, UiBaseNode } from "../../common/types";
+import { UiBaseNode } from "../../common/types";
 import { getHandoffMetadata, getVariantNames } from "../api/metadata";
 import { getAllTokenNameSegments } from "../api/metadata/token-name-segments";
 import { getComponentSets, getHandoffComponents, getNodeById, getNodeByPath, getUiBaseNodeById } from "../api/nodes";
 import { setDebug } from "../../common/utilities";
 import { getTokenPreview } from "../api/preview/token-preview";
 import { isComponentSet } from "../../common/types/node-guards";
-import { getUserPluginSettings, setUserPluginSettings } from "../api/settings";
+import { getUserPluginSettings } from "../api/settings";
 
 const debug = setDebug("rpc");
 

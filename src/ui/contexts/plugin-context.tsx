@@ -4,7 +4,6 @@ import { documentChanged, getHandoffComponentsFromMain, getUserPluginSettingsFro
 import { FigmaRpc } from "../../common/messages/rpc";
 import useMessageHandler from "../hooks/useMessageHandler";
 import { setDebug } from "../../common/utilities";
-import useRpcCall from "../hooks/useRpcCall";
 
 const debug = setDebug('ui');
 
