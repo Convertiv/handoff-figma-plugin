@@ -139,6 +139,20 @@ img {
   }
 }
 
+.AccordionRoot.PartsList.fade .AccordionItem{
+	opacity: 0.3;
+	&.AddPartItem {
+		opacity: 1;
+	}
+}
+
+.AccordionHeader .rt-TextFieldRoot:where(.rt-variant-surface) {
+	--text-field-border-width: 0;
+	font-size: 12px;
+	line-height: 1;
+	outline: none;
+}
+
 .SeparatorRoot {
 	background-color: #EBEBEB;
 }

@@ -1,5 +1,8 @@
 import React, { ElementRef, forwardRef, useEffect, useRef } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
+import { ChevronDownIcon } from '@radix-ui/react-icons';
+import { ReactComponent as TitleCaseIcon } from '../../assets/icons/title-case.svg';
+import { ReactComponent as LayersStackIcon } from '../../assets/icons/layers-stack.svg';
 import { IComponentPart } from "../../../common/types";
 import { TextField } from "@radix-ui/themes";
 import classNames from "classnames";
@@ -31,6 +34,8 @@ export const AddPartItem: React.FunctionComponent<IAddPartItemProps> = forwardRe
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
           <div>
+            <ChevronDownIcon className="AccordionChevron" aria-hidden />
+            <TitleCaseIcon />
             <TextField.Root
               ref={fieldRef}
               className="AddPartNameInput"
