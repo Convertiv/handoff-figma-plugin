@@ -119,6 +119,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       >
       {addingPart && (
         <AddPartItem
+          componentId={component.id}
           part={addeablePart()}
           addPartHandler={addPartHandler}
           stopAddingPartHandler={() => setAddingPart(false)}
@@ -127,6 +128,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         {listIterator((part, _active, index) => (
           isRenaming(part)? (
             <RenamePartItem
+              componentId={component.id}
               part={part}
               index={index}
               renamePartHandler={itemUpdateHandler}
