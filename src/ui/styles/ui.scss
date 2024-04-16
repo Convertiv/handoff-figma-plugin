@@ -401,6 +401,8 @@ button {
 		flex: 1 1 auto;
 		padding: 24px;
 		max-width: 615px;
+		max-height: 436px;
+		overflow: scroll;
 	}
 
 }
@@ -408,6 +410,7 @@ button {
 .main-content {
 	display: flex;
 	height: 100%;
+	max-height: 436px;
 	.content-glow {
 		position: fixed;
 		bottom: -40%;
@@ -558,22 +561,21 @@ span.drag-handle {
 .DropdownMenuCheckboxItem,
 .DropdownMenuRadioItem,
 .DropdownMenuSubTrigger {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
-  color: var(--violet-11);
+  color: #757575;
   border-radius: 3px;
   display: flex;
   align-items: center;
-  height: 25px;
-  padding: 0 5px;
+  padding: 10px 14px;
   position: relative;
-  padding-left: 25px;
   user-select: none;
   outline: none;
+  transition: all 0.1s ease-in-out;
 }
 .DropdownMenuSubTrigger[data-state='open'] {
-  background-color: var(--violet-4);
-  color: var(--violet-11);
+  background-color: #F3F3F3;
+  color: #111414;
 }
 .DropdownMenuItem[data-disabled],
 .DropdownMenuCheckboxItem[data-disabled],
@@ -586,8 +588,9 @@ span.drag-handle {
 .DropdownMenuCheckboxItem[data-highlighted],
 .DropdownMenuRadioItem[data-highlighted],
 .DropdownMenuSubTrigger[data-highlighted] {
-  background-color: var(--violet-9);
-  color: var(--violet-1);
+	background-color: #F3F3F3;
+	color: #111414;
+	transition: all 0.1s ease-in-out;
 }
 
 .DropdownMenuLabel {
@@ -599,8 +602,8 @@ span.drag-handle {
 
 .DropdownMenuSeparator {
   height: 1px;
-  background-color: var(--violet-6);
-  margin: 5px;
+  background-color: #EBEBEB;
+  margin: 5px 0;
 }
 
 .DropdownMenuItemIndicator {

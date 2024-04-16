@@ -1,6 +1,7 @@
 import React, { ElementRef, forwardRef, useCallback } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
+import { ReactComponent as TrashCanIcon } from '../../assets/icons/trash-can.svg';
 import { Exportable, IComponentPart, IExportDefinition } from "../../../common/types";
 import { useListController } from "../../hooks/useListController";
 import { ExportsList } from "../lists/exports";
@@ -78,14 +79,16 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
               </DropdownMenu.Trigger>
               <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
                 <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
-                  partRemoveHandler(part);
-                }}>
-                    Remove
-                </DropdownMenu.Item>
-                <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
                   startRenamingPartHandler(part);
                 } }>
                     Rename
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="DropdownMenuSeparator" />
+                <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
+                  partRemoveHandler(part);
+                }}>
+                    <TrashCanIcon />
+                    Remove
                 </DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Root>
