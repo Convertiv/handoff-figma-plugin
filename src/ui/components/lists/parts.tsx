@@ -108,7 +108,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
           "AccordionRoot",
           "PartsList",
           {
-            'fade': addingPart,
+            'fade': addingPart || renamingPart !== null,
           }
         ])}
         type="single"
