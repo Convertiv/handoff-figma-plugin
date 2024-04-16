@@ -6,9 +6,11 @@ import { ReactComponent as LayersStackIcon } from '../../assets/icons/layers-sta
 import { IComponentPart } from "../../../common/types";
 import { TextField } from "@radix-ui/themes";
 import classNames from "classnames";
+import { usePart } from "../hooks/usePart";
 
 export interface IAddPartItemProps extends React.HTMLAttributes<HTMLDivElement> {
   part: IComponentPart;
+  componentId: string;
   addPartHandler: (part: IComponentPart) => void;
   stopAddingPartHandler: () => void;
 };
@@ -16,8 +18,8 @@ export interface IAddPartItemProps extends React.HTMLAttributes<HTMLDivElement> 
 export const AddPartItem: React.FunctionComponent<IAddPartItemProps> = forwardRef<
   ElementRef<typeof Accordion.Item>,
   IAddPartItemProps
->(({ part, addPartHandler, stopAddingPartHandler }, forwardedRef) => {
-
+>(({ part, componentId, addPartHandler, stopAddingPartHandler }, forwardedRef) => {
+  const { isReady, PartIcon } = usePart(part, componentId);
   const fieldRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export const AddPartItem: React.FunctionComponent<IAddPartItemProps> = forwardRe
               event.preventDefault();
               stopAddingPartHandler();
             }}>Cancel</a>
-            <TitleCaseIcon />
+            {isReady && <PartIcon />}
             <TextField.Root
               ref={fieldRef}
               className="AddPartNameInput"
