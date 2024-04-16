@@ -141,7 +141,8 @@ img {
 
 .AccordionRoot.PartsList.fade .AccordionItem{
 	opacity: 0.3;
-	&.AddPartItem {
+	&.AddPartItem,
+	&.RenamePartItem {
 		opacity: 1;
 	}
 }
