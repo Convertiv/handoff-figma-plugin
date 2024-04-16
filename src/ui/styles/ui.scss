@@ -531,7 +531,7 @@ span.drag-handle {
 
 .DropdownMenuContent,
 .DropdownMenuSubContent {
-  min-width: 220px;
+  min-width: 140px;
   background-color: white;
   border-radius: 6px;
   padding: 5px;
@@ -561,7 +561,7 @@ span.drag-handle {
 .DropdownMenuCheckboxItem,
 .DropdownMenuRadioItem,
 .DropdownMenuSubTrigger {
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1;
   color: #757575;
   border-radius: 3px;
@@ -572,6 +572,9 @@ span.drag-handle {
   user-select: none;
   outline: none;
   transition: all 0.1s ease-in-out;
+  svg {
+	opacity: 0.3;
+  }
 }
 .DropdownMenuSubTrigger[data-state='open'] {
   background-color: #F3F3F3;
@@ -710,7 +713,7 @@ span.drag-handle {
 }
 
 pre {	
-	background: #F0EFEF !important;
+	background: #fff !important;
 	padding: 20px !important;
 	border-radius: 4px;
 	font-size: 12px;
