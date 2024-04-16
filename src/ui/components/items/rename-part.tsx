@@ -37,6 +37,10 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
         <Accordion.Trigger className="AccordionTrigger">
           <div>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
+            <a href="#" onClick={(event) => {
+              event.preventDefault();
+              stopRenamingPartHandler();
+            }}>Cancel</a>
             <TitleCaseIcon />
             <TextField.Root
               ref={fieldRef}
