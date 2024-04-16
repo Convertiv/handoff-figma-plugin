@@ -11,7 +11,7 @@ export const debug = {
 export const pluginNamespace = "convertiv_handoff_app";
 export const windowDimensions = {
   width: 815,
-  height: 520,
+  height: 480,
 }
 
 export default {

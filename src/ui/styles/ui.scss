@@ -401,6 +401,8 @@ button {
 		flex: 1 1 auto;
 		padding: 24px;
 		max-width: 615px;
+		max-height: 436px;
+		overflow: scroll;
 	}
 
 }
@@ -408,6 +410,7 @@ button {
 .main-content {
 	display: flex;
 	height: 100%;
+	max-height: 436px;
 	.content-glow {
 		position: fixed;
 		bottom: -40%;
