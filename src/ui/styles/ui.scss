@@ -242,7 +242,7 @@ button {
 
 .main-wrapper {
 	display: flex;
-	flex-direction: column;
+	flex-direction: row;
 	height: 100%;
 }
 
@@ -270,16 +270,16 @@ button {
 
 .rt-TabsRoot .main-nav {
 	display: flex;
+	flex-direction: column;
 	justify-content: space-between;
 	background-color: #F0EFEF;
 	box-shadow: 0px 3px 8px 0px rgba(0, 0, 0, 0.04) inset;
 	padding: 6px 10px;
 	height: auto;
+	max-width: 48px;
 	& > div {
 		display: flex;
-		&:first-child .rt-TabsTrigger {
-			padding-left: 0;
-		}
+		flex-direction: column;
 	}
 
 	.rt-TabsTrigger {
@@ -295,7 +295,7 @@ button {
 		svg {
 			height: 16px;
 			width: 16px;
-			margin-right: 8px;
+			margin-right: 0;
 			&.icon-active {
 				position: absolute;
 				left: 10px;
