@@ -37,10 +37,6 @@ export const AddPartItem: React.FunctionComponent<IAddPartItemProps> = forwardRe
         <Accordion.Trigger className="AccordionTrigger">
           <div>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
-            <a href="#" onClick={(event) => {
-              event.preventDefault();
-              stopAddingPartHandler();
-            }}>Cancel</a>
             {isReady && <PartIcon />}
             <TextField.Root
               ref={fieldRef}
@@ -67,6 +63,12 @@ export const AddPartItem: React.FunctionComponent<IAddPartItemProps> = forwardRe
                 }
               }}
             />
+          </div>
+          <div>
+            <a href="#" onClick={(event) => {
+              event.preventDefault();
+              stopAddingPartHandler();
+            }}>Cancel</a>
           </div>
         </Accordion.Trigger>
       </Accordion.Header>

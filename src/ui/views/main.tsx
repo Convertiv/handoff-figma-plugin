@@ -21,12 +21,12 @@ const MainView: React.FunctionComponent = () => {
       <Tabs.Root defaultValue="components" className="main-wrapper">
         <Tabs.List className="main-nav">
           <div>
-            <Tabs.Trigger value="components"><CubeIcon /><CubeFilledIcon className="icon-active" />Components <span>{components.length}</span></Tabs.Trigger>
-            <Tabs.Trigger value="foundations"><GridIcon /><GridFilledIcon className="icon-active" />Foundations</Tabs.Trigger>
+            <Tabs.Trigger value="components"><CubeIcon /><CubeFilledIcon className="icon-active" /></Tabs.Trigger>
+            <Tabs.Trigger value="foundations"><GridIcon /><GridFilledIcon className="icon-active" /></Tabs.Trigger>
           </div>
           <div>
-            <Tabs.Trigger value="help"><CircleQuestionmarkIcon /><CircleQuestionmarkFilledIcon className="icon-active" />Help</Tabs.Trigger>
-            <Tabs.Trigger value="settings"><SettingsSliderIcon />Settings</Tabs.Trigger>
+            <Tabs.Trigger value="help"><CircleQuestionmarkIcon /><CircleQuestionmarkFilledIcon className="icon-active" /></Tabs.Trigger>
+            <Tabs.Trigger value="settings"><SettingsSliderIcon /></Tabs.Trigger>
           </div>
         </Tabs.List>
 
