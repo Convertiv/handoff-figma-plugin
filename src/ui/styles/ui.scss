@@ -784,10 +784,10 @@ span.drag-handle {
 
 pre {	
 	background: #fff !important;
-	margin: 0;
+	margin: 0 !important;
 	padding: 0 !important;
 	border-radius: 0;
-	font-size: 11px;
+	font-size: 12px !important;
 	max-height: 363px;
 	code > .linenumber:first-child {
 		padding-top: 10px;
