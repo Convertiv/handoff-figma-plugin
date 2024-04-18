@@ -160,6 +160,32 @@ img {
 	pointer-events: initial;
 }
 
+.add-part {
+	font-size: 12px;
+	background-color: rgba(255, 255, 255, 0.6);
+	color: #757575;
+	width: 100%;
+	display: block;
+	margin-bottom: 12px;
+	border-radius: 4px;
+	text-decoration: none;
+	padding: 14px;
+	text-align: center;
+	box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.05);
+	animation: 1.5s infinite alternate pulseShadow;
+}
+
+@keyframes pulseShadow {
+	from {
+		box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.05);
+	}
+
+	to {
+		box-shadow: 0px 1px 12px 0px rgba(3, 114, 225, 0.12);
+	}
+}
+  
+
 .SeparatorRoot {
 	background-color: #EBEBEB;
 }

@@ -95,13 +95,9 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   
   return (
     <div>
-      <p style={{ marginBottom: '12px' }}>
-        <span style={{ marginLeft: '12px', fontSize: '12px', color: 'var(--gray-600)' }}>
-          {partsSelectedNode && (
-            <a href="#" onClick={addPartClickHandler}>Add Part ({getPartNodeNames()})</a>
-          )}
-        </span>
-      </p>
+      {partsSelectedNode && (
+        <a className="add-part" href="#" onClick={addPartClickHandler}>Click to add part ({getPartNodeNames()})</a>
+      )}
       <Accordion.Root
         className={classNames([
           "AccordionRoot",
