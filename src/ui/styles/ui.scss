@@ -321,10 +321,10 @@ button {
 
 	// Active state of the main nav item
 	.rt-TabsTrigger:where([data-state='active']) .rt-TabsTriggerInner{
-		background-color: #FBFBFB;
+		background-color: #3C3C3C;
 		color: #111414;
-		border: 1px solid #fff;
-    	box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+		border: none;
+    	box-shadow: none;
 		transition: all 0.1s ease-in-out;
 		svg {
 			transform: scale(0) rotate(170deg);
@@ -363,7 +363,7 @@ button {
 
 	// Active state of the side nav item
 	.rt-TabsTrigger:where([data-state='active']) .rt-TabsTriggerInner{
-		background-color: #F3F3F3;
+		background-color: #FBFBFB;
 		color: #111414;
 		border: 1px solid #E7E7E7;
 		border-bottom: 1px solid #DCDCDC;
