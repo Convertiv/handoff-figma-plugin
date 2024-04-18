@@ -70,12 +70,10 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
               />
             )}
           </Tabs.Content>
-          <Tabs.Content value="tokens">
-            <h2>Tokens</h2>
+          <Tabs.Content value="tokens" style={{ marginLeft: '-32px', marginRight: '-32px', marginTop: '-20px' }}>
             <TokenPreviewView component={component} />
           </Tabs.Content>
         </Tabs.Root>
-      <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
     </>    
   )
 };

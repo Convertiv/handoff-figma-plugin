@@ -406,9 +406,9 @@ button {
 
 	& + div {
 		flex: 1 1 auto;
-		padding: 24px;
+		padding: 24px 32px;
 		max-width: 567px;
-		max-height: 436px;
+		max-height: 480px;
 		overflow: scroll;
 	}
 
@@ -432,7 +432,8 @@ button {
 
 .tabs-content {
 	.rt-TabsList {
-		margin-bottom: 20px;
+		margin: 0 -32px 20px -32px;
+		padding: 0 32px;
 	}
 	.rt-TabsContent {
 
@@ -751,9 +752,17 @@ span.drag-handle {
 
 pre {	
 	background: #fff !important;
-	padding: 20px !important;
-	border-radius: 4px;
+	padding: 0 !important;
+	border-radius: 0;
 	font-size: 12px;
+}
+
+.comment.linenumber {
+	opacity: 1;
+	background-color: #f2f6f7;
+	padding-left: 13px;
+	margin-right: 10px;
+	color: #86a9c7;
 }
 
 //////////////////////////////
