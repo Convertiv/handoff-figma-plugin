@@ -321,10 +321,10 @@ button {
 
 	// Active state of the main nav item
 	.rt-TabsTrigger:where([data-state='active']) .rt-TabsTriggerInner{
-		background-color: #FBFBFB;
+		background-color: #3C3C3C;
 		color: #111414;
-		border: 1px solid #fff;
-    	box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+		border: none;
+    	box-shadow: none;
 		transition: all 0.1s ease-in-out;
 		svg {
 			transform: scale(0) rotate(170deg);
@@ -355,6 +355,7 @@ button {
 	width: 200px;
 	padding: 16px 8px 8px 8px;
 	border-right: 1px solid #EBEBEB;
+	box-shadow: none;
 
 	.rt-TabsTrigger {
 		padding: 4px 0;
@@ -362,7 +363,7 @@ button {
 
 	// Active state of the side nav item
 	.rt-TabsTrigger:where([data-state='active']) .rt-TabsTriggerInner{
-		background-color: #F3F3F3;
+		background-color: #FBFBFB;
 		color: #111414;
 		border: 1px solid #E7E7E7;
 		border-bottom: 1px solid #DCDCDC;
@@ -416,7 +417,7 @@ button {
 .main-content {
 	display: flex;
 	height: 100%;
-	max-height: 436px;
+	max-height: 480px;
 	.content-glow {
 		position: fixed;
 		bottom: -40%;
@@ -426,6 +427,36 @@ button {
 		height: 400px;
 		background: #EDEBE7;
 		filter: blur(50px);
+	}
+}
+
+.tabs-content {
+	.rt-TabsList {
+		margin-bottom: 20px;
+	}
+	.rt-TabsContent {
+
+	}
+	.rt-BaseTabListTrigger {
+		padding: 0;
+		margin-right: 28px;
+		&.rt-BaseTabListTrigger:where([data-state='active'], [data-active])::before {
+			background-color: #3C3C3C;
+		}
+	}
+	.rt-BaseTabListTriggerInner {
+		font-size: 12px;
+		padding: 4px 0;
+		svg {
+			margin-right: 8px;
+		}
+	}
+	.rt-BaseTabListTriggerInnerHidden {
+		padding: 4px 0;
+	}
+	.rt-TabsTrigger:where(:hover) :where(.rt-TabsTriggerInner) {
+		background-color: transparent;
+		box-shadow: none;
 	}
 }
 
