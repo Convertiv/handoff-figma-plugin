@@ -42,66 +42,43 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
     }));
   }, [component]);
 
-  const previewClickHandler = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    setIsPreviewing(!isPreviewing);
-  };
-
   return (
-    isPreviewing? (
-      <>
-        <h2>
-          {component.name}
-        </h2>
-        <p>{component.description}</p>
-        <a className="previewTrigger" href="#" onClick={previewClickHandler}><CodeBracketsIcon /></a>
-        <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
-        <TokenPreviewView component={component} />
-      </>
-    ) : (
-      <>
-        <h2>
-          {component.name}
-        </h2>
-        <p>{component.description}</p>
-        <Tabs.Root orientation="horizontal" defaultValue="parts" className="tabs-content">
-          <Tabs.List>
-            <Tabs.Trigger value="parts"><SettingsSliderIcon/>Parts</Tabs.Trigger>
-            <Tabs.Trigger value="options"><SettingsSliderIcon/>Options</Tabs.Trigger>
-            <Tabs.Trigger value="tokens"><SettingsSliderIcon/>Tokens</Tabs.Trigger>
-          </Tabs.List>
-            <Tabs.Content value="parts">
-              <PartsList
-                component={component}
-                parts={component.metadata.parts}
-                partsUpdateHandler={partsUpdateHandler}
+    <>
+      <h2>
+        {component.name}
+      </h2>
+      <p>{component.description}</p>
+      <Tabs.Root orientation="horizontal" defaultValue="parts" className="tabs-content">
+        <Tabs.List>
+          <Tabs.Trigger value="parts"><SettingsSliderIcon/>Parts</Tabs.Trigger>
+          <Tabs.Trigger value="options"><SettingsSliderIcon/>Options</Tabs.Trigger>
+          <Tabs.Trigger value="tokens"><SettingsSliderIcon/>Tokens</Tabs.Trigger>
+        </Tabs.List>
+          <Tabs.Content value="parts">
+            <PartsList
+              component={component}
+              parts={component.metadata.parts}
+              partsUpdateHandler={partsUpdateHandler}
+            />
+          </Tabs.Content>
+          <Tabs.Content value="options">
+            <h2>Options</h2>
+            { component.metadata.parts.length > 0 && availableTokenNames && (
+              <TokenStructuresList
+                tokensNameList={component.metadata.tokenNameSegments}
+                availableTokenNames={availableTokenNames}
+                tokenNamesUpdateHandler={tokenNamesUpdateHandler}
               />
-            </Tabs.Content>
-            <Tabs.Content value="options">
-              <h2>Options</h2>
-              { component.metadata.parts.length > 0 && availableTokenNames && (
-                <TokenStructuresList
-                  tokensNameList={component.metadata.tokenNameSegments}
-                  availableTokenNames={availableTokenNames}
-                  tokenNamesUpdateHandler={tokenNamesUpdateHandler}
-                />
-              )}
-            </Tabs.Content>
-            <Tabs.Content value="tokens">
-              <h2>Tokens</h2>
-            </Tabs.Content>
-          </Tabs.Root>
-        <a
-          className="previewTrigger"
-          href="#"
-          onClick={previewClickHandler}
-        >
-          <CodeBracketsIcon />
-        </a>
-        <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
-      </>    
-    )
-  );
+            )}
+          </Tabs.Content>
+          <Tabs.Content value="tokens">
+            <h2>Tokens</h2>
+            <TokenPreviewView component={component} />
+          </Tabs.Content>
+        </Tabs.Root>
+      <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
+    </>    
+  )
 };
 
 export default ComponentView;
