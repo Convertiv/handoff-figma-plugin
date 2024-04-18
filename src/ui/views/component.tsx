@@ -2,12 +2,13 @@ import React, { useCallback } from "react";
 import * as Separator from '@radix-ui/react-separator';
 import TokenStructuresList from "../components/lists/token-structures";
 import PartsList from "../components/lists/parts";
-import { ReactComponent as SettingsSliderIcon } from '../assets/icons/settings-slider.svg';
+import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
+import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
+import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
 import { IComponentPart, IHandoffComponentNode } from "../../common/types";
 import { getAllTokenNameSegmentsFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import useRpcCall from "../hooks/useRpcCall";
 import figmaMessages from "../../common/messages/bus";
-import { ReactComponent as CodeBracketsIcon } from '../assets/icons/code-brackets.svg';
 import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
@@ -50,9 +51,9 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
       <p>{component.description}</p>
       <Tabs.Root orientation="horizontal" defaultValue="parts" className="tabs-content">
         <Tabs.List>
-          <Tabs.Trigger value="parts"><SettingsSliderIcon/>Parts</Tabs.Trigger>
-          <Tabs.Trigger value="options"><SettingsSliderIcon/>Options</Tabs.Trigger>
-          <Tabs.Trigger value="tokens"><SettingsSliderIcon/>Tokens</Tabs.Trigger>
+          <Tabs.Trigger value="parts"><LayersTwoIcon/>Parts</Tabs.Trigger>
+          <Tabs.Trigger value="options"><SettingsSliderThreeIcon/>Options</Tabs.Trigger>
+          <Tabs.Trigger value="tokens"><BracketsIcon/>Tokens</Tabs.Trigger>
         </Tabs.List>
           <Tabs.Content value="parts">
             <PartsList

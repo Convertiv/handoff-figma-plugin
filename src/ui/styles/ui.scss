@@ -161,7 +161,7 @@ img {
 }
 
 .add-part {
-	font-size: 12px;
+	font-size: 10px;
 	background-color: rgba(255, 255, 255, 0.6);
 	color: #757575;
 	width: 100%;
@@ -300,7 +300,7 @@ button {
 	justify-content: space-between;
 	background-color: #F0EFEF;
 	box-shadow: 0px 3px 8px 0px rgba(0, 0, 0, 0.04) inset;
-	padding: 6px 10px;
+	padding: 8px 10px;
 	height: auto;
 	max-width: 48px;
 	& > div {
@@ -316,7 +316,7 @@ button {
 	.rt-TabsTriggerInner {
 		color: #757575;
 		font-size: 12px;
-		padding: 4px 10px;
+		padding: 5px 5px;
 		border-radius: 4px;
 		svg {
 			height: 16px;
@@ -324,7 +324,6 @@ button {
 			margin-right: 0;
 			&.icon-active {
 				position: absolute;
-				left: 10px;
 				opacity: 0;
 				transform: scale(0.5) rotate(-90deg);
 			}
@@ -379,7 +378,7 @@ button {
 	flex-direction: column;
 	height: auto;
 	width: 200px;
-	padding: 16px 8px 8px 8px;
+	padding: 8px 8px 8px 8px;
 	border-right: 1px solid #EBEBEB;
 	box-shadow: none;
 
@@ -457,8 +456,9 @@ button {
 }
 
 .tabs-content {
+	margin-top: 5px;
 	.rt-TabsList {
-		margin: 0 -32px 20px -32px;
+		margin: 0 -32px 24px -32px;
 		padding: 0 32px;
 	}
 	.rt-TabsContent {
@@ -476,6 +476,12 @@ button {
 		padding: 4px 0;
 		svg {
 			margin-right: 8px;
+			opacity: 0.4;
+		}
+	}
+	.rt-BaseTabListTrigger[data-state='active'] {
+		svg {
+			opacity: 1;
 		}
 	}
 	.rt-BaseTabListTriggerInnerHidden {
@@ -780,7 +786,7 @@ pre {
 	background: #fff !important;
 	padding: 0 !important;
 	border-radius: 0;
-	font-size: 12px;
+	font-size: 11px;
 }
 
 .comment.linenumber {
@@ -887,4 +893,86 @@ pre {
 	color: var(--violet-11);
 	cursor: default;
   }
+  
+//////////////////////////////
+// Tooltip
+//////////////////////////////
+
+.TooltipContent {
+	border-radius: 4px;
+	padding: 10px 15px;
+	font-size: 15px;
+	line-height: 1;
+	color: var(--violet-11);
+	background-color: white;
+	box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;
+	user-select: none;
+	animation-duration: 400ms;
+	animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+	will-change: transform, opacity;
+}
+
+.TooltipContent[data-state='delayed-open'][data-side='top'] {
+	animation-name: slideDownAndFade;
+}
+
+.TooltipContent[data-state='delayed-open'][data-side='right'] {
+	animation-name: slideLeftAndFade;
+}
+
+.TooltipContent[data-state='delayed-open'][data-side='bottom'] {
+	animation-name: slideUpAndFade;
+}
+
+.TooltipContent[data-state='delayed-open'][data-side='left'] {
+	animation-name: slideRightAndFade;
+}
+  
+.TooltipArrow {
+	fill: white;
+}
+  
+@keyframes slideUpAndFade {
+	from {
+		opacity: 0;
+		transform: translateY(2px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+  
+@keyframes slideRightAndFade {
+	from {
+		opacity: 0;
+		transform: translateX(-2px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+  
+@keyframes slideDownAndFade {
+	from {
+		opacity: 0;
+		transform: translateY(-2px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+  
+@keyframes slideLeftAndFade {
+	from {
+		opacity: 0;
+		transform: translateX(2px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
   
