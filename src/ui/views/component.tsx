@@ -62,7 +62,6 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
             />
           </Tabs.Content>
           <Tabs.Content value="options">
-            <h2>Options</h2>
             { component.metadata.parts.length > 0 && availableTokenNames && (
               <TokenStructuresList
                 tokensNameList={component.metadata.tokenNameSegments}
