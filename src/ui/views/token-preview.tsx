@@ -31,7 +31,7 @@ export const TokenPreviewView: React.FunctionComponent<ITokenPreviewViewProps> =
 
   return (
     <div>
-      <a href="#" onClick={clipboardClickHandler}><ClipboardIcon className="ClipboardIcon" /></a>
+      <a style={{ display: 'none' }} href="#" onClick={clipboardClickHandler}><ClipboardIcon className="ClipboardIcon" /></a>
       {response && (
         <CodeBlock code={response.tokenPreview} />
       )}

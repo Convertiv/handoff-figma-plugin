@@ -71,7 +71,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
               />
             )}
           </Tabs.Content>
-          <Tabs.Content value="tokens" style={{ marginLeft: '-32px', marginRight: '-32px', marginTop: '-20px' }}>
+          <Tabs.Content value="tokens" style={{ marginLeft: '-32px', marginRight: '-32px', marginTop: '-24px' }}>
             <TokenPreviewView component={component} />
           </Tabs.Content>
         </Tabs.Root>
