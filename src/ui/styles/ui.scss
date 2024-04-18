@@ -355,6 +355,7 @@ button {
 	width: 200px;
 	padding: 16px 8px 8px 8px;
 	border-right: 1px solid #EBEBEB;
+	box-shadow: none;
 
 	.rt-TabsTrigger {
 		padding: 4px 0;
@@ -416,7 +417,7 @@ button {
 .main-content {
 	display: flex;
 	height: 100%;
-	max-height: 436px;
+	max-height: 480px;
 	.content-glow {
 		position: fixed;
 		bottom: -40%;
@@ -426,6 +427,36 @@ button {
 		height: 400px;
 		background: #EDEBE7;
 		filter: blur(50px);
+	}
+}
+
+.tabs-content {
+	.rt-TabsList {
+		margin-bottom: 20px;
+	}
+	.rt-TabsContent {
+
+	}
+	.rt-BaseTabListTrigger {
+		padding: 0;
+		margin-right: 28px;
+		&.rt-BaseTabListTrigger:where([data-state='active'], [data-active])::before {
+			background-color: #3C3C3C;
+		}
+	}
+	.rt-BaseTabListTriggerInner {
+		font-size: 12px;
+		padding: 4px 0;
+		svg {
+			margin-right: 8px;
+		}
+	}
+	.rt-BaseTabListTriggerInnerHidden {
+		padding: 4px 0;
+	}
+	.rt-TabsTrigger:where(:hover) :where(.rt-TabsTriggerInner) {
+		background-color: transparent;
+		box-shadow: none;
 	}
 }
 
