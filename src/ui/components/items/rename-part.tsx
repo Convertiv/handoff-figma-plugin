@@ -25,7 +25,6 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
   useEffect(() => {
     if (isReady && fieldRef.current) {
       fieldRef.current.focus();
-      fieldRef.current.select();
     }
   }, [isReady]);
 
