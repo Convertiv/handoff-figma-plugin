@@ -13,6 +13,24 @@ export interface ICodeProps {
 export const CodeBlock: React.FunctionComponent<ICodeProps> = ({ code }) => {
   const numberOfLines = useMemo(() => code.split("\n").length, [code]);
 
+  const clipboardClickHandler = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (!navigator.clipboard) {
+      // Figma doesn't support navigator.clipboard
+      const textArea = document.createElement('textarea');
+      textArea.setAttribute('readonly', '');
+      textArea.value = code;
+      textArea.style.position = 'absolute';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+    } else {
+      navigator.clipboard.writeText(code);
+    }
+  };
+
   return (
     <div>
       <SyntaxHighlighter language="css" style={prism} showLineNumbers={true}>
@@ -21,7 +39,7 @@ export const CodeBlock: React.FunctionComponent<ICodeProps> = ({ code }) => {
       <div className="code-options">
         <p>Lines: {numberOfLines}</p>
         <p>Language: CSS</p>
-        <a href="#"><SquareBehindSquareIcon/>Copy code</a>
+        <a href="#" onClick={clipboardClickHandler}><SquareBehindSquareIcon/>Copy code</a>
       </div>
     </div>
   );
