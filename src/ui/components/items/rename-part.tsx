@@ -66,10 +66,12 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
             />
           </div>
           <div>
-            <a href="#" onClick={(event) => {
+            <span className="keyboard">return</span>
+            <p className="mono" style={{ color: '#C9C9C9' }}>/</p>
+            <a href="#" className="keyboard" onClick={(event) => {
               event.preventDefault();
               stopRenamingPartHandler();
-            }}>Cancel</a>
+            }}>esc</a>
           </div>
         </Accordion.Trigger>
       </Accordion.Header>
