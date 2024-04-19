@@ -19,6 +19,7 @@ export type IPartsListProps = {
 
 export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, partsUpdateHandler, component }) => {
   const [ accordionValue, setAccordionValue ] = React.useState('part-0');
+  const [ prevAccordionValue, setPrevAccordionValue ] = React.useState('part-0');
   const [ addingPart, setAddingPart ] = React.useState(false);
   const [ renamingPart, setRenamingPart ] = React.useState<string | null>(null);
   const [ partsSelectedNode, setPartsSelectedNode ] = React.useState<UiBaseNode[] | null>(null);
@@ -68,20 +69,24 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
 
   const addPartClickHandler = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
+    setPrevAccordionValue(accordionValue);
     setAddingPart(true);
   }
 
   const addPartHandler = (part: IComponentPart) => {
     itemAddHandler(part, true);
+    setAccordionValue(`${part.name}-0`);
     setAddingPart(false);
   }
 
   const startRenamingPartHandler = (part: IComponentPart) => {
+    setPrevAccordionValue(accordionValue);
     setRenamingPart(part.name);
   }
 
   const stopRenamingPartHandler = () => {
     setRenamingPart(null);
+    setAccordionValue(prevAccordionValue);
   };
 
   const isRenaming = (part: IComponentPart) => {
@@ -107,7 +112,6 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
           }
         ])}
         type="single"
-        defaultValue="part-0"
         collapsible
         value={accordionValue}
         onValueChange={setAccordionValue}
