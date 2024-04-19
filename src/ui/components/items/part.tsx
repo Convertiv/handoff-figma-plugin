@@ -58,73 +58,75 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
 
   const hasMultipleDefinitions = definitions && definitions.length > 1;
 
-  if (!isReady) {
-    return null;
-  }
-
   return (
     <Accordion.Item className="AccordionItem" value={`part-${index}`} ref={forwardedRef}>
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
-          <div>
-            <ChevronDownIcon className="AccordionChevron" aria-hidden />
-            <PartIcon />
-            {part.name}
-          </div>
-          <div>
-            <span className="mono">{styleCount()}</span>
-            {/* TODO: Button cannot appear as a descendant of button ;) */}
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger className="part-dropdown-trigger">
-                <DotsHorizontalIcon />
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
-                <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
-                  startRenamingPartHandler(part);
-                } }>
-                    <PencilIcon />
-                    Rename
-                </DropdownMenu.Item>
-                <DropdownMenu.Separator className="DropdownMenuSeparator" />
-                <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
-                  partRemoveHandler(part);
-                }}>
-                    <TrashCanIcon />
-                    Remove
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Root>
-          </div>
+          {isReady && (
+            <>
+              <div>
+                <ChevronDownIcon className="AccordionChevron" aria-hidden />
+                <PartIcon />
+                {part.name}
+              </div>
+              <div>
+                <span className="mono">{styleCount()}</span>
+                {/* TODO: Button cannot appear as a descendant of button ;) */}
+                <DropdownMenu.Root>
+                  <DropdownMenu.Trigger className="part-dropdown-trigger">
+                    <DotsHorizontalIcon />
+                  </DropdownMenu.Trigger>
+                  <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
+                    <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
+                      startRenamingPartHandler(part);
+                    } }>
+                        <PencilIcon />
+                        Rename
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Separator className="DropdownMenuSeparator" />
+                    <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
+                      partRemoveHandler(part);
+                    }}>
+                        <TrashCanIcon />
+                        Remove
+                    </DropdownMenu.Item>
+                  </DropdownMenu.Content>
+                </DropdownMenu.Root>
+              </div>
+            </>
+          )}
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content className="AccordionContent">
-        <Tabs.Root defaultValue="definition-0" className="part-wrapper">
-          <div className="AccordionContentText">
-            {hasMultipleDefinitions && (
-              <Tabs.List className="part-nodes">
-                {listIterator((_definition, _active, index) => (
-                  <Tabs.Trigger key={index} value={`definition-${index}`}>
-                  { partNodes.length > 0 && partNodes[index].name}
-                  </Tabs.Trigger>
-                ))}
-              </Tabs.List>
-            )}
-            <div className="checkbox-grid">
-              {listIterator((definition, _active, index) => (
-                <Tabs.Content key={index} value={`definition-${index}`}>
-                  <ExportsList
-                    definition={definition}
-                    definitionIndex={index}
-                    availableExports={availableExports}
-                    partName={part.name}
-                    partType={partType}
-                    definitionItemUpdateHandler={itemUpdateHandler}
-                  />
-                </Tabs.Content>
-                ))}
+        {isReady && (
+          <Tabs.Root defaultValue="definition-0" className="part-wrapper">
+            <div className="AccordionContentText">
+              {hasMultipleDefinitions && (
+                <Tabs.List className="part-nodes">
+                  {listIterator((_definition, _active, index) => (
+                    <Tabs.Trigger key={index} value={`definition-${index}`}>
+                    { partNodes.length > 0 && partNodes[index].name}
+                    </Tabs.Trigger>
+                  ))}
+                </Tabs.List>
+              )}
+              <div className="checkbox-grid">
+                {listIterator((definition, _active, index) => (
+                  <Tabs.Content key={index} value={`definition-${index}`}>
+                    <ExportsList
+                      definition={definition}
+                      definitionIndex={index}
+                      availableExports={availableExports}
+                      partName={part.name}
+                      partType={partType}
+                      definitionItemUpdateHandler={itemUpdateHandler}
+                    />
+                  </Tabs.Content>
+                  ))}
+              </div>
             </div>
-          </div>
-        </Tabs.Root>
+          </Tabs.Root>
+        )}
       </Accordion.Content>
     </Accordion.Item>
   );

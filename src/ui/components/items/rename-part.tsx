@@ -23,11 +23,11 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
   const fieldRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (fieldRef.current) {
+    if (isReady && fieldRef.current) {
       fieldRef.current.focus();
       fieldRef.current.select();
     }
-  }, []);
+  }, [isReady]);
 
   return (
     <Accordion.Item className={classNames([
@@ -36,43 +36,47 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
     ])} value="newpart" ref={forwardedRef}>
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
-          <div>
-            <ChevronDownIcon className="AccordionChevron" aria-hidden />
-            {isReady && <PartIcon />}
-            <TextField.Root
-              ref={fieldRef}
-              className="AddPartNameInput"
-              placeholder="Type part name..."
-              defaultValue={part.name}
-              onBlur={(event) => {
-                event.preventDefault();
-                stopRenamingPartHandler();
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
+          {isReady && (
+            <>
+              <div>
+                <ChevronDownIcon className="AccordionChevron" aria-hidden />
+                {isReady && <PartIcon />}
+                <TextField.Root
+                  ref={fieldRef}
+                  className="AddPartNameInput"
+                  placeholder="Type part name..."
+                  defaultValue={part.name}
+                  onBlur={(event) => {
+                    event.preventDefault();
+                    stopRenamingPartHandler();
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      fieldRef.current?.blur();
+                      renamePartHandler({
+                        ...part,
+                        name: fieldRef.current?.value ?? 'New Part',
+                      }, index);
+                    }
+                    if (event.key === 'Escape') {
+                      event.preventDefault();
+                      fieldRef.current?.blur();
+                      stopRenamingPartHandler();
+                    }
+                  }}
+                />
+              </div>
+              <div>
+                <span className="keyboard">return</span>
+                <p className="mono" style={{ color: '#C9C9C9' }}>/</p>
+                <a href="#" className="keyboard" onClick={(event) => {
                   event.preventDefault();
-                  fieldRef.current?.blur();
-                  renamePartHandler({
-                    ...part,
-                    name: fieldRef.current?.value ?? 'New Part',
-                  }, index);
-                }
-                if (event.key === 'Escape') {
-                  event.preventDefault();
-                  fieldRef.current?.blur();
                   stopRenamingPartHandler();
-                }
-              }}
-            />
-          </div>
-          <div>
-            <span className="keyboard">return</span>
-            <p className="mono" style={{ color: '#C9C9C9' }}>/</p>
-            <a href="#" className="keyboard" onClick={(event) => {
-              event.preventDefault();
-              stopRenamingPartHandler();
-            }}>esc</a>
-          </div>
+                }}>esc</a>
+              </div>
+            </>
+          )}
         </Accordion.Trigger>
       </Accordion.Header>
     </Accordion.Item>
