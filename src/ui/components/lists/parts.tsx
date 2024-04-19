@@ -34,20 +34,10 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       setPartsSelectedNode(nodes);
     };
 
-    if (selection.length > 0) {
-      if (selection.length === 1) {
-        // Handle single node selection
-        async([selection[0].nodeId]);
-      } else {
-        // Check whether all selected nodes are part of the same component set
-        const isSameComponentSet = selection.every((selected) => selected.componentSetId === selection[0].componentSetId);
-        if (isSameComponentSet) {
-          const nodes: string[] = selection.map((selected) => selected.nodeId);
-          async(nodes);
-        } else {
-          setPartsSelectedNode(null);
-        }
-      }
+    // Check if all selected nodes are in our current component set
+    if (selection.length > 0 && selection.every((selected) => selected.componentSetId === component.id)) {
+      const nodes: string[] = selection.map((selected) => selected.nodeId);
+      async(nodes);
     } else {
       setPartsSelectedNode(null);
     }
@@ -100,7 +90,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   
   return (
     <div>
-      {partsSelectedNode && !addingPart && (
+      {partsSelectedNode && (
         <a className="add-part" href="#" onClick={addPartClickHandler}>Click to add part ({getPartNodeNames()})</a>
       )}
       <Accordion.Root
