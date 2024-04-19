@@ -95,7 +95,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   
   return (
     <div>
-      {partsSelectedNode && (
+      {partsSelectedNode && !addingPart && (
         <a className="add-part" href="#" onClick={addPartClickHandler}>Click to add part ({getPartNodeNames()})</a>
       )}
       <Accordion.Root
