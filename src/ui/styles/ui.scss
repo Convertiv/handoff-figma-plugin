@@ -100,7 +100,7 @@ img {
 .AccordionContent {
 	overflow: hidden;
 	font-size: 15px;
-	max-width: 375px;
+	max-width: 100%;
 }
 .AccordionContent[data-state='open'] {
   animation: slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1);
@@ -257,13 +257,16 @@ button {
 .checkbox-grid {
 	display: flex;
 	flex-wrap: wrap;
+	.rt-TabsContent {
+		width: 100%;
+	}
 }
 
 .checkbox-wrapper {
 	display: flex;
 	align-items: center;
 	margin-bottom: 12px;
-	width: 33%;
+	width: 25%;
 }
 
 .main-wrapper {
@@ -460,9 +463,6 @@ button {
 	.rt-TabsList {
 		margin: 0 -32px 24px -32px;
 		padding: 0 32px;
-	}
-	.rt-TabsContent {
-
 	}
 	.rt-BaseTabListTrigger {
 		padding: 0;
