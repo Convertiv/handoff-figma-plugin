@@ -26,7 +26,7 @@ export const setUserPluginSettingsFromUi = createFigmaMessageDefinition<IUserPlu
 export const pingMain = createFigmaRpcDefinition<{ ask: string }, { reply: string }>("PING_MAIN");
 
 export const getMetadataFromMain = createFigmaRpcDefinition<{ nodeId: string, key: string }, { metadata: any }>("GET_METADATA_FROM_MAIN");
-export const getAllTokenNameSegmentsFromMain = createFigmaRpcDefinition<VariantGroupProperties, TokenNameSegments>("GET_METADATA_FROM_MAIN");
+export const getAllTokenNameSegmentsFromMain = createFigmaRpcDefinition<VariantGroupProperties, TokenNameSegments>("GET_ALL_TOKEN_NAME_SEGMENTS_FROM_MAIN");
 export const getHandoffComponentsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_HANDOFF_COMPONENTS_FROM_MAIN");
 export const getNodeByIdFromMain = createFigmaRpcDefinition<{ nodeId: string }, UiBaseNode>("GET_NODE_BY_ID_FROM_MAIN");
 export const getComponentSetsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_COMPONENT_SETS_FROM_MAIN");

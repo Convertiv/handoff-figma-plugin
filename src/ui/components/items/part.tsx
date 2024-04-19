@@ -62,39 +62,35 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
     <Accordion.Item className="AccordionItem" value={`part-${index}`} ref={forwardedRef}>
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
-          {isReady && (
-            <>
-              <div>
-                <ChevronDownIcon className="AccordionChevron" aria-hidden />
-                <PartIcon />
-                {part.name}
-              </div>
-              <div>
-                <span className="mono">{styleCount()}</span>
-                {/* TODO: Button cannot appear as a descendant of button ;) */}
-                <DropdownMenu.Root>
-                  <DropdownMenu.Trigger className="part-dropdown-trigger">
-                    <DotsHorizontalIcon />
-                  </DropdownMenu.Trigger>
-                  <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
-                    <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
-                      startRenamingPartHandler(part);
-                    } }>
-                        <PencilIcon />
-                        Rename
-                    </DropdownMenu.Item>
-                    <DropdownMenu.Separator className="DropdownMenuSeparator" />
-                    <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
-                      partRemoveHandler(part);
-                    }}>
-                        <TrashCanIcon />
-                        Remove
-                    </DropdownMenu.Item>
-                  </DropdownMenu.Content>
-                </DropdownMenu.Root>
-              </div>
-            </>
-          )}
+          <div>
+            <ChevronDownIcon className="AccordionChevron" aria-hidden />
+            <PartIcon />
+            {part.name}
+          </div>
+          <div>
+            <span className="mono">{styleCount()}</span>
+            {/* TODO: Button cannot appear as a descendant of button ;) */}
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger className="part-dropdown-trigger">
+                <DotsHorizontalIcon />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
+                <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
+                  startRenamingPartHandler(part);
+                } }>
+                    <PencilIcon />
+                    Rename
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="DropdownMenuSeparator" />
+                <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
+                  partRemoveHandler(part);
+                }}>
+                    <TrashCanIcon />
+                    Remove
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+          </div>
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content className="AccordionContent">
