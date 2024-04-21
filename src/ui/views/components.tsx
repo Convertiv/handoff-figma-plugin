@@ -7,7 +7,7 @@ import AddComponentView from './add-component';
 import { IHandoffComponentNode } from '../../common/types';
 import figmaMessages from '../../common/messages/bus';
 import { changeSelection } from '../../common/messages/definitions';
-
+import { motion } from "framer-motion";
 
 export interface ComponentsViewProps {
 }
@@ -16,6 +16,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
   const [addingComponent, setAddingComponent] = React.useState(false);
   const [tabValue, setTabValue] = React.useState('');
   const { components, selection, hasLoaded, userPluginSettings } = usePluginContext();
+  //const MotionTabsTrigger = motion(Tabs.Trigger);
 
   // Initialize views on mount
   // Open first component if there are any, otherwise open add component view
@@ -79,7 +80,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
 
   return (
     <Tabs.Root orientation="vertical" className="main-content" value={tabValue} >
-      <Tabs.List className="side-nav">
+      <Tabs.List className="side-nav" >
         {components.map((component) => (
           <Tabs.Trigger
             value={slugify(component.name)}

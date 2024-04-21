@@ -28,6 +28,78 @@ img {
 	max-width: 100%;
 }
 
+h5 {
+	font-weight: 500;
+	margin-bottom: 8px;
+	margin-top: 6px;
+}
+
+input,
+textarea {
+	all: unset;
+	box-sizing: border-box;
+}
+
+.FormRoot {
+	width: 100%;
+}
+
+.FormField {
+	display: grid;
+	margin-bottom: 10px;
+}
+
+.FormLabel {
+	font-size: 12px;
+	font-weight: 300;
+    color: #6f6f6f;
+    margin-bottom: 4px;
+}
+
+.FormMessage {
+	font-size: 13px;
+	color: white;
+	opacity: 0.8;
+}
+
+.Input,
+.Textarea {
+	width: 100%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 4px;
+	font-size: 12px;
+	color: #333;
+	background-color: #fff;
+	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
+	border: 1px solid #dadada;
+}
+.Input:hover,
+.Textarea:hover {
+	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
+}
+.Input:focus,
+.Textarea:focus {
+	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
+}
+.Input::selection,
+.Textarea::selection {
+	background-color: var(--black-a9);
+	color: white;
+}
+
+.Input {
+	padding: 0 10px;
+	height: 35px;
+	line-height: 1;
+}
+
+.Textarea {
+	resize: none;
+	padding: 10px;
+}
+
 .AccordionRoot {
 	border-radius: 6px;
 	width: 100%;
@@ -36,6 +108,7 @@ img {
 .AccordionItem {
 	margin-top: 1px;
 	margin-bottom: 12px;
+	transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
 }
 
 .AccordionItem:first-child {
@@ -146,16 +219,21 @@ img {
 }
 
 .AccordionRoot.PartsList.fade .AccordionItem{
-	opacity: 0.3;
+	opacity: 0.7;
 	pointer-events: none;
+	filter: blur(0.6px);
+	transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
 	&.AddPartItem,
 	&.RenamePartItem {
 		opacity: 1;
+		filter: none;
+		transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
+		transform: scale(1.05);
 		.AccordionTrigger {
 			box-shadow: 0px 1px 10px 0px rgba(115, 170, 220, 0.22), 0px 0px 0px 0.6px rgba(120, 130, 135, 0.30) inset;
 		}
 		svg {
-			opacity: 0.3;
+			opacity: 0.7;
 		}
 	}
 	.AccordionHeader:hover {
@@ -535,6 +613,9 @@ button {
 //////////////////////////////
 
 .drag-and-drop {
+	border: 1px dashed #dcdcdc;
+	padding: 15px 15px 5px 15px;
+	border-radius: 4px;
 	ul {
 		list-style: none;
 		padding: 0;
@@ -542,7 +623,7 @@ button {
 		position: relative;
 		li {
 			border-radius: 4px;
-			font-family: monospace, 'Courier New', Courier, monospace;
+			font-family: 'DM Mono', monospace;
 			border: 0.7px dashed #CACACA;
 			box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
 			background-color: #fff;
@@ -631,6 +712,22 @@ span.drag-handle {
   background: lightgray;
 }
 
+.option-row {
+	padding: 24px 0;
+	border-top: 1px solid #e1e1e1;
+	display: flex;
+	gap: 32px;
+	&:first-child {
+		padding-top: 0;
+		border-top: none;
+	}
+	div:first-child {
+		flex: 0 0 200px;
+	}
+	div:last-child {
+		width: 100%;
+	}
+}
 
 //////////////////////////////
 // Dropdown Menu

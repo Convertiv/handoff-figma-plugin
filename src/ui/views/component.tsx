@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import * as Separator from '@radix-ui/react-separator';
+import * as Form from '@radix-ui/react-form';
 import TokenStructuresList from "../components/lists/token-structures";
 import PartsList from "../components/lists/parts";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
@@ -63,13 +64,35 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
             />
           </Tabs.Content>
           <Tabs.Content value="options">
-            { component.metadata.parts.length > 0 && availableTokenNames && (
-              <TokenStructuresList
-                tokensNameList={component.metadata.tokenNameSegments}
-                availableTokenNames={availableTokenNames}
-                tokenNamesUpdateHandler={tokenNamesUpdateHandler}
-              />
-            )}
+            <Form.Root className="FormRoot">
+              { component.metadata.parts.length > 0 && availableTokenNames && (
+                <TokenStructuresList
+                  tokensNameList={component.metadata.tokenNameSegments}
+                  availableTokenNames={availableTokenNames}
+                  tokenNamesUpdateHandler={tokenNamesUpdateHandler}
+                />
+              )}
+              <div className="option-row">
+                <div>
+                  <h5>Component Options</h5>
+                  <p>Basic information about the component, does not affect the Figma project.</p>
+                </div>
+                <div>
+                  <Form.Field className="FormField" name="name">
+                    <Form.Label className="FormLabel">Name</Form.Label>
+                    <Form.Control asChild>
+                      <input className="Input" required />
+                    </Form.Control>
+                  </Form.Field>
+                  <Form.Field className="FormField" name="description">
+                    <Form.Label className="FormLabel">Description</Form.Label>
+                    <Form.Control asChild>
+                      <input className="Input" />
+                    </Form.Control>
+                  </Form.Field>
+                </div>
+              </div>
+            </Form.Root>
           </Tabs.Content>
           <Tabs.Content value="tokens" style={{ marginLeft: '-32px', marginRight: '-32px', marginTop: '-24px', maxHeight: '363px' }}>
             <TokenPreviewView component={component} />
