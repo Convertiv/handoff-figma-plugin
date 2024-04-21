@@ -6,6 +6,7 @@ import PartsList from "../components/lists/parts";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
+import { ReactComponent as SquareGridIcon } from '../assets/icons/square-grid.svg';
 import { IComponentPart, IHandoffComponentNode } from "../../common/types";
 import { getAllTokenNameSegmentsFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import useRpcCall from "../hooks/useRpcCall";
@@ -75,19 +76,23 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
               <div className="option-row">
                 <div>
                   <h5>Component Options</h5>
-                  <p>Basic information about the component, does not affect the Figma project.</p>
+                  <p style={{ marginBottom: '14'}}>Basic information about the component, does not affect the Figma project.</p>
+                  <small>Original name</small>
+                  <ul className="text-component">
+                    <li><SquareGridIcon />Notification</li>
+                  </ul>
                 </div>
                 <div>
                   <Form.Field className="FormField" name="name">
                     <Form.Label className="FormLabel">Name</Form.Label>
                     <Form.Control asChild>
-                      <input className="Input" required />
+                      <input className="Input" placeholder="Component name..." required />
                     </Form.Control>
                   </Form.Field>
                   <Form.Field className="FormField" name="description">
                     <Form.Label className="FormLabel">Description</Form.Label>
                     <Form.Control asChild>
-                      <input className="Input" />
+                      <input className="Input" placeholder="Component description..." />
                     </Form.Control>
                   </Form.Field>
                 </div>
