@@ -10,6 +10,7 @@ import AddPartItem from '../items/add-part';
 import RenamePartItem from '../items/rename-part';
 import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
+import { motion } from "framer-motion";
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;
@@ -91,7 +92,12 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   return (
     <div>
       {partsSelectedNode && !addingPart && (
-        <a className="add-part" href="#" onClick={addPartClickHandler}>Click to add part ({getPartNodeNames()})</a>
+        <motion.a layout
+          className="add-part" href="#" onClick={addPartClickHandler}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.1 }}
+        >Click to add part ({getPartNodeNames()})</motion.a>
       )}
       <Accordion.Root
         className={classNames([

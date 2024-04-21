@@ -40,6 +40,11 @@ textarea {
 	box-sizing: border-box;
 }
 
+.rt-BaseButton.rt-Button {
+	background-color: transparent;
+	font-size: 11px;
+}
+
 .FormRoot {
 	width: 100%;
 }
@@ -275,7 +280,7 @@ a.keyboard {
 }
 
 .add-part {
-	font-size: 10px;
+	font-size: 11px;
 	background-color: rgba(255, 255, 255, 0.6);
 	color: #757575;
 	width: 100%;
@@ -283,10 +288,20 @@ a.keyboard {
 	margin-bottom: 12px;
 	border-radius: 4px;
 	text-decoration: none;
-	padding: 14px;
+	padding: 13px;
 	text-align: center;
 	box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.05);
-	animation: 1.5s infinite alternate pulseShadow;
+	border: 1px dashed #dadada;
+	animation: 1.2s infinite alternate pulseShadow;
+	transition: 0.2s all ease-in-out;
+	&:hover {
+		border-color: #99bada;
+    	transition: 0.2s all ease-in-out;
+	}
+	&:focus {
+		transition: 0s all ease-in-out;
+		transform: scale(0.98);
+	}
 }
 
 @keyframes pulseShadow {
@@ -295,7 +310,7 @@ a.keyboard {
 	}
 
 	to {
-		box-shadow: 0px 1px 12px 0px rgba(3, 114, 225, 0.12);
+		box-shadow: 0px 1px 12px 0px rgba(3, 114, 225, 0.18);
 	}
 }
   
@@ -614,7 +629,7 @@ button {
 .drag-and-drop {
 	border: 1px dashed #dcdcdc;
 	padding: 15px 15px 5px 15px;
-	border-radius: 4px;
+	border-radius: 8px;
 	ul {
 		list-style: none;
 		padding: 0;
@@ -626,11 +641,11 @@ button {
 			border: 0.7px dashed #CACACA;
 			box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
 			background-color: #fff;
-			margin-bottom: 11px;
+			margin-bottom: 8px;
 			position: relative;
 			.checkbox-wrapper {
 				margin-bottom: 0;
-				padding: 6px 10px;
+				padding: 7px 10px;
 				text-transform: lowercase;
 				width: 100%;
 			}
@@ -646,6 +661,13 @@ button {
 			z-index: 0;
 		}
 	}
+	.Label {
+		font-size: 10px;
+	}
+	span.drag-handle:hover {
+		color: #3C3C3C;
+		transition: 0.2s all ease-in-out;
+	}
 }
 
 span.drag-handle {
@@ -654,6 +676,7 @@ span.drag-handle {
 	width: 12px;
 	height: 12px;
 	color: lightgray;
+	cursor: ns-resize;
 }
 
 .ScrollAreaRoot {
@@ -720,10 +743,10 @@ span.drag-handle {
 		padding-top: 0;
 		border-top: none;
 	}
-	div:first-child {
+	& > div:first-child {
 		flex: 0 0 200px;
 	}
-	div:last-child {
+	& > div:last-child {
 		width: 100%;
 	}
 	small {
