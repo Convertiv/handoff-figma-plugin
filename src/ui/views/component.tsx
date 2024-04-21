@@ -12,6 +12,7 @@ import { getAllTokenNameSegmentsFromMain, setHandoffMetadataFromMain } from "../
 import useRpcCall from "../hooks/useRpcCall";
 import figmaMessages from "../../common/messages/bus";
 import { Tabs } from '@radix-ui/themes';
+import { Button } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 
@@ -83,7 +84,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
                   </ul>
                 </div>
                 <div>
-                  <Form.Field className="FormField" name="name">
+                  <Form.Field className="FormField" name="name" style={{ marginBottom: '12'}}>
                     <Form.Label className="FormLabel">Name</Form.Label>
                     <Form.Control asChild>
                       <input className="Input" placeholder="Component name..." required />
@@ -92,10 +93,18 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
                   <Form.Field className="FormField" name="description">
                     <Form.Label className="FormLabel">Description</Form.Label>
                     <Form.Control asChild>
-                      <input className="Input" placeholder="Component description..." />
+                      <textarea className="Textarea" placeholder="Component description..." />
                     </Form.Control>
                   </Form.Field>
                 </div>
+              </div>
+              <div className="option-row" style={{ display: 'flex', justifyContent: 'flex-end', paddingBottom: '0'}}>
+                <Button color="gray" variant="surface" highContrast>
+                  Reset
+                </Button>
+                <Button color="gray" variant="surface" highContrast>
+                  Remove
+                </Button>
               </div>
             </Form.Root>
           </Tabs.Content>

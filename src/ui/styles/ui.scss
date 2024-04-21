@@ -50,16 +50,15 @@ textarea {
 }
 
 .FormLabel {
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 300;
     color: #6f6f6f;
     margin-bottom: 4px;
 }
 
 .FormMessage {
-	font-size: 13px;
-	color: white;
-	opacity: 0.8;
+	font-size: 11px;
+	color: #6f6f6f;
 }
 
 .Input,
@@ -69,7 +68,7 @@ textarea {
 	align-items: center;
 	justify-content: center;
 	border-radius: 4px;
-	font-size: 12px;
+	font-size: 11px;
 	color: #333;
 	background-color: #fff;
 	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
@@ -90,7 +89,7 @@ textarea {
 }
 
 .Input {
-	padding: 0 10px;
+	padding: 0 12px;
 	height: 35px;
 	line-height: 1;
 }
@@ -729,9 +728,9 @@ span.drag-handle {
 	}
 	small {
 		display: block;
-		margin-bottom: 8px;
+		margin-bottom: 6px;
 		margin-top: 14px;
-		font-size: 10px;
+		font-size: 11px;
 		font-weight: 300;
 		color: #6f6f6f;
 	}
