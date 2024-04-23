@@ -26,6 +26,7 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
   const [selection, setSelection] = useState<ISelection[]>([]);
   const [hasLoaded, setHasLoaded] = useState<boolean>(false);
   const [isDirty, setIsDirty] = useState<boolean>(true);
+  const [settingsIsDirty, setSettingsIsDirty] = useState<boolean>(true);
   const [userPluginSettings, setUserPluginSettings] = useState<IUserPluginSettings>();
 
   // Initialize with components from main and update when "dirty" 
@@ -52,18 +53,19 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
       try {
         const settings = await FigmaRpc.call(getUserPluginSettingsFromMain);
         setUserPluginSettings(settings);
+        setSettingsIsDirty(false);
       } catch (error) {
         debug.error("Failed to get user settings from main", error);
       }
     };
 
-    if (isDirty) {
+    if (settingsIsDirty) {
       getUserSettings();
     }
-  }, [isDirty]);
+  }, [settingsIsDirty]);
 
   useMessageHandler(settingsChanged, () => {
-    setIsDirty(true);
+    setSettingsIsDirty(true);
   });
 
   useMessageHandler(documentChanged, () => {
