@@ -4,7 +4,7 @@ import { IComponentSetMetadata, VariantGroupProperties, VariantPropertyNames } f
 import { isComponentSet } from "../../../common/types/node-guards";
 import { getUpdatedVariantDefaults } from "./defaults";
 import { getUpdatedReplacements } from "./replacements";
-import { getUpdatedTokenNameSegments } from "./token-name-segments";
+import { getAllTokenNameSegments, getUpdatedTokenNameSegments } from "./token-name-segments";
 
 const debug = setDebug('main.metadata');
 
@@ -57,7 +57,7 @@ export function getDefaultHandoffMetadata(): IComponentSetMetadata {
     exposed: false,
     name: "",
     parts: [],
-    tokenNameSegments: [],
+    tokenNameSegments: getAllTokenNameSegments([]),
     defaults: {},
     replacements: [],
     sharedVariants: [],
