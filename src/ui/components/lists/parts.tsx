@@ -36,7 +36,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
     };
 
     // Check if all selected nodes are in our current component set
-    if (selection.length > 0 && selection.every((selected) => selected.componentSetId === component.id)) {
+    if (selection?.length > 0 && selection.every((selected) => selected.componentSetId === component.id)) {
       const nodes: string[] = selection.map((selected) => selected.nodeId);
       async(nodes);
     } else {

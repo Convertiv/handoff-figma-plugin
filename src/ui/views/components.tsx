@@ -46,7 +46,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
 
   useEffect(() => {
     if (!hasLoaded) return;
-    if (selection.length > 0 && userPluginSettings.autoselectComponent) {
+    if (selection?.length > 0 && userPluginSettings.autoselectComponent) {
       const componentIds = components.map((component) => component.id);
       if (componentIds.includes(selection[0].componentSetId)) {
         setTabValue(slugify(components.find((component) => component.id === selection[0].componentSetId).name));

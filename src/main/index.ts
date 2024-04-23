@@ -20,9 +20,7 @@ function initPlugin() {
 
 function registerFigmaEventHandlers() {
   figma.on("selectionchange", () => {
-    if (figma.currentPage.selection.length > 0) {
-      figmaMessages.publish(selectionChanged(getCurrentState()));
-    }
+    figmaMessages.publish(selectionChanged(getCurrentState()));
   });
 
   figma.on("documentchange", () => {
