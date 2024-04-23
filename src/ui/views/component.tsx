@@ -69,7 +69,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
   return (
     <>
       <h2>
-        {component.name}
+        {component.metadata.name ?? component.name}
       </h2>
       <p>{component.description}</p>
       <Tabs.Root orientation="horizontal" defaultValue="parts" className="tabs-content">

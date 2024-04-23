@@ -25,7 +25,7 @@ IComponentItemProps
           </Checkbox.Indicator>
         </Checkbox.Root>
         <label className="Label" htmlFor={component.id}>
-          {component.name}
+          {component.metadata.name ?? component.name}
         </label>
       </div>
     </li>

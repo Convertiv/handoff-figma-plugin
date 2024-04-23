@@ -90,7 +90,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
               componentClickHandler(component);
             }}
           >
-            {component.name}
+            {component.metadata.name ?? component.name}
           </Tabs.Trigger>
         ))}
         <div className="side-nav__bottom">

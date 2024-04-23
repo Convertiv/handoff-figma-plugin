@@ -200,7 +200,7 @@ export function getComponentSets(node: BaseNode, level = 0): IHandoffComponentNo
       ...node,
       metadata,
       id: node.id,
-      name: metadata.name? metadata.name : node.name,
+      name: node.name,
       description: node.description,
       variantGroupProperties: node.variantGroupProperties,
     });

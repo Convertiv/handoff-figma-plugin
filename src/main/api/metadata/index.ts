@@ -55,7 +55,7 @@ export function getMetadata(nodeId: string, key: string): IComponentSetMetadata 
 export function getDefaultHandoffMetadata(): IComponentSetMetadata {
   return {
     exposed: false,
-    name: "",
+    name: undefined,
     parts: [],
     tokenNameSegments: getAllTokenNameSegments([]),
     defaults: {},
@@ -77,7 +77,10 @@ export function getHandoffMetadata(node: ComponentSetNode): IComponentSetMetadat
   const metadata = getMetadata(node.id, "settings");
 
   if (!metadata) {
-    return getDefaultHandoffMetadata();
+    return {
+      ...getDefaultHandoffMetadata(),
+      name: node.name,
+    };
   }
 
   return getMetadata(node.id, "settings");
