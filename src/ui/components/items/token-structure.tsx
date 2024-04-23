@@ -28,7 +28,6 @@ export const TokenStructureItem: React.FunctionComponent<ITokenStructureItemProp
 
   return (
     <Reorder.Item
-      key={token}
       value={token}
       dragControls={dragControls}
       dragListener={false}

@@ -26,7 +26,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
     if (components.length > 0 && !addingComponent) {
       setTabValue((prev) => {
         if (prev === '') {
-          return slugify(components[0].name);
+          return components[0].id;
         }
         return prev;
       });
@@ -49,7 +49,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
     if (selection?.length > 0 && userPluginSettings.autoselectComponent) {
       const componentIds = components.map((component) => component.id);
       if (componentIds.includes(selection[0].componentSetId)) {
-        setTabValue(slugify(components.find((component) => component.id === selection[0].componentSetId).name));
+        setTabValue(components.find((component) => component.id === selection[0].componentSetId).id);
       }
     }
     
@@ -64,7 +64,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
   }
 
   const componentClickHandler = (component: IHandoffComponentNode) => {
-      setTabValue(slugify(component.name));
+      setTabValue(component.id);
       if (userPluginSettings.autoselectComponent) {
         figmaMessages.publish(changeSelection({ nodeId: component.id }));
       }
@@ -83,8 +83,8 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
       <Tabs.List className="side-nav" >
         {components.map((component) => (
           <Tabs.Trigger
-            value={slugify(component.name)}
-            key={slugify(component.name)}
+            value={component.id}
+            key={component.id}
             onClick={(event) => {
               event.preventDefault();
               componentClickHandler(component);
@@ -109,7 +109,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
       {!addingComponent && (
         <div>
           {components.map((component) => (
-            <Tabs.Content value={slugify(component.name)} key={slugify(component.name)}>
+            <Tabs.Content value={component.id} key={component.id}>
               <ComponentView component={component} />
             </Tabs.Content>
           ))}
