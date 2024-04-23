@@ -87,6 +87,13 @@ export function setHandoffMetadata(nodeId: string, metadata: IComponentSetMetada
   setMetadata(nodeId, "settings", metadata);
 }
 
+export function resetHandoffMetadata(nodeId: string): void {
+  setHandoffMetadata(nodeId, {
+    ...getDefaultHandoffMetadata(),
+    exposed: true,
+  });
+}
+
 export function getUpdatedHandoffMetadata(node: ComponentSetNode): IComponentSetMetadata {
   const metadata = getHandoffMetadata(node);
 

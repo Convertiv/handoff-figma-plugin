@@ -21,6 +21,7 @@ export const saveNodeMetadata =
   createFigmaMessageDefinition<{ node: any, metadata: any }>("SAVE_NODE_METADATA");
 
 export const setHandoffMetadataFromMain = createFigmaMessageDefinition<{ nodeId: string, metadata: IComponentSetMetadata }>("SET_HANDOFF_METADATA_FROM_MAIN");
+export const resetHandoffMetadataFromMain = createFigmaMessageDefinition<{ nodeId: string }>("RESET_HANDOFF_METADATA_FROM_MAIN");
 export const setUserPluginSettingsFromUi = createFigmaMessageDefinition<IUserPluginSettings>("SET_USER_PLUGIN_SETTINGS_FROM_MAIN");
 
 export const pingMain = createFigmaRpcDefinition<{ ask: string }, { reply: string }>("PING_MAIN");

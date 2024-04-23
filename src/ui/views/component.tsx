@@ -4,7 +4,7 @@ import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/setti
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
 import { IComponentPart, IHandoffComponentNode } from "../../common/types";
-import { setHandoffMetadataFromMain } from "../../common/messages/definitions";
+import { resetHandoffMetadataFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import figmaMessages from "../../common/messages/bus";
 import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
@@ -51,7 +51,9 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
   }, [component]);
 
   const componentResetHandler = useCallback(() => {
-    // 
+    figmaMessages.publish(resetHandoffMetadataFromMain({
+      nodeId: component.id,
+    }));
   }, [component]);
 
   const componentRemoveHandler = useCallback(() => {
