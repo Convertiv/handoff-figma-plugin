@@ -1,6 +1,6 @@
 import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
-import { changeSelection, closePlugin, documentChanged, resetHandoffMetadataFromMain, selectionChanged, setHandoffMetadataFromMain, setUserPluginSettingsFromUi } from "../common/messages/definitions";
+import { changeSelection, closePlugin, documentChanged, resetHandoffMetadataFromMain, selectionChanged, setHandoffMetadataFromMain, setUserPluginSettingsFromUi, settingsChanged } from "../common/messages/definitions";
 import { isSceneNode } from "../common/types/node-guards";
 import { getCurrentState } from "./api/figma";
 import { resetHandoffMetadata, setHandoffMetadata } from "./api/metadata";
@@ -60,7 +60,9 @@ function registerCommands() {
   });
 
   figmaMessages.subscribe(setUserPluginSettingsFromUi, (settings) => {
-    return setUserPluginSettings(settings);
+    return setUserPluginSettings(settings).then(() => {
+      figmaMessages.publish(settingsChanged(null));
+    });
   });
   
 }
