@@ -7,6 +7,7 @@ import { IComponentPart } from "../../../common/types";
 import { TextField } from "@radix-ui/themes";
 import classNames from "classnames";
 import { usePart } from "../hooks/usePart";
+import { motion } from "framer-motion";
 
 export interface IAddPartItemProps extends React.HTMLAttributes<HTMLDivElement> {
   part: IComponentPart;

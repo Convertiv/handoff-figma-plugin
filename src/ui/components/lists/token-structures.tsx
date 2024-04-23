@@ -24,20 +24,25 @@ export const TokenStructuresList: React.FunctionComponent<ITokenStructuresListPr
   const { itemToggleHandler, listIterator, fullList, setUpdatedList } = useListController(sortedTokenNames, tokenNamesUpdateHandler, isTokenNameUsed);
 
   return (
-    <div>
-      <p style={{ marginBottom: '12px' }}>Token Structure</p>
-      <div className="drag-and-drop">
-        <Reorder.Group values={fullList} onReorder={setUpdatedList} axis='y'>
-          {listIterator((token, active, index) => (
-              <TokenStructureItem
-                token={token}
-                index={index}
-                key={token}
-                checked={active}
-                toggleHandler={itemToggleHandler}
-              />
-          ))}
-        </Reorder.Group>
+    <div className="option-row">
+      <div>
+        <h5>Naming Structure</h5>
+        <p>Set the token naming structure by moving the component parts.</p>
+      </div>
+      <div>
+        <div className="drag-and-drop">
+          <Reorder.Group values={fullList} onReorder={setUpdatedList} axis='y'>
+            {listIterator((token, active, index) => (
+                <TokenStructureItem
+                  token={token}
+                  index={index}
+                  key={token}
+                  checked={active}
+                  toggleHandler={itemToggleHandler}
+                />
+            ))}
+          </Reorder.Group>
+        </div>
       </div>
     </div>
   );

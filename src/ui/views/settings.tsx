@@ -22,7 +22,8 @@ export const SettingsView: React.FunctionComponent = () => {
     }
   }
   return (
-    <Box>
+    <div style={{ padding: '32'}}>
+      <h2 style={{ marginBottom: '16'}}>Settings</h2>
       { userPluginSettings && (
         <DataList.Root>
           <DataList.Item>
@@ -36,7 +37,7 @@ export const SettingsView: React.FunctionComponent = () => {
           </DataList.Item>
         </DataList.Root>
       )}
-      </Box>
+    </div>
   );  
 };
 

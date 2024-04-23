@@ -28,6 +28,82 @@ img {
 	max-width: 100%;
 }
 
+h5 {
+	font-weight: 500;
+	margin-bottom: 8px;
+	margin-top: 6px;
+}
+
+input,
+textarea {
+	all: unset;
+	box-sizing: border-box;
+}
+
+.rt-BaseButton.rt-Button {
+	background-color: transparent;
+	font-size: 11px;
+}
+
+.FormRoot {
+	width: 100%;
+}
+
+.FormField {
+	display: grid;
+	margin-bottom: 10px;
+}
+
+.FormLabel {
+	font-size: 11px;
+	font-weight: 300;
+    color: #6f6f6f;
+    margin-bottom: 4px;
+}
+
+.FormMessage {
+	font-size: 11px;
+	color: #6f6f6f;
+}
+
+.Input,
+.Textarea {
+	width: 100%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 4px;
+	font-size: 11px;
+	color: #333;
+	background-color: #fff;
+	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
+	border: 1px solid #dadada;
+}
+.Input:hover,
+.Textarea:hover {
+	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
+}
+.Input:focus,
+.Textarea:focus {
+	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
+}
+.Input::selection,
+.Textarea::selection {
+	background-color: var(--black-a9);
+	color: white;
+}
+
+.Input {
+	padding: 0 12px;
+	height: 35px;
+	line-height: 1;
+}
+
+.Textarea {
+	resize: none;
+	padding: 10px;
+}
+
 .AccordionRoot {
 	border-radius: 6px;
 	width: 100%;
@@ -36,6 +112,7 @@ img {
 .AccordionItem {
 	margin-top: 1px;
 	margin-bottom: 12px;
+	transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
 }
 
 .AccordionItem:first-child {
@@ -146,16 +223,21 @@ img {
 }
 
 .AccordionRoot.PartsList.fade .AccordionItem{
-	opacity: 0.3;
+	opacity: 0.7;
 	pointer-events: none;
+	filter: blur(0.6px);
+	transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
 	&.AddPartItem,
 	&.RenamePartItem {
 		opacity: 1;
+		filter: none;
+		transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
+		transform: scale(1.05);
 		.AccordionTrigger {
 			box-shadow: 0px 1px 10px 0px rgba(115, 170, 220, 0.22), 0px 0px 0px 0.6px rgba(120, 130, 135, 0.30) inset;
 		}
 		svg {
-			opacity: 0.3;
+			opacity: 0.7;
 		}
 	}
 	.AccordionHeader:hover {
@@ -198,7 +280,7 @@ a.keyboard {
 }
 
 .add-part {
-	font-size: 10px;
+	font-size: 11px;
 	background-color: rgba(255, 255, 255, 0.6);
 	color: #757575;
 	width: 100%;
@@ -206,10 +288,20 @@ a.keyboard {
 	margin-bottom: 12px;
 	border-radius: 4px;
 	text-decoration: none;
-	padding: 14px;
+	padding: 13px;
 	text-align: center;
 	box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.05);
-	animation: 1.5s infinite alternate pulseShadow;
+	border: 1px dashed #dadada;
+	animation: 1.2s infinite alternate pulseShadow;
+	transition: 0.2s all ease-in-out;
+	&:hover {
+		border-color: #99bada;
+    	transition: 0.2s all ease-in-out;
+	}
+	&:focus {
+		transition: 0s all ease-in-out;
+		transform: scale(0.98);
+	}
 }
 
 @keyframes pulseShadow {
@@ -218,7 +310,7 @@ a.keyboard {
 	}
 
 	to {
-		box-shadow: 0px 1px 12px 0px rgba(3, 114, 225, 0.12);
+		box-shadow: 0px 1px 12px 0px rgba(3, 114, 225, 0.18);
 	}
 }
   
@@ -535,6 +627,9 @@ button {
 //////////////////////////////
 
 .drag-and-drop {
+	border: 1px dashed #dcdcdc;
+	padding: 15px 15px 5px 15px;
+	border-radius: 8px;
 	ul {
 		list-style: none;
 		padding: 0;
@@ -542,15 +637,15 @@ button {
 		position: relative;
 		li {
 			border-radius: 4px;
-			font-family: monospace, 'Courier New', Courier, monospace;
+			font-family: 'DM Mono', monospace;
 			border: 0.7px dashed #CACACA;
 			box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
 			background-color: #fff;
-			margin-bottom: 11px;
+			margin-bottom: 8px;
 			position: relative;
 			.checkbox-wrapper {
 				margin-bottom: 0;
-				padding: 6px 10px;
+				padding: 7px 10px;
 				text-transform: lowercase;
 				width: 100%;
 			}
@@ -566,6 +661,13 @@ button {
 			z-index: 0;
 		}
 	}
+	.Label {
+		font-size: 10px;
+	}
+	span.drag-handle:hover {
+		color: #3C3C3C;
+		transition: 0.2s all ease-in-out;
+	}
 }
 
 span.drag-handle {
@@ -574,6 +676,7 @@ span.drag-handle {
 	width: 12px;
 	height: 12px;
 	color: lightgray;
+	cursor: ns-resize;
 }
 
 .ScrollAreaRoot {
@@ -631,6 +734,48 @@ span.drag-handle {
   background: lightgray;
 }
 
+.option-row {
+	padding: 24px 0;
+	border-top: 1px solid #e1e1e1;
+	display: flex;
+	gap: 32px;
+	&:first-child {
+		padding-top: 0;
+		border-top: none;
+	}
+	& > div:first-child {
+		flex: 0 0 200px;
+	}
+	& > div:last-child {
+		width: 100%;
+	}
+	small {
+		display: block;
+		margin-bottom: 6px;
+		margin-top: 14px;
+		font-size: 11px;
+		font-weight: 300;
+		color: #6f6f6f;
+	}
+}
+
+.text-component {
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: row;
+	li {
+		color: #8638e5;
+		font-size: 12px;
+		background-color: #fff;
+		padding: 6px 8px;
+		border-radius: 4px;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+}
 
 //////////////////////////////
 // Dropdown Menu
