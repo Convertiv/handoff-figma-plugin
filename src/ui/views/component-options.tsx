@@ -24,7 +24,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   componentRemoveHandler,
 }) => {
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties, [component]);
-  const [componentName, setComponentName] = React.useState<string>(component.metadata.name);
+  const [componentName, setComponentName] = React.useState<string>(component.name);
 
   // Debounce the name update before calling the componentNameUpdateHandler
   React.useEffect(() => {
