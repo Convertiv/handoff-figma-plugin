@@ -5,7 +5,7 @@ import { ChevronDownIcon } from '@radix-ui/react-icons';
 
 export const HelpView: React.FunctionComponent = () => {
   return (
-    <div style={{ padding: '32'}}>
+    <div style={{ padding: '32', maxHeight: '100%', overflow: 'auto'}}>
       <h2 style={{ marginBottom: '16'}}>Handoff Help</h2>
       <div className="option-row">
         <div>
