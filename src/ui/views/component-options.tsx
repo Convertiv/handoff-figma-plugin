@@ -24,7 +24,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   componentRemoveHandler,
 }) => {
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties, [component]);
-  const [componentName, setComponentName] = React.useState<string>(component.name);
+  const [componentName, setComponentName] = React.useState<string>(component.metadata.name);
 
   // Debounce the name update before calling the componentNameUpdateHandler
   React.useEffect(() => {
@@ -35,7 +35,10 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   }, [componentName]);
   
   return (
-    <Form.Root className="FormRoot">
+    <Form.Root
+      className="FormRoot"
+      onSubmit={(e) => e.preventDefault()}
+    >
       { component.metadata.parts.length > 0 && availableTokenNames && (
         <TokenStructuresList
           tokensNameList={component.metadata.tokenNameSegments}
