@@ -30,11 +30,6 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
 
   // Part selection handling
   useEffect(() => {
-    // Don't update if we are already adding a part
-    if (addingPart) {
-      return;
-    };
-
     // Selected nodes are used to create parts from the partsSelectedNode state
     const async = async (nodeIds: string[]) => {
       const nodes = await Promise.all(nodeIds.map(async (nodeId) => FigmaRpc.call(getNodeByIdFromMain, { nodeId })));
@@ -68,10 +63,11 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
     event.preventDefault();
     setPrevAccordionValue(accordionValue);
     setAddingPart(true);
-    figmaMessages.publish(changeSelection({ nodeId: undefined }));
   }
 
   const addPartHandler = (part: IComponentPart) => {
+    setPartsSelectedNode(null);
+    figmaMessages.publish(changeSelection({ nodeId: undefined }));
     itemAddHandler(part, true);
     setAccordionValue(`${part.name}-0`);
     setAddingPart(false);
