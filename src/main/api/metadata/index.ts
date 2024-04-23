@@ -5,6 +5,7 @@ import { isComponentSet } from "../../../common/types/node-guards";
 import { getUpdatedVariantDefaults } from "./defaults";
 import { getUpdatedReplacements } from "./replacements";
 import { getAllTokenNameSegments, getUpdatedTokenNameSegments } from "./token-name-segments";
+import { getNodeById } from "../nodes";
 
 const debug = setDebug('main.metadata');
 
@@ -91,8 +92,11 @@ export function setHandoffMetadata(nodeId: string, metadata: IComponentSetMetada
 }
 
 export function resetHandoffMetadata(nodeId: string): void {
+  const node = getNodeById(nodeId);
+  
   setHandoffMetadata(nodeId, {
     ...getDefaultHandoffMetadata(),
+    name: node.name,
     exposed: true,
   });
 }
