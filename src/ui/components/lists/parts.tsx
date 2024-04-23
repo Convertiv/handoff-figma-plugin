@@ -5,12 +5,13 @@ import { IComponentPart, IHandoffComponentNode, UiBaseNode } from '../../../comm
 import { useListController } from '../../hooks/useListController';
 import { usePluginContext } from '../../contexts/plugin-context';
 import { FigmaRpc } from '../../../common/messages/rpc';
-import { getNodeByIdFromMain } from '../../../common/messages/definitions';
+import { changeSelection, getNodeByIdFromMain } from '../../../common/messages/definitions';
 import AddPartItem from '../items/add-part';
 import RenamePartItem from '../items/rename-part';
 import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
 import { motion } from "framer-motion";
+import figmaMessages from '../../../common/messages/bus';
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;
@@ -62,6 +63,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
     event.preventDefault();
     setPrevAccordionValue(accordionValue);
     setAddingPart(true);
+    figmaMessages.publish(changeSelection({ nodeId: undefined }));
   }
 
   const addPartHandler = (part: IComponentPart) => {

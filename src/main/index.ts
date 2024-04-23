@@ -37,6 +37,11 @@ function registerCommands() {
   figmaMessages.subscribe(closePlugin, () => figma.closePlugin());
   
   figmaMessages.subscribe(changeSelection, ({ nodeId }) => {
+    if (!nodeId) {
+      figma.currentPage.selection = [];
+      return;
+    }
+
     const node = figma.getNodeById(nodeId);
     // const node = getSceneNodeById(node.id);
     if (isSceneNode(node)) {
