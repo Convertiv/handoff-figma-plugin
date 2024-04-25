@@ -34,7 +34,7 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
     const getComponents = async () => {
       try {
         const components = await FigmaRpc.call(getHandoffComponentsFromMain);
-        setComponents(components);
+        setComponents(components.reverse());
         setHasLoaded(true);
         setIsDirty(false);
       } catch (error) {
