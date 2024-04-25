@@ -35,7 +35,7 @@ export const ComponentSetsList: React.FunctionComponent<IComponentSetsListProps>
             checked={active}
             onCheckedChangeHandler={itemToggleHandler}
           />
-        ))}
+        ), true)}
       </ul>
     </div>
   );

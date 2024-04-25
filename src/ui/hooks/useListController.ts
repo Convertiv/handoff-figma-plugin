@@ -170,11 +170,15 @@ export function useListController<T = any>(
     updateListFromMap(newListMap);
   }, [initialList]);
 
-  const listIterator = useCallback((fn: (item: T, checked: boolean, index: number) => ReactElement) => {
+  const listIterator = useCallback((fn: (item: T, checked: boolean, index: number) => ReactElement, reverse?) => {
     const output: ReactElement[] = [];
 
     for (const [key, value] of listMap) {
       output.push(fn(value.item, value.checked, key));
+    }
+
+    if (reverse) {
+      output.reverse();
     }
 
     return output;
