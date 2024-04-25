@@ -10,6 +10,7 @@ import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 import { ComponentOptionsView } from "./component-options";
+import { getComponentName } from "../utils";
 
 const debug = setDebug(false);
 
@@ -69,7 +70,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
   return (
     <>
       <h2>
-        {component.metadata.name ?? component.name}
+        {getComponentName(component)}
       </h2>
       <p>{component.description}</p>
       <Tabs.Root orientation="horizontal" defaultValue="parts" className="tabs-content">

@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Tabs } from '@radix-ui/themes';
 import ComponentView from './component';
 import { usePluginContext } from '../contexts/plugin-context';
-import { slugify } from '../utils';
+import { getComponentName, slugify } from '../utils';
 import AddComponentView from './add-component';
 import { IHandoffComponentNode } from '../../common/types';
 import figmaMessages from '../../common/messages/bus';
@@ -90,7 +90,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
               componentClickHandler(component);
             }}
           >
-            {component.metadata.name ?? component.name}
+            {getComponentName(component)}
           </Tabs.Trigger>
         ))}
         <div className="side-nav__bottom">

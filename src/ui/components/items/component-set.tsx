@@ -2,6 +2,7 @@ import React, { ElementRef, forwardRef } from "react";
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { IHandoffComponentNode } from "../../../common/types";
+import { getComponentName } from "../../utils";
 
 export interface IComponentItemProps extends React.HTMLAttributes<HTMLDivElement> {
   component: IHandoffComponentNode;
@@ -25,7 +26,7 @@ IComponentItemProps
           </Checkbox.Indicator>
         </Checkbox.Root>
         <label className="Label" htmlFor={component.id}>
-          {component.metadata.name ?? component.name}
+          {getComponentName(component)}
         </label>
       </div>
     </li>
