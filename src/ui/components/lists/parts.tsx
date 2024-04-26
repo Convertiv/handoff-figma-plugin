@@ -141,6 +141,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
               index={index}
               renamePartHandler={itemUpdateHandler}
               stopRenamingPartHandler={stopRenamingPartHandler}
+              partNameValidator={partNameValidator}
               key={`${part.name}-${index}`}
             />
           ):(
