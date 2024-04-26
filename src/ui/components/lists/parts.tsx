@@ -91,6 +91,15 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   const getPartNodeNames = () => {
     return partsSelectedNode?.map((node) => node.name).join(', ');
   }
+
+  const partNameValidator = (value: string) => {
+    const allNames = parts.map((part) => part.name);
+    if (allNames.includes(value) || value.length > 24) {
+      return false;
+    } else {
+      return true;
+    }
+  };
   
   return (
     <div>
@@ -121,6 +130,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
           part={addeablePart()}
           addPartHandler={addPartHandler}
           stopAddingPartHandler={() => setAddingPart(false)}
+          partNameValidator={partNameValidator}
         />
       )}
         {listIterator((part, _active, index) => (
