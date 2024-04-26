@@ -54,7 +54,8 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
                     fieldRef.current?.setCustomValidity('');
                     if (event.key === 'Enter') {
                       event.preventDefault();
-                      if (partNameValidator(fieldRef.current?.value ?? '')) {
+                      // Validate part name, allow confirming the same name
+                      if (fieldRef.current?.value === part.name || partNameValidator(fieldRef.current?.value ?? '')) {
                         fieldRef.current?.blur();
                         renamePartHandler({
                           ...part,
