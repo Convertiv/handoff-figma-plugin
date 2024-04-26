@@ -1,7 +1,6 @@
 import React from "react";
 import { ReactComponent as SquareGridIcon } from '../assets/icons/square-grid.svg';
 import * as Form from '@radix-ui/react-form';
-import { Button } from '@radix-ui/themes';
 import TokenStructuresList from "../components/lists/token-structures";
 import { IHandoffComponentNode } from "../../common/types";
 import useRpcCall from "../hooks/useRpcCall";
