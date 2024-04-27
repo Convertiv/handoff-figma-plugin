@@ -81,6 +81,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
         "AccordionItem",
         {
           'selected': isSelected(),
+          'unnamed': !part.name,
         }
       ])} 
     >
@@ -89,7 +90,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
           <div>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
             <PartIcon />
-            {part.name}
+            {part.name ?? '(unnamed)'}
           </div>
           <div>
             <span className="mono">{styleCount()}</span>
