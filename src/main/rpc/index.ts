@@ -6,6 +6,7 @@ import {
   getNodeByIdFromMain,
   getNodeByPathFromMain,
   getPartNodesFromMain,
+  getSelectionFromMain,
   getTokenPreviewFromMain,
   getUserPluginSettingsFromMain,
   pingMain,
@@ -18,6 +19,7 @@ import { setDebug } from "../../common/utilities";
 import { getTokenPreview } from "../api/preview/token-preview";
 import { isComponentSet } from "../../common/types/node-guards";
 import { getUserPluginSettings } from "../api/settings";
+import { getCurrentPageSelection } from "../api/figma";
 
 const debug = setDebug("rpc");
 
@@ -89,4 +91,7 @@ export function registerRpcHandlers() {
     return getUserPluginSettings();
   });
 
+  FigmaRpc.handle(getSelectionFromMain, () => {
+    return getCurrentPageSelection();
+  });
 }

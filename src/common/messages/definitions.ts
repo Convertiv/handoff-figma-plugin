@@ -38,3 +38,4 @@ export const getNodeByPathFromMain = createFigmaRpcDefinition<{ startNodeId: str
 export const getPartNodesFromMain = createFigmaRpcDefinition<{ componentSetId: string }, UiBaseNode[]>("GET_PART_NODES_FROM_MAIN");
 export const getTokenPreviewFromMain = createFigmaRpcDefinition<{ componentSetId: string }, { tokenPreview: string }>("GET_TOKEN_PREVIEW_FROM_MAIN");
 export const getUserPluginSettingsFromMain = createFigmaRpcDefinition<null, IUserPluginSettings>("GET_USER_PLUGIN_SETTINGS_FROM_MAIN");
+export const getSelectionFromMain = createFigmaRpcDefinition<null, ISelection[]>("GET_SELECTION_FROM_MAIN");

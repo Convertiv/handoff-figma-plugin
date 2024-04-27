@@ -1,6 +1,6 @@
 import React, { createContext, useEffect, useState } from "react";
 import { IHandoffComponentNode, ISelection, IUserPluginSettings } from "../../common/types";
-import { documentChanged, getHandoffComponentsFromMain, getUserPluginSettingsFromMain, selectionChanged, settingsChanged } from "../../common/messages/definitions";
+import { documentChanged, getHandoffComponentsFromMain, getSelectionFromMain, getUserPluginSettingsFromMain, selectionChanged, settingsChanged } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
 import useMessageHandler from "../hooks/useMessageHandler";
 import { setDebug } from "../../common/utilities";
@@ -28,6 +28,15 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
   const [isDirty, setIsDirty] = useState<boolean>(true);
   const [settingsIsDirty, setSettingsIsDirty] = useState<boolean>(true);
   const [userPluginSettings, setUserPluginSettings] = useState<IUserPluginSettings>();
+
+  // On mount
+  useEffect(() => {
+    const getSelection = async () => {
+      const selection = await FigmaRpc.call(getSelectionFromMain);
+      setSelection(selection);
+    };
+    getSelection();
+  }, []);
 
   // Initialize with components from main and update when "dirty" 
   useEffect(() => {
