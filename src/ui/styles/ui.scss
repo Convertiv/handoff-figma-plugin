@@ -112,7 +112,7 @@ textarea {
 .AccordionItem {
 	margin-top: 1px;
 	margin-bottom: 12px;
-	transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
+	transition: all 400ms ease-in-out;
 }
 
 .AccordionItem:first-child {
@@ -223,10 +223,10 @@ textarea {
 }
 
 .AccordionRoot.PartsList.fade .AccordionItem{
-	opacity: 0.7;
+	opacity: 0.6;
 	pointer-events: none;
-	filter: blur(0.6px);
-	transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
+	filter: blur(0.8px);
+	transition: all 400ms cubic-bezier(0.87, 0, 0.13, 1);
 	&.AddPartItem,
 	&.RenamePartItem {
 		opacity: 1;
@@ -1199,10 +1199,12 @@ pre {
 //////////////////////////////
 
 .AlertDialogOverlay {
-  background-color: var(--black-a9);
-  position: fixed;
-  inset: 0;
-  animation: overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+	background-color: rgba(230, 230, 230, 0.7);
+	border-radius: 6px;
+	backdrop-filter: blur(2px);
+	position: fixed;
+	inset: 0;
+	animation: overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .AlertDialogContent {
@@ -1226,14 +1228,15 @@ pre {
 .AlertDialogTitle {
   margin: 0;
   color: var(--mauve-12);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
+  margin-bottom: 10px;
 }
 
 .AlertDialogDescription {
   margin-bottom: 20px;
   color: var(--mauve-11);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
