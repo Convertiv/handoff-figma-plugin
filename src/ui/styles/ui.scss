@@ -799,11 +799,11 @@ span.drag-handle {
 			margin-bottom: 8px;
 			box-shadow: 0 2px 2px rgba(0, 0, 0, 0.03);
 			border-radius: 4px;
-			color: #8638e5;
+			color: #757575;
 			width: 100%;
 			cursor: pointer;
-			filter: grayscale(1);
 			& > svg {
+				filter: grayscale(1);
 				margin-right: 10px;
 				opacity: 0.3;
 				transform: rotate(90deg);
@@ -813,16 +813,23 @@ span.drag-handle {
 				flex-grow: 1;
 			}
 			&:has(.CheckboxRoot[data-state='checked']) {
-				filter: grayscale(0);
 				box-shadow: 0 1px 3px 0px rgb(146, 146, 146, 0.25);
+				color: #8638e5;
 				svg {
+					filter: grayscale(0);
 					opacity: 1;
 					transform: rotate(0deg);
     				transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
 				}
+				&.selected {
+					box-shadow: 0 0 0 1px #9747FF inset;
+				}
 			}
 			&:active {
 				transform: translateY(1px);
+			}
+			&.selected {
+				box-shadow: 0 0 0 1px #9747FF inset;
 			}
 		}
 	}
