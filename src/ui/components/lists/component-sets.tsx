@@ -26,7 +26,7 @@ export const ComponentSetsList: React.FunctionComponent<IComponentSetsListProps>
 
   return (
     <div>
-      <ul>
+      <ul className="add-component">
         {listIterator((componentSet, active, index) => (
           <ComponentSetItem
             component={componentSet}
