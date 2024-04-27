@@ -60,6 +60,15 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
         <div>
           <Form.Field className="FormField" name="name" style={{ marginBottom: '12'}}>
             <Form.Label className="FormLabel">Name</Form.Label>
+            <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$" required>
+              <input
+                className="Input"
+                placeholder="Component name..."
+                value={componentName}
+                required
+                onChange={(e) => setComponentName(e.target.value)}
+              />
+            </Form.Control>
             <Form.Message className="FormMessage" match="tooShort">
                 Must be longer than 2 characters.
             </Form.Message>
@@ -72,15 +81,6 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
             <Form.Message className="FormMessage" match="patternMismatch">
                 Must contain only alphanumeric characters.
             </Form.Message>
-            <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$" required>
-              <input
-                className="Input"
-                placeholder="Component name..."
-                value={componentName}
-                required
-                onChange={(e) => setComponentName(e.target.value)}
-              />
-            </Form.Control>
           </Form.Field>
           <Form.Field className="FormField" name="description">
             <Form.Label className="FormLabel">Description</Form.Label>

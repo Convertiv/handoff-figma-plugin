@@ -63,7 +63,8 @@ textarea {
 
 .FormMessage {
 	font-size: 11px;
-	color: #6f6f6f;
+	color: #cd4d4d;
+	margin-top: 6px;
 }
 
 .Input,
@@ -78,6 +79,7 @@ textarea {
 	background-color: #fff;
 	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
 	border: 1px solid #dadada;
+	font-family: Inter;
 }
 .Input:hover,
 .Textarea:hover {
