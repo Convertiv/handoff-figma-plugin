@@ -113,6 +113,9 @@ textarea {
 	margin-top: 1px;
 	margin-bottom: 12px;
 	transition: all 400ms ease-in-out;
+	&.selected .AccordionTrigger {
+		box-shadow: 0 0 0 1px #9747FF inset;
+	}
 }
 
 .AccordionItem:first-child {
