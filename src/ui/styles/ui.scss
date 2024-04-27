@@ -118,6 +118,9 @@ textarea {
 	&.selected .AccordionTrigger {
 		box-shadow: 0 0 0 1px #9747FF inset;
 	}
+	&.unnamed .AccordionTrigger {
+		color: #A7A7A7;
+	}
 }
 
 .AccordionItem:first-child {
