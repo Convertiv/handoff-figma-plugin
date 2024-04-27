@@ -1,3 +1,5 @@
+import { IHandoffComponentNode } from "../../common/types";
+
 /**
  * Remove special characters and spaces from a string
  * @param text string
@@ -52,4 +54,19 @@ export const sortAByB = <T>(listA: T[], listB: T[]): T[] => {
       const indexB = indexInB.has(b) ? indexInB.get(b) : listB.length;
       return (indexA as number) - (indexB as number);
   });
+}
+
+
+/**
+ * Helper for resolving the name of a component.
+ * 
+ * @param component
+ * @returns string
+ */
+export const getComponentName = (component: IHandoffComponentNode): string => {
+  if (component.metadata.name && component.metadata.name.length > 0) {
+    return component.metadata.name;
+  } else {
+    return component.name;
+  }
 }

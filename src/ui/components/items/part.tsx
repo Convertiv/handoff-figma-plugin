@@ -10,6 +10,8 @@ import { Tabs } from "@radix-ui/themes";
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { DotsHorizontalIcon } from '@radix-ui/react-icons';
 import { usePart } from "../hooks/usePart";
+import { usePluginContext } from "../../contexts/plugin-context";
+import classNames from "classnames";
 
 export enum PartType {
   default = "default",
@@ -30,6 +32,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   IPartListItemProps
 >(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler }, forwardedRef) => {
   const { isReady, partNodes, definitions, partType, PartIcon } = usePart(part, componentId);
+  const { selection } = usePluginContext();
 
   const definitionsUpdateHandler = useCallback((definitions: IExportDefinition[]) => {
     partItemUpdateHandler({
@@ -56,10 +59,31 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
     return exports;
   };
 
+  const isSelected = () => {
+    if (!selection) {
+      return false;
+    }
+
+    for (const selected of selection) {
+      if (part.definitions.some(definition => selected.path === definition.from) ) {
+        return true;
+      }
+    }
+  };
+
   const hasMultipleDefinitions = definitions && definitions.length > 1;
 
   return (
-    <Accordion.Item className="AccordionItem" value={`part-${index}`} ref={forwardedRef}>
+    <Accordion.Item 
+      value={`part-${index}`}
+      ref={forwardedRef}
+      className={classNames([
+        "AccordionItem",
+        {
+          'selected': isSelected(),
+        }
+      ])} 
+    >
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
           <div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Checkbox, DataList } from '@radix-ui/themes';
+import { Checkbox, DataList } from '@radix-ui/themes';
 import { usePluginContext } from '../contexts/plugin-context';
 import { setDebug } from '../../common/utilities';
 import figmaMessages from '../../common/messages/bus';

@@ -60,7 +60,7 @@ const getComponentSetComponentDefinition = (componentSet: ComponentSetNode): Com
   const metadata = getHandoffMetadata(componentSet);
 
   const id = componentSet.id;
-  const name = slugify(metadata.name);
+  const name = slugify(metadata.name ?? componentSet.name);
 
   if (!componentSet.componentPropertyDefinitions) {
     return null;

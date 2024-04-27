@@ -1,5 +1,4 @@
 import React from 'react';
-import { Text } from '@radix-ui/themes';
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from '@radix-ui/react-icons';
 

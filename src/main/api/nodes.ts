@@ -193,17 +193,22 @@ export function getComponentSets(node: BaseNode, level = 0): IHandoffComponentNo
   let componentSets: IHandoffComponentNode[] = [];
   
   if (isComponentSet(node)) {
-    // console.log('Component set:', node.name, level)
     const metadata = getHandoffMetadata(node);
+
+    // variantGroupProperties can be malformed due to user error in Figma, which throws an exception
+    try {
+      componentSets.push({
+        ...node,
+        metadata,
+        id: node.id,
+        name: node.name,
+        description: node.description,
+        variantGroupProperties: node.variantGroupProperties,
+      });
+    } catch (error) {
+      console.error(`Node ${node.id}, named ${node.name}:`, error);
+    }
     
-    componentSets.push({
-      ...node,
-      metadata,
-      id: node.id,
-      name: node.name,
-      description: node.description,
-      variantGroupProperties: node.variantGroupProperties,
-    });
   }
 
   if (level < 20 && 'children' in node) {

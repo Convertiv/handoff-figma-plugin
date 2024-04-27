@@ -12,12 +12,13 @@ export interface IRenamePartItemProps extends React.HTMLAttributes<HTMLDivElemen
   index: number;
   renamePartHandler: (part: IComponentPart, index: number) => void;
   stopRenamingPartHandler: () => void;
+  partNameValidator: (name: string) => boolean;
 };
 
 export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = forwardRef<
   ElementRef<typeof Accordion.Item>,
   IRenamePartItemProps
->(({ part, componentId, renamePartHandler, stopRenamingPartHandler, index }, forwardedRef) => {
+>(({ part, componentId, renamePartHandler, stopRenamingPartHandler, partNameValidator, index }, forwardedRef) => {
 
   const { isReady, PartIcon } = usePart(part, componentId);
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -50,13 +51,19 @@ export const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = for
                     stopRenamingPartHandler();
                   }}
                   onKeyDown={(event) => {
+                    fieldRef.current?.setCustomValidity('');
                     if (event.key === 'Enter') {
                       event.preventDefault();
-                      fieldRef.current?.blur();
-                      renamePartHandler({
-                        ...part,
-                        name: fieldRef.current?.value ?? 'New Part',
-                      }, index);
+                      // Validate part name, allow confirming the same name
+                      if (fieldRef.current?.value === part.name || partNameValidator(fieldRef.current?.value ?? '')) {
+                        fieldRef.current?.blur();
+                        renamePartHandler({
+                          ...part,
+                          name: fieldRef.current?.value ?? 'New Part',
+                        }, index);
+                      } else {
+                        fieldRef.current?.setCustomValidity('Part name must be unique and not empty');
+                      }
                     }
                     if (event.key === 'Escape') {
                       event.preventDefault();

@@ -240,6 +240,12 @@ textarea {
 			opacity: 0.7;
 		}
 	}
+	&.AddPartItem:has(input:invalid),
+	&.RenamePartItem:has(input:invalid) {
+		.AccordionTrigger {
+			box-shadow: 0px 1px 10px 0px rgba(220, 115, 115, 0.22), 0px 0px 0px 0.6px rgba(130, 120, 120, 0.30) inset;
+		}
+	}
 	.AccordionHeader:hover {
 		box-shadow: none;
 	}
@@ -472,9 +478,9 @@ button {
 		box-shadow: 0px 3px 8px 0px rgba(0, 0, 0, 0.04) inset;
 	}
 
-	.rt-TabsTrigger:where(:active) :where(.rt-TabsTriggerInner) {
+	// .rt-TabsTrigger:where(:active) :where(.rt-TabsTriggerInner) {
 		
-	}
+	// }
 
 	// Active state of the main nav item
 	.rt-TabsTrigger:where([data-state='active']) .rt-TabsTriggerInner{

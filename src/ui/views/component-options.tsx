@@ -1,7 +1,6 @@
 import React from "react";
 import { ReactComponent as SquareGridIcon } from '../assets/icons/square-grid.svg';
 import * as Form from '@radix-ui/react-form';
-import { Button } from '@radix-ui/themes';
 import TokenStructuresList from "../components/lists/token-structures";
 import { IHandoffComponentNode } from "../../common/types";
 import useRpcCall from "../hooks/useRpcCall";
@@ -29,7 +28,10 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   // Debounce the name update before calling the componentNameUpdateHandler
   React.useEffect(() => {
     const timeout = setTimeout(() => {
-      componentNameUpdateHandler(componentName);
+      const name = componentName.trim();
+      if (name.length > 2 && name.length < 24 && /^[a-zA-Z0-9\s]+$/.test(name)) {
+        componentNameUpdateHandler(name);
+      };
     }, 500);
     return () => clearTimeout(timeout);
   }, [componentName]);
@@ -58,7 +60,19 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
         <div>
           <Form.Field className="FormField" name="name" style={{ marginBottom: '12'}}>
             <Form.Label className="FormLabel">Name</Form.Label>
-            <Form.Control asChild>
+            <Form.Message className="FormMessage" match="tooShort">
+                Must be longer than 2 characters.
+            </Form.Message>
+            <Form.Message className="FormMessage" match="tooLong">
+                Must be shorter than 24 characters.
+            </Form.Message>
+            <Form.Message className="FormMessage" match="valueMissing">
+                Name cannot be empty.
+            </Form.Message>
+            <Form.Message className="FormMessage" match="patternMismatch">
+                Must contain only alphanumeric characters.
+            </Form.Message>
+            <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$" required>
               <input
                 className="Input"
                 placeholder="Component name..."

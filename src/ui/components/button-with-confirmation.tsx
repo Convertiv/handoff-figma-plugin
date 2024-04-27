@@ -40,7 +40,7 @@ export const ButtonWithConfirmation: React.FunctionComponent<IButtonWithConfirma
               <button className="Button mauve">{cancelLabel}</button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <button className="Button red" onClick={(event) => onConfirm()}>{confirmLabel}</button>
+              <button className="Button red" onClick={(_event) => onConfirm()}>{confirmLabel}</button>
             </AlertDialog.Action>
           </div>
         </AlertDialog.Content>

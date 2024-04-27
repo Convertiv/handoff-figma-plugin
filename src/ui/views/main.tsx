@@ -11,10 +11,8 @@ import SettingsView from './settings';
 import HelpView from './help';
 import FoundationsView from './foundations';
 import ComponentsView from './components';
-import { usePluginContext } from "../contexts/plugin-context";
 
 const MainView: React.FunctionComponent = () => {
-  const { components } = usePluginContext();
 
   return (
     <Theme>

@@ -25,7 +25,7 @@ export const ComponentSetsList: React.FunctionComponent<IComponentSetsListProps>
 
 
   return (
-    <div className="drag-and-drop">
+    <div>
       <ul>
         {listIterator((componentSet, active, index) => (
           <ComponentSetItem
@@ -35,7 +35,7 @@ export const ComponentSetsList: React.FunctionComponent<IComponentSetsListProps>
             checked={active}
             onCheckedChangeHandler={itemToggleHandler}
           />
-        ))}
+        ), true)}
       </ul>
     </div>
   );
