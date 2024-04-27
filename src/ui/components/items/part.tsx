@@ -71,6 +71,10 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
     }
   };
 
+  const isUnnamed = (): boolean => {
+    return !part.name || part.name === '';
+  }
+
   const hasMultipleDefinitions = definitions && definitions.length > 1;
 
   return (
@@ -81,7 +85,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
         "AccordionItem",
         {
           'selected': isSelected(),
-          'unnamed': !part.name,
+          'unnamed': isUnnamed(),
         }
       ])} 
     >
@@ -90,7 +94,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
           <div>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
             <PartIcon />
-            {part.name ?? '(unnamed)'}
+            {isUnnamed()? '(unnamed)' : part.name}
           </div>
           <div>
             <span className="mono">{styleCount()}</span>
