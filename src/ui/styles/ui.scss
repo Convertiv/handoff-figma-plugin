@@ -806,6 +806,8 @@ span.drag-handle {
 			& > svg {
 				margin-right: 10px;
 				opacity: 0.3;
+				transform: rotate(90deg);
+    			transition: all 0.6s ease-in-out;
 			}
 			& > span {
 				flex-grow: 1;
@@ -815,12 +817,16 @@ span.drag-handle {
 				box-shadow: 0 1px 3px 0px rgb(146, 146, 146, 0.25);
 				svg {
 					opacity: 1;
+					transform: rotate(0deg);
+    				transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
 				}
+			}
+			&:active {
+				transform: translateY(1px);
 			}
 		}
 	}
 }
-
 
 //////////////////////////////
 // Dropdown Menu
