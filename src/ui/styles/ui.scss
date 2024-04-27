@@ -63,7 +63,8 @@ textarea {
 
 .FormMessage {
 	font-size: 11px;
-	color: #6f6f6f;
+	color: #cd4d4d;
+	margin-top: 6px;
 }
 
 .Input,
@@ -78,6 +79,7 @@ textarea {
 	background-color: #fff;
 	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
 	border: 1px solid #dadada;
+	font-family: Inter;
 }
 .Input:hover,
 .Textarea:hover {
@@ -112,7 +114,10 @@ textarea {
 .AccordionItem {
 	margin-top: 1px;
 	margin-bottom: 12px;
-	transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
+	transition: all 400ms ease-in-out;
+	&.selected .AccordionTrigger {
+		box-shadow: 0 0 0 1px #9747FF inset;
+	}
 }
 
 .AccordionItem:first-child {
@@ -223,10 +228,10 @@ textarea {
 }
 
 .AccordionRoot.PartsList.fade .AccordionItem{
-	opacity: 0.7;
+	opacity: 0.6;
 	pointer-events: none;
-	filter: blur(0.6px);
-	transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
+	filter: blur(0.8px);
+	transition: all 400ms cubic-bezier(0.87, 0, 0.13, 1);
 	&.AddPartItem,
 	&.RenamePartItem {
 		opacity: 1;
@@ -783,6 +788,46 @@ span.drag-handle {
 	}
 }
 
+.add-component {
+	list-style: none;
+	padding: 0;
+	li {
+		.checkbox-wrapper {
+			background-color: #fff;
+			padding: 14px 12px;
+			display: flex;
+			margin-bottom: 8px;
+			box-shadow: 0 2px 2px rgba(0, 0, 0, 0.03);
+			border-radius: 4px;
+			color: #8638e5;
+			width: 100%;
+			cursor: pointer;
+			filter: grayscale(1);
+			& > svg {
+				margin-right: 10px;
+				opacity: 0.3;
+				transform: rotate(90deg);
+    			transition: all 0.6s ease-in-out;
+			}
+			& > span {
+				flex-grow: 1;
+			}
+			&:has(.CheckboxRoot[data-state='checked']) {
+				filter: grayscale(0);
+				box-shadow: 0 1px 3px 0px rgb(146, 146, 146, 0.25);
+				svg {
+					opacity: 1;
+					transform: rotate(0deg);
+    				transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+				}
+			}
+			&:active {
+				transform: translateY(1px);
+			}
+		}
+	}
+}
+
 //////////////////////////////
 // Dropdown Menu
 //////////////////////////////
@@ -1205,10 +1250,12 @@ pre {
 //////////////////////////////
 
 .AlertDialogOverlay {
-  background-color: var(--black-a9);
-  position: fixed;
-  inset: 0;
-  animation: overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+	background-color: rgba(230, 230, 230, 0.7);
+	border-radius: 6px;
+	backdrop-filter: blur(2px);
+	position: fixed;
+	inset: 0;
+	animation: overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .AlertDialogContent {
@@ -1232,14 +1279,15 @@ pre {
 .AlertDialogTitle {
   margin: 0;
   color: var(--mauve-12);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
+  margin-bottom: 10px;
 }
 
 .AlertDialogDescription {
   margin-bottom: 20px;
   color: var(--mauve-11);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
