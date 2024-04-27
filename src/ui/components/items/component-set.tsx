@@ -1,9 +1,11 @@
-import React, { ElementRef, forwardRef } from "react";
+import React, { ElementRef, forwardRef, useMemo } from "react";
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { ReactComponent as SquareGridIcon } from '../../assets/icons/square-grid.svg';
 import { IHandoffComponentNode } from "../../../common/types";
 import { getComponentName } from "../../utils";
+import { usePluginContext } from "../../contexts/plugin-context";
+import classNames from "classnames";
 
 export interface IComponentItemProps extends React.HTMLAttributes<HTMLDivElement> {
   component: IHandoffComponentNode;
@@ -16,9 +18,27 @@ export const ComponentSetItem: React.FunctionComponent<IComponentItemProps> = fo
 ElementRef<typeof Checkbox.Root>,
 IComponentItemProps
 >(({ component, checked, onCheckedChangeHandler, index }, forwardedRef) => {
+  const { selection } = usePluginContext();
+  const isSelected = useMemo(() => {
+    if (!selection) {
+      return false;
+    }
+    const selectionIds = selection.map((item) => item.componentSetId);
+    return selectionIds.includes(component.id);
+  }, [selection, component.id]);
+
   return (
     <li>
-      <label className="checkbox-wrapper Label" htmlFor={component.id}>
+      <label
+        className={classNames([
+          "checkbox-wrapper",
+          "Label",
+          {
+            "selected": isSelected
+          }
+        ])}
+        htmlFor={component.id}
+      >
         <SquareGridIcon />
         <span>
           {getComponentName(component)}
