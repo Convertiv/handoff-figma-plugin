@@ -1,18 +1,14 @@
+import { GroupedStyles, UiColorObject, UiEffectObject, UiTypographyObject } from "../../../common/types";
 import { resolvePaint } from "./handoff/exporters/components/extractor";
 import { isShadowEffectType, isValidEffectType } from "./handoff/exporters/utils";
-import { ColorObject, EffectObject, TypographyObject } from "./handoff/types";
 import { transformFigmaEffectToCssBoxShadow, transformFigmaFillsToCssColor } from "./handoff/utils/convertColor";
-
-export type GroupedStyles<S extends EffectObject | ColorObject | TypographyObject>  = {
-  [group: string]: S[];
-} 
 
 /**
  * Groups styles by their group prop, default to 'uncategorized' when style group is empty
- * @param styles EffectObject[] | ColorObject[] | TypographyObject[]
+ * @param styles UiEffectObject[] | UiColorObject[] | UiTypographyObject[]
  * @returns 
  */
-export async function groupStyles<S extends EffectObject | ColorObject | TypographyObject>(styles: S[]): Promise<GroupedStyles<S>> {
+export async function groupStyles<S extends UiEffectObject | UiColorObject | UiTypographyObject>(styles: S[]): Promise<GroupedStyles<S>> {
   return styles.reduce((acc, style) => {
     const group = style.group || 'uncategorized';
     if (!acc[group]) {
@@ -25,7 +21,7 @@ export async function groupStyles<S extends EffectObject | ColorObject | Typogra
 
 export async function getEffectFoundations() {
   const effectStyles = await figma.getLocalEffectStylesAsync();
-  const effectsArray: EffectObject[] = [];
+  const effectsArray: UiEffectObject[] = [];
 
   effectStyles.forEach((style) => {
     const { name, machine_name, group } = fieldData(style.name);
@@ -53,7 +49,7 @@ export async function getEffectFoundations() {
 
 export async function getColorFoundations() {
   const paintStyles = await figma.getLocalPaintStylesAsync();
-  const colorsArray: ColorObject[] = [];
+  const colorsArray: UiColorObject[] = [];
 
   paintStyles.forEach((style) => {
     const { name, machine_name, group } = fieldData(style.name);
@@ -78,10 +74,13 @@ export async function getColorFoundations() {
 
 export async function getTypographyFoundations() {
   const textStyles = await figma.getLocalTextStylesAsync();
-  const typographyArray: TypographyObject[] = [];
+  const typographyArray: UiTypographyObject[] = [];
 
   textStyles.forEach((style) => {
     const { name, machine_name, group } = fieldData(style.name);
+    const lineHeight = style.lineHeight.unit !== 'AUTO' ? style.lineHeight.unit === 'PIXELS'? `${style.lineHeight.value}px` : `${style.lineHeight.value}px` : 1;
+    const letterSpacing = style.letterSpacing.unit === 'PERCENT' ? `${style.letterSpacing.value}%` : `${style.letterSpacing.value}px`;
+
     typographyArray.push({
       name,
       machine_name,
@@ -90,8 +89,8 @@ export async function getTypographyFoundations() {
         fontSize: style.fontSize,
         fontFamily: style.fontName.family,
         fontWeight: style.fontName.style,
-        lineHeight: style.lineHeight,
-        letterSpacing: style.letterSpacing,
+        lineHeight,
+        letterSpacing,
         textDecoration: style.textDecoration,
         textCase: style.textCase,
       }

@@ -11,12 +11,22 @@ export const TypographyItem: React.FunctionComponent<ITypographyItemProps> = ({ 
       <div
         className="typography-swatch"
         style={{
-          backgroundColor: 'white',
-          width: '26px',
-          height: '26px',
+          width: '46px',
+          height: '60px',
+          fontFamily: typography.values.fontFamily,
+          fontSize: typography.values.fontSize,
+          lineHeight: typography.values.lineHeight,
+          fontWeight: typography.values.fontWeight,
+          letterSpacing: typography.values.letterSpacing,
         }}
-      ></div>
-      <p>{typography.name}</p>
+      >Ag</div>
+      <h4>{typography.name}</h4>
+      <ul>
+        <li>Size: {typography.values.fontSize}</li>
+        <li>Font: {typography.values.fontFamily}</li>
+        <li>Line height: {typography.values.lineHeight}</li>
+        <li>Style: {typography.values.fontWeight}</li>
+      </ul>
     </li>
   );
 };
