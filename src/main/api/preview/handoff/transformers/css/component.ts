@@ -21,7 +21,7 @@ export const transformComponentsToCssVariables = (componentId: string, component
         instance,
         component.definitions[instance.definitionId].options
       )
-        .map((token) => `\t${token.name}: ${token.value};`)
+        .map((token) => `\t${token.name}: ${token.value};${!!token.metadata.comment ? ` /* ${token.metadata.comment} */` : ''}`)
         .join('\n')}`
   );
   return lines.concat(cssVars).join('\n\n') + '\n}\n';
