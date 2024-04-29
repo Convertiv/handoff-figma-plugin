@@ -1,8 +1,8 @@
 import React from "react";
-import { ColorObject } from "../../../main/api/preview/handoff/types";
+import { UiColorObject } from "../../../common/types";
 
 export interface IColorItemProps {
-  color: ColorObject;
+  color: UiColorObject;
 }
 
 export const ColorItem: React.FunctionComponent<IColorItemProps> = ({ color }) => {

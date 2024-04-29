@@ -1,9 +1,9 @@
 import React from 'react';
-import { EffectObject } from '../../../main/api/preview/handoff/types';
 import { EffectItem } from '../items/effect';
+import { UiEffectObject } from '../../../common/types';
 
 export interface IEffectsListProps {
-  effects: EffectObject[];
+  effects: UiEffectObject[];
 }
 
 export const EffectsList: React.FunctionComponent<IEffectsListProps> = ({ effects }) => {

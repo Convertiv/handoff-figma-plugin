@@ -1,8 +1,8 @@
 import React from "react";
-import { TypographyObject } from "../../../main/api/preview/handoff/types";
+import { UiTypographyObject } from "../../../common/types";
 
 export interface ITypographyItemProps {
-  typography: TypographyObject;
+  typography: UiTypographyObject;
 }
 
 export const TypographyItem: React.FunctionComponent<ITypographyItemProps> = ({ typography }) => {

@@ -63,3 +63,45 @@ export interface ISharedComponentVariant {
 export interface IUserPluginSettings {
   autoselectComponent: boolean;
 }
+
+export interface UiEffectObject {
+  name: string;
+  machineName: string;
+  group: string;
+  effects: UiEffectParametersObject[];
+}
+
+export interface UiColorObject {
+  name: string;
+  machineName: string;
+  value: string | null;
+  blend: string | null;
+  group: string;
+  sass: string;
+}
+
+export interface UiTypographyObject {
+  name: string;
+  machine_name: string;
+  group: string;
+  values: UiTypographyValues;
+}
+
+export interface UiTypographyValues {
+  fontSize: number;
+  fontFamily: string;
+  fontWeight: string;
+  lineHeight: string | number;
+  letterSpacing: string;
+  textDecoration: string;
+  textCase: string;
+}
+
+export interface UiEffectParametersObject {
+  type: Effect['type'];
+  value: string;
+}
+
+export type GroupedStyles<S extends UiEffectObject | UiColorObject | UiTypographyObject>  = {
+  [group: string]: S[];
+} 

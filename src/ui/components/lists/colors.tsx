@@ -1,9 +1,9 @@
 import React from 'react';
-import { ColorObject } from '../../../main/api/preview/handoff/types';
 import { ColorItem } from '../items/color';
+import { UiColorObject } from '../../../common/types';
 
 export interface IColorsListProps {
-  colors: ColorObject[];
+  colors: UiColorObject[];
 }
 
 export const ColorsList: React.FunctionComponent<IColorsListProps> = ({ colors }) => {
