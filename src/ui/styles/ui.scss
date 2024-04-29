@@ -838,6 +838,21 @@ span.drag-handle {
 	}
 }
 
+.styles-list {
+	list-style: none;
+	padding: 0;
+	li {
+		background-color: #fff;
+		padding: 14px 12px;
+		display: flex;
+		margin-bottom: 8px;
+		box-shadow: 0 2px 2px rgba(0, 0, 0, 0.03);
+		border-radius: 4px;
+		color: #757575;
+		width: 100%;
+	}
+}
+
 //////////////////////////////
 // Dropdown Menu
 //////////////////////////////

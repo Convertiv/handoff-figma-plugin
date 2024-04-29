@@ -1,13 +1,16 @@
 import { FigmaRpc } from "../../common/messages/rpc";
 import {
   getAllTokenNameSegmentsFromMain,
+  getColorsFromMain,
   getComponentSetsFromMain,
+  getEffectsFromMain,
   getHandoffComponentsFromMain,
   getNodeByIdFromMain,
   getNodeByPathFromMain,
   getPartNodesFromMain,
   getSelectionFromMain,
   getTokenPreviewFromMain,
+  getTypographyFromMain,
   getUserPluginSettingsFromMain,
   pingMain,
 } from "../../common/messages/definitions";
@@ -20,6 +23,7 @@ import { getTokenPreview } from "../api/preview/token-preview";
 import { isComponentSet } from "../../common/types/node-guards";
 import { getUserPluginSettings } from "../api/settings";
 import { getCurrentPageSelection } from "../api/figma";
+import { getColorFoundations, getEffectFoundations, getTypographyFoundations } from "../api/preview/foundations";
 
 const debug = setDebug("rpc");
 
@@ -93,5 +97,17 @@ export function registerRpcHandlers() {
 
   FigmaRpc.handle(getSelectionFromMain, () => {
     return getCurrentPageSelection();
+  });
+
+  FigmaRpc.handle(getColorsFromMain, () => {
+    return getColorFoundations();
+  });
+
+  FigmaRpc.handle(getTypographyFromMain, () => {
+    return getTypographyFoundations();
+  });
+
+  FigmaRpc.handle(getEffectsFromMain, () => {
+    return getEffectFoundations();
   });
 }

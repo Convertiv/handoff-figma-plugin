@@ -1,3 +1,5 @@
+import { GroupedStyles } from "../../main/api/preview/foundations";
+import { ColorObject, EffectObject, TypographyObject } from "../../main/api/preview/handoff/types";
 import { IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, TokenNameSegments, UiBaseNode, VariantGroupProperties } from "../types";
 import { createFigmaMessageDefinition } from "./bus";
 import { createFigmaRpcDefinition } from "./rpc";
@@ -39,3 +41,6 @@ export const getPartNodesFromMain = createFigmaRpcDefinition<{ componentSetId: s
 export const getTokenPreviewFromMain = createFigmaRpcDefinition<{ componentSetId: string }, { tokenPreview: string }>("GET_TOKEN_PREVIEW_FROM_MAIN");
 export const getUserPluginSettingsFromMain = createFigmaRpcDefinition<null, IUserPluginSettings>("GET_USER_PLUGIN_SETTINGS_FROM_MAIN");
 export const getSelectionFromMain = createFigmaRpcDefinition<null, ISelection[]>("GET_SELECTION_FROM_MAIN");
+export const getColorsFromMain = createFigmaRpcDefinition<null, GroupedStyles<ColorObject>>("GET_COLORS_FROM_MAIN");
+export const getTypographyFromMain = createFigmaRpcDefinition<null, GroupedStyles<TypographyObject>>("GET_TYPOGRAPHY_FROM_MAIN");
+export const getEffectsFromMain = createFigmaRpcDefinition<null, GroupedStyles<EffectObject>>("GET_EFFECTS_FROM_MAIN");

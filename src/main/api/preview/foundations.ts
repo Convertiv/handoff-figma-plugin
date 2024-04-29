@@ -1,0 +1,131 @@
+import { resolvePaint } from "./handoff/exporters/components/extractor";
+import { isShadowEffectType, isValidEffectType } from "./handoff/exporters/utils";
+import { ColorObject, EffectObject, TypographyObject } from "./handoff/types";
+import { transformFigmaEffectToCssBoxShadow, transformFigmaFillsToCssColor } from "./handoff/utils/convertColor";
+
+export type GroupedStyles<S extends EffectObject | ColorObject | TypographyObject>  = {
+  [group: string]: S[];
+} 
+
+/**
+ * Groups styles by their group prop, default to 'uncategorized' when style group is empty
+ * @param styles EffectObject[] | ColorObject[] | TypographyObject[]
+ * @returns 
+ */
+export async function groupStyles<S extends EffectObject | ColorObject | TypographyObject>(styles: S[]): Promise<GroupedStyles<S>> {
+  return styles.reduce((acc, style) => {
+    const group = style.group || 'uncategorized';
+    if (!acc[group]) {
+      acc[group] = [];
+    }
+    acc[group].push(style);
+    return acc;
+  }, {});
+}
+
+export async function getEffectFoundations() {
+  const effectStyles = await figma.getLocalEffectStylesAsync();
+  const effectsArray: EffectObject[] = [];
+
+  effectStyles.forEach((style) => {
+    const { name, machine_name, group } = fieldData(style.name);
+    const effects = style.effects.filter((effect) => isValidEffectType(effect.type) && effect.visible);
+    effectsArray.push({
+      name,
+      machineName: machine_name,
+      group,
+      effects: effects.map((effect) => {
+        return {
+          type: effect.type,
+          value: isShadowEffectType(effect.type)
+            ? transformFigmaEffectToCssBoxShadow({
+              ...effect,
+              spread: 'spread' in effect ? effect.spread : 0
+            })
+            : '',
+        }
+      }),
+    });
+  });
+
+  return groupStyles(effectsArray);
+}
+
+export async function getColorFoundations() {
+  const paintStyles = await figma.getLocalPaintStylesAsync();
+  const colorsArray: ColorObject[] = [];
+
+  paintStyles.forEach((style) => {
+    const { name, machine_name, group } = fieldData(style.name);
+    const colors = resolvePaint(style.paints);
+    const cssColors = transformFigmaFillsToCssColor(colors);
+
+    colorsArray.push({
+      name,
+      machineName: machine_name,
+      group,
+      value: cssColors.color,
+      blend: cssColors.blend,
+      sass: `$color-${group}-${machine_name}`,
+    });
+  });
+
+  return groupStyles(colorsArray);
+
+}
+
+export async function getTypographyFoundations() {
+  const textStyles = await figma.getLocalTextStylesAsync();
+  const typographyArray: TypographyObject[] = [];
+
+  textStyles.forEach((style) => {
+    const { name, machine_name, group } = fieldData(style.name);
+    typographyArray.push({
+      name,
+      machine_name,
+      group,
+      values: {
+        fontSize: style.fontSize,
+        fontFamily: style.fontName.family,
+        fontWeight: style.fontName.style,
+        lineHeight: style.lineHeight,
+        letterSpacing: style.letterSpacing,
+        textDecoration: style.textDecoration,
+        textCase: style.textCase,
+      }
+    });
+  });
+
+  return groupStyles(typographyArray);
+}
+
+interface GroupNameData {
+  name: string;
+  machine_name: string;
+  group: string;
+}
+
+const toMachineName = (name: string): string => {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s\-]/gi, '')
+    .replace(/\s\-\s|\s+/gi, '-');
+}
+
+const fieldData = (name: string): GroupNameData => {
+  let nameArray = name.split('/');
+  const data = {
+    name: '',
+    machine_name: '',
+    group: '',
+  };
+  if (nameArray[1]) {
+    data.group = toMachineName(nameArray[0]!)
+    data.name = nameArray[1];
+    data.machine_name = toMachineName(data.name)
+  } else {
+    data.name = nameArray[0]!;
+    data.machine_name = toMachineName(data.name)
+  }
+  return data;
+};

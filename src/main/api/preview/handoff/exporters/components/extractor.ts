@@ -336,7 +336,7 @@ export function convertTransformToRadialGradientHandles(transform: number[][]) {
   ];
 }
 
-function resolvePaint(paint: readonly Paint[]): FigmaTypes.Paint[] {
+export function resolvePaint(paint: readonly Paint[]): FigmaTypes.Paint[] {
   return paint.map((p) => {
     if (p.type === 'SOLID') {
       return {
