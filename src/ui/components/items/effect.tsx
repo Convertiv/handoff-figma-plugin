@@ -14,6 +14,7 @@ export const EffectItem: React.FunctionComponent<IEffectItemProps> = ({ effect }
           backgroundColor: 'white',
           width: '26px',
           height: '26px',
+          boxShadow: effect.effects[0].value,
         }}
       ></div>
       <p>{effect.name}</p>
