@@ -60,14 +60,16 @@ export async function getColorFoundations() {
     const colors = resolvePaint(style.paints);
     const cssColors = transformFigmaFillsToCssColor(colors);
 
-    colorsArray.push({
-      name,
-      machineName: machine_name,
-      group,
-      value: cssColors.color,
-      blend: cssColors.blend,
-      sass: `$color-${group}-${machine_name}`,
-    });
+    if ("color" in cssColors) {
+      colorsArray.push({
+        name,
+        machineName: machine_name,
+        group,
+        value: cssColors.color,
+        blend: cssColors.blend,
+        sass: `$color-${group}-${machine_name}`,
+      });
+    }
   });
 
   return groupStyles(colorsArray);
