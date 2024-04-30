@@ -80,9 +80,10 @@ export async function getTypographyFoundations() {
 
   textStyles.forEach((style) => {
     const { name, machine_name, group, groupLabel } = fieldData(style.name);
-    const lineHeight = style.lineHeight.unit !== 'AUTO' ? style.lineHeight.unit === 'PIXELS'? `${style.lineHeight.value}px` : `${style.lineHeight.value}px` : 1;
-    const lineHeightPx = style.lineHeight.unit === 'PIXELS' ? style.lineHeight.value : style.lineHeight.unit !== 'AUTO'? style.lineHeight.value * style.fontSize : style.fontSize;
-    const letterSpacing = style.letterSpacing.unit === 'PERCENT' ? `${style.letterSpacing.value}%` : `${style.letterSpacing.value}px`;
+    const lineHeight = style.lineHeight.unit !== 'AUTO' ? style.lineHeight.unit === 'PIXELS'? `${style.lineHeight.value}px` : `${style.lineHeight.value}%` : 1.5;
+    const lineHeightPx = style.lineHeight.unit !== 'AUTO' ? style.lineHeight.unit === 'PIXELS' ? style.lineHeight.value : (style.lineHeight.value / 100) * style.fontSize : 1.25 * style.fontSize;
+    const lineHeightPct = style.lineHeight.unit !== 'AUTO' ? style.lineHeight.unit === 'PERCENT' ? style.lineHeight.value : (style.lineHeight.value / style.fontSize) * 100 : 125;
+    const letterSpacing = style.letterSpacing.unit === 'PERCENT' ? `${(style.letterSpacing.value / 100) * style.fontSize}` : `${style.letterSpacing.value}`;
 
     typographyArray.push({
       name,
@@ -94,7 +95,8 @@ export async function getTypographyFoundations() {
         fontFamily: style.fontName.family,
         fontWeight: style.fontName.style,
         lineHeight,
-        lineHeightPx,
+        lineHeightPx: Math.round(lineHeightPx),
+        lineHeightPct: Math.round(lineHeightPct),
         letterSpacing,
         textDecoration: style.textDecoration,
         textCase: style.textCase,

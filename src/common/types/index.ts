@@ -96,6 +96,7 @@ export interface UiTypographyValues {
   fontWeight: string;
   lineHeight: string | number;
   lineHeightPx: number;
+  lineHeightPct: number;
   letterSpacing: string;
   textDecoration: string;
   textCase: string;

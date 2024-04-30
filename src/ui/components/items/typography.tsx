@@ -16,8 +16,7 @@ export const TypographyItem: React.FunctionComponent<ITypographyItemProps> = ({ 
         }}
       >Ag</div>
       <p>{typography.name}</p>
-      <p>{typography.values.fontSize}</p>
-      <p>{typography.values.lineHeight}</p>
+      <p>{typography.values.fontSize} / {typography.values.lineHeightPct}</p>
       <p>{typography.values.fontFamily}</p>
       <p>{typography.values.fontWeight}</p>
     </li>
