@@ -10,7 +10,7 @@ import { transformFigmaEffectToCssBoxShadow, transformFigmaFillsToCssColor } fro
  */
 export async function groupStyles<S extends UiEffectObject | UiColorObject | UiTypographyObject>(styles: S[]): Promise<GroupedStyles<S>> {
   return styles.reduce((acc, style) => {
-    const group = style.group || 'uncategorized';
+    const group = style.groupLabel || 'uncategorized';
     if (!acc[group]) {
       acc[group] = [];
     }
@@ -24,12 +24,13 @@ export async function getEffectFoundations() {
   const effectsArray: UiEffectObject[] = [];
 
   effectStyles.forEach((style) => {
-    const { name, machine_name, group } = fieldData(style.name);
+    const { name, machine_name, group, groupLabel } = fieldData(style.name);
     const effects = style.effects.filter((effect) => isValidEffectType(effect.type) && effect.visible);
     effectsArray.push({
       name,
       machineName: machine_name,
       group,
+      groupLabel,
       effects: effects.map((effect) => {
         return {
           type: effect.type,
@@ -52,7 +53,7 @@ export async function getColorFoundations() {
   const colorsArray: UiColorObject[] = [];
 
   paintStyles.forEach((style) => {
-    const { name, machine_name, group } = fieldData(style.name);
+    const { name, machine_name, group, groupLabel } = fieldData(style.name);
     const colors = resolvePaint(style.paints);
     const cssColors = transformFigmaFillsToCssColor(colors);
 
@@ -61,6 +62,7 @@ export async function getColorFoundations() {
         name,
         machineName: machine_name,
         group,
+        groupLabel,
         value: cssColors.color,
         blend: cssColors.blend,
         sass: `$color-${group}-${machine_name}`,
@@ -77,7 +79,7 @@ export async function getTypographyFoundations() {
   const typographyArray: UiTypographyObject[] = [];
 
   textStyles.forEach((style) => {
-    const { name, machine_name, group } = fieldData(style.name);
+    const { name, machine_name, group, groupLabel } = fieldData(style.name);
     const lineHeight = style.lineHeight.unit !== 'AUTO' ? style.lineHeight.unit === 'PIXELS'? `${style.lineHeight.value}px` : `${style.lineHeight.value}px` : 1;
     const lineHeightPx = style.lineHeight.unit === 'PIXELS' ? style.lineHeight.value : style.lineHeight.unit !== 'AUTO'? style.lineHeight.value * style.fontSize : style.fontSize;
     const letterSpacing = style.letterSpacing.unit === 'PERCENT' ? `${style.letterSpacing.value}%` : `${style.letterSpacing.value}px`;
@@ -86,6 +88,7 @@ export async function getTypographyFoundations() {
       name,
       machine_name,
       group,
+      groupLabel,
       values: {
         fontSize: style.fontSize,
         fontFamily: style.fontName.family,
@@ -106,6 +109,7 @@ interface GroupNameData {
   name: string;
   machine_name: string;
   group: string;
+  groupLabel: string;
 }
 
 const toMachineName = (name: string): string => {
@@ -121,9 +125,11 @@ const fieldData = (name: string): GroupNameData => {
     name: '',
     machine_name: '',
     group: '',
+    groupLabel: '',
   };
   if (nameArray[1]) {
     data.group = toMachineName(nameArray[0]!)
+    data.groupLabel = nameArray[0]!;
     data.name = nameArray[1];
     data.machine_name = toMachineName(data.name)
   } else {

@@ -68,6 +68,7 @@ export interface UiEffectObject {
   name: string;
   machineName: string;
   group: string;
+  groupLabel: string;
   effects: UiEffectParametersObject[];
 }
 
@@ -77,6 +78,7 @@ export interface UiColorObject {
   value: string | null;
   blend: string | null;
   group: string;
+  groupLabel: string;
   sass: string;
 }
 
@@ -84,6 +86,7 @@ export interface UiTypographyObject {
   name: string;
   machine_name: string;
   group: string;
+  groupLabel: string;
   values: UiTypographyValues;
 }
 
