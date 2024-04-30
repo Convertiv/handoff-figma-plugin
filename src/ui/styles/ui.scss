@@ -882,19 +882,16 @@ span.drag-handle {
 		border-radius: 4px;
 		color: #757575;
 		width: 100%;
-	}
-}
-
-.colors-list {
-	li {
 		align-items: center;
 		gap: 10px;
 	}
 	.color-swatch {
 		width: 26px;
-    	height: 26px;
+		height: 26px;
 		border-radius: 3px;
-
+	}
+	.typography-sample {
+		color: #111414;
 	}
 }
 

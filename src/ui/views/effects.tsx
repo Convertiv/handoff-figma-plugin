@@ -1,5 +1,4 @@
 import React from "react";
-import * as Separator from '@radix-ui/react-separator';
 import { getEffectsFromMain } from "../../common/messages/definitions";
 import useRpcCall from "../hooks/useRpcCall";
 import * as Accordion from '@radix-ui/react-accordion';
@@ -8,6 +7,7 @@ import { Tabs } from '@radix-ui/themes';
 import FoundationsTokenPreviewView from "./foundations-token-preview";
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
+import { ChevronDownIcon } from '@radix-ui/react-icons';
 
 export const EffectsView: React.FunctionComponent = () => {
   const groupedEffects = useRpcCall(getEffectsFromMain, null, []);
@@ -15,7 +15,6 @@ export const EffectsView: React.FunctionComponent = () => {
     <div>
       <h2>Effects</h2>
       <p>System of colors built out of main brand colors and adjusted for web.</p>
-      <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
       <Tabs.Root orientation="horizontal" defaultValue="styles" className="tabs-content">
         <Tabs.List>
           <Tabs.Trigger value="styles"><LayersTwoIcon/>Styles</Tabs.Trigger>
@@ -26,14 +25,20 @@ export const EffectsView: React.FunctionComponent = () => {
             <Accordion.Root
               type='multiple'
               defaultValue={Object.keys(groupedEffects)}
+              className="AccordionRoot minimal"
             >
               {Object.keys(groupedEffects).map((effectGroup, index) => (
-                <Accordion.Item key={index} value={effectGroup}>
-                  <Accordion.Header>
-                    <Accordion.Trigger>{effectGroup}</Accordion.Trigger>
-                    <span>{groupedEffects[effectGroup].length}</span>
+                <Accordion.Item key={index} value={effectGroup} className="AccordionItem">
+                  <Accordion.Header className="AccordionHeader">
+                  <Accordion.Trigger className="AccordionTrigger">
+                    <div>
+                      <ChevronDownIcon className="AccordionChevron" aria-hidden />
+                      {effectGroup}
+                      <span>{groupedEffects[effectGroup].length}</span>
+                    </div>
+                    </Accordion.Trigger>
                   </Accordion.Header>
-                  <Accordion.Content>
+                  <Accordion.Content className="AccordionContent">
                     <EffectsList key={effectGroup} effects={groupedEffects[effectGroup]} />
                   </Accordion.Content>
                 </Accordion.Item>
@@ -42,7 +47,7 @@ export const EffectsView: React.FunctionComponent = () => {
             </Accordion.Root>
           )}
         </Tabs.Content>
-        <Tabs.Content value="tokens">
+        <Tabs.Content value="tokens" className="code-preview-wrapper">
           <FoundationsTokenPreviewView type="effects" />
         </Tabs.Content>
       </Tabs.Root>

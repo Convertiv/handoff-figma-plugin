@@ -10,7 +10,7 @@ import { transformFigmaEffectToCssBoxShadow, transformFigmaFillsToCssColor } fro
  */
 export async function groupStyles<S extends UiEffectObject | UiColorObject | UiTypographyObject>(styles: S[]): Promise<GroupedStyles<S>> {
   return styles.reduce((acc, style) => {
-    const group = style.groupLabel || 'uncategorized';
+    const group = style.groupLabel || 'Uncategorized';
     if (!acc[group]) {
       acc[group] = [];
     }
