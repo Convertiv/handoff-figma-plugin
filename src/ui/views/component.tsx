@@ -95,7 +95,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
               componentRemoveHandler={componentRemoveHandler}
             />
           </Tabs.Content>
-          <Tabs.Content value="tokens" style={{ marginLeft: '-32px', marginRight: '-32px', marginTop: '-24px', maxHeight: '363px' }}>
+          <Tabs.Content value="tokens" className="code-preview-wrapper">
             <TokenPreviewView component={component} />
           </Tabs.Content>
         </Tabs.Root>
