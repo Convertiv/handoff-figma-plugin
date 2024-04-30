@@ -42,3 +42,6 @@ export const getSelectionFromMain = createFigmaRpcDefinition<null, ISelection[]>
 export const getColorsFromMain = createFigmaRpcDefinition<null, GroupedStyles<UiColorObject>>("GET_COLORS_FROM_MAIN");
 export const getTypographyFromMain = createFigmaRpcDefinition<null, GroupedStyles<UiTypographyObject>>("GET_TYPOGRAPHY_FROM_MAIN");
 export const getEffectsFromMain = createFigmaRpcDefinition<null, GroupedStyles<UiEffectObject>>("GET_EFFECTS_FROM_MAIN");
+export const getColorsTokenPreviewFromMain = createFigmaRpcDefinition<null, { tokenPreview: string }>("GET_COLORS_TOKEN_PREVIEW_FROM_MAIN");
+export const getTypographyTokenPreviewFromMain = createFigmaRpcDefinition<null, { tokenPreview: string }>("GET_TYPOGRAPHY_TOKEN_PREVIEW_FROM_MAIN");
+export const getEffectsTokenPreviewFromMain = createFigmaRpcDefinition<null, { tokenPreview: string }>("GET_EFFECTS_TOKEN_PREVIEW_FROM_MAIN");

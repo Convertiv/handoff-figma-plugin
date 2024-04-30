@@ -44,7 +44,7 @@ export async function getEffectFoundations() {
     });
   });
 
-  return groupStyles(effectsArray);
+  return effectsArray;
 }
 
 export async function getColorFoundations() {
@@ -68,7 +68,7 @@ export async function getColorFoundations() {
     }
   });
 
-  return groupStyles(colorsArray);
+  return colorsArray;
 
 }
 
@@ -97,7 +97,7 @@ export async function getTypographyFoundations() {
     });
   });
 
-  return groupStyles(typographyArray);
+  return typographyArray;
 }
 
 interface GroupNameData {

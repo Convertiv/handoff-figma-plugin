@@ -1,5 +1,9 @@
 import { processComponentSet } from "./extract";
+import { getColorFoundations, getEffectFoundations, getTypographyFoundations } from "./foundations";
 import { transformComponentsToCssVariables } from './handoff/transformers/css/component';
+import transformColors from "./handoff/transformers/css/design/colors";
+import transformEffects from "./handoff/transformers/css/design/effects";
+import transformTypography from "./handoff/transformers/css/design/typography";
 
 export function getTokenPreview(node: ComponentSetNode) {
   const tokensets = processComponentSet(node);
@@ -10,3 +14,18 @@ export function getTokenPreview(node: ComponentSetNode) {
   }
   return tokens;
 };
+
+export async function getColorsTokenPreview() {
+  const colors = await getColorFoundations();
+  return transformColors(colors);
+}
+
+export async function getTypographyTokenPreview() {
+  const typography = await getTypographyFoundations();
+  return transformTypography(typography);
+}
+
+export async function getEffectTokenPreview() {
+  const effect = await getEffectFoundations();
+  return transformEffects(effect);
+}
