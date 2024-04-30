@@ -8,7 +8,7 @@ export interface ITypographiesListProps {
 
 export const TypographiesList: React.FunctionComponent<ITypographiesListProps> = ({ typographies }) => {
   return (
-    <ul className='typography-list styles-list'>
+    <ul className='styles-list'>
       {typographies.map((typography, index) => (
         <TypographyItem key={index} typography={typography} />
       ))}
