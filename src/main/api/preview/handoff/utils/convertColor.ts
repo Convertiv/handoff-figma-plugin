@@ -108,7 +108,7 @@ export function transformFigmaPaintToCssColor(paint: FigmaTypes.Paint, asLinearG
   return gradient ? transformGradientToCss(gradient, paint.type) : null;
 }
 
-export const transformFigmaFillsToCssColor = (fills: ReadonlyArray<FigmaTypes.Paint>, forceHexOrRgbaValue = false): { color: string, blend: string } | Error => {
+export const transformFigmaFillsToCssColor = (fills: ReadonlyArray<FigmaTypes.Paint>, forceHexOrRgbaValue = false): { color: string, blend: string } => {
   const count = fills?.length ?? 0;
   const hasLayers = count > 0;
   const hasMultipleLayers = count > 1;
