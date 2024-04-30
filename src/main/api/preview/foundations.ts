@@ -79,6 +79,7 @@ export async function getTypographyFoundations() {
   textStyles.forEach((style) => {
     const { name, machine_name, group } = fieldData(style.name);
     const lineHeight = style.lineHeight.unit !== 'AUTO' ? style.lineHeight.unit === 'PIXELS'? `${style.lineHeight.value}px` : `${style.lineHeight.value}px` : 1;
+    const lineHeightPx = style.lineHeight.unit === 'PIXELS' ? style.lineHeight.value : style.lineHeight.unit !== 'AUTO'? style.lineHeight.value * style.fontSize : style.fontSize;
     const letterSpacing = style.letterSpacing.unit === 'PERCENT' ? `${style.letterSpacing.value}%` : `${style.letterSpacing.value}px`;
 
     typographyArray.push({
@@ -90,6 +91,7 @@ export async function getTypographyFoundations() {
         fontFamily: style.fontName.family,
         fontWeight: style.fontName.style,
         lineHeight,
+        lineHeightPx,
         letterSpacing,
         textDecoration: style.textDecoration,
         textCase: style.textCase,
