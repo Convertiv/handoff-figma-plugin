@@ -1,5 +1,4 @@
 import React from "react";
-import * as Separator from '@radix-ui/react-separator';
 import { getTypographyFromMain } from "../../common/messages/definitions";
 import useRpcCall from "../hooks/useRpcCall";
 import * as Accordion from '@radix-ui/react-accordion';
@@ -8,6 +7,7 @@ import { Tabs } from '@radix-ui/themes';
 import FoundationsTokenPreviewView from "./foundations-token-preview";
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
+import { ChevronDownIcon } from '@radix-ui/react-icons';
 
 export const TypographiesView: React.FunctionComponent = () => {
   const groupedTypographies = useRpcCall(getTypographyFromMain, null, []);
@@ -15,7 +15,6 @@ export const TypographiesView: React.FunctionComponent = () => {
     <div>
       <h2>Typography</h2>
       <p>System of colors built out of main brand colors and adjusted for web.</p>
-      <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
       <Tabs.Root orientation="horizontal" defaultValue="styles" className="tabs-content">
         <Tabs.List>
           <Tabs.Trigger value="styles"><LayersTwoIcon/>Styles</Tabs.Trigger>
@@ -26,14 +25,20 @@ export const TypographiesView: React.FunctionComponent = () => {
             <Accordion.Root
               type='multiple'
               defaultValue={Object.keys(groupedTypographies)}
+              className="AccordionRoot minimal"
             >
               {Object.keys(groupedTypographies).map((typohraphyGroup, index) => (
                 <Accordion.Item key={index} value={typohraphyGroup}>
-                  <Accordion.Header>
-                    <Accordion.Trigger>{typohraphyGroup}</Accordion.Trigger>
-                    <span>{groupedTypographies[typohraphyGroup].length}</span>
+                  <Accordion.Header className="AccordionHeader">
+                    <Accordion.Trigger className="AccordionTrigger">
+                      <div>
+                        <ChevronDownIcon className="AccordionChevron" aria-hidden />
+                        {typohraphyGroup}
+                        <span>{groupedTypographies[typohraphyGroup].length}</span>
+                      </div>
+                    </Accordion.Trigger>
                   </Accordion.Header>
-                  <Accordion.Content>
+                  <Accordion.Content className="AccordionContent">
                     <TypographiesList key={typohraphyGroup} typographies={groupedTypographies[typohraphyGroup]} />
                   </Accordion.Content>
                 </Accordion.Item>
@@ -42,7 +47,7 @@ export const TypographiesView: React.FunctionComponent = () => {
             </Accordion.Root>
           )}
         </Tabs.Content>
-        <Tabs.Content value="tokens">
+        <Tabs.Content value="tokens" className="code-preview-wrapper">
           <FoundationsTokenPreviewView type="typography" />
         </Tabs.Content>
       </Tabs.Root>
