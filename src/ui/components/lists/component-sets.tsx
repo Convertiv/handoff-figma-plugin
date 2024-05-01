@@ -31,7 +31,7 @@ export const ComponentSetsList: React.FunctionComponent<IComponentSetsListProps>
           <ComponentSetItem
             component={componentSet}
             index={index}
-            key={componentSet.name}
+            key={componentSet.id}
             checked={active}
             onCheckedChangeHandler={itemToggleHandler}
           />
