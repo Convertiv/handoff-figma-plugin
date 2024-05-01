@@ -8,6 +8,7 @@ import { getPageNodeForNode} from "./api/nodes";
 import { setDebug } from "../common/utilities";
 import { registerRpcHandlers } from "./rpc";
 import { setUserPluginSettings } from "./api/settings";
+import { ComponentsCache } from "./api/cache";
 
 const debug = setDebug("main");
 
@@ -23,8 +24,9 @@ function registerFigmaEventHandlers() {
     figmaMessages.publish(selectionChanged(getCurrentState()));
   });
 
-  figma.on("documentchange", () => {
-    debug.log("Document changed");
+  figma.on("documentchange", (event) => {
+    debug.log("Document changed", event.documentChanges[0]);
+    ComponentsCache.getInstance().documentChangedHandler(event);
     figmaMessages.publish(documentChanged(null));
   });
 

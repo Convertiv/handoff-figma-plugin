@@ -1,6 +1,6 @@
 import { ISelection, IState } from "../../common/types";
 import { isComponentSet } from "../../common/types/node-guards";
-import { getHandoffComponents, getPageNodeForNode, getParentComponentSetNode, getPathRelativeToParentComponentSet } from "./nodes";
+import { getExposedComponents, getPageNodeForNode, getParentComponentSetNode, getPathRelativeToParentComponentSet } from "./nodes";
 
 export function getCurrentPageSelection(): ISelection[] {
   if (figma.currentPage.selection.length > 0) {
@@ -20,7 +20,7 @@ export function getCurrentPageSelection(): ISelection[] {
 }
 
 export function getCurrentState(): IState {
-  const components = getHandoffComponents(figma.root);
+  const components = getExposedComponents();
   const selection = getCurrentPageSelection();
   return {
     components,

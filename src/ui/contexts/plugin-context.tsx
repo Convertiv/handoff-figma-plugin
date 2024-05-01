@@ -1,6 +1,6 @@
 import React, { createContext, useEffect, useState } from "react";
 import { IHandoffComponentNode, ISelection, IUserPluginSettings } from "../../common/types";
-import { documentChanged, getHandoffComponentsFromMain, getSelectionFromMain, getUserPluginSettingsFromMain, selectionChanged, settingsChanged } from "../../common/messages/definitions";
+import { componentsChanged, getHandoffComponentsFromMain, getSelectionFromMain, getUserPluginSettingsFromMain, selectionChanged, settingsChanged } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
 import useMessageHandler from "../hooks/useMessageHandler";
 import { setDebug } from "../../common/utilities";
@@ -77,7 +77,7 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
     setSettingsIsDirty(true);
   });
 
-  useMessageHandler(documentChanged, () => {
+  useMessageHandler(componentsChanged, () => {
     setIsDirty(true);
   });
 

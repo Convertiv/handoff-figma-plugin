@@ -2,10 +2,11 @@ export const debug = {
   'bus': true,
   'rpc': true,
   'ui': false,
-  'settings': true,
+  'settings': false,
   'ui.metadata': false,
   'main.metadata': false,
-  'main': false,
+  'main': true,
+  'cache': true,
 };
 
 export const pluginNamespace = "convertiv_handoff_app";

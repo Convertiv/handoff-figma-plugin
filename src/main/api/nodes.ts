@@ -1,5 +1,6 @@
 import { IHandoffComponentNode, UiBaseNode } from "../../common/types";
 import { isComponentSet, isPageNode, hasChildren, isSliceNode } from "../../common/types/node-guards";
+import { ComponentsCache } from "./cache";
 import { getHandoffMetadata } from "./metadata";
 
 export function getParentComponentSetNode(node: BaseNode): ComponentSetNode | null {
@@ -179,17 +180,23 @@ export function findDescendant<T>(node: BaseNode, searchFn: (node: any) => node 
 }
   
 
-export function getHandoffComponents(node: BaseNode): IHandoffComponentNode[] {
-  const componentSets = getComponentSets(node).filter((componentSet) => componentSet.metadata.exposed);
+export function getExposedComponents(): IHandoffComponentNode[] {
+  const componentSets = getComponents().filter((componentSet) => componentSet.metadata.exposed);
 
   return componentSets;
 };
 
-// TODO: there is a perfomance impact here because of the recursion and parsing all document pages
-// A full parse on some document takes a second and creates lag on updates
-// We should figure out an impact on UI performance and consider caching ComponentSet nodes
-// Details https://www.figma.com/plugin-docs/accessing-document/#full-document-traversal
-export function getComponentSets(node: BaseNode, level = 0): IHandoffComponentNode[] {
+export function getComponents(): IHandoffComponentNode[] {
+  const cache = ComponentsCache.getInstance();
+
+  if (!cache.hasInitialized) {
+    cache.init(getFigmaComponents(figma.root));
+  }
+
+  return cache.getComponents();
+}
+
+export function getFigmaComponents(node: BaseNode, level = 0): IHandoffComponentNode[] {
   let componentSets: IHandoffComponentNode[] = [];
   
   if (isComponentSet(node)) {
@@ -209,11 +216,9 @@ export function getComponentSets(node: BaseNode, level = 0): IHandoffComponentNo
       console.error(`Node ${node.id}, named ${node.name}:`, error);
     }
     
-  }
-
-  if (level < 20 && 'children' in node) {
+  } else if (level < 10 && 'children' in node) {
     for (const child of node.children) {
-      const childComponentSets = getComponentSets(child, level + 1);
+      const childComponentSets = getFigmaComponents(child, level + 1);
       componentSets = componentSets.concat(childComponentSets);
     }
   }

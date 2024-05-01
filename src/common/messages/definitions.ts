@@ -2,26 +2,14 @@ import { GroupedStyles, IComponentSetMetadata, IHandoffComponentNode, ISelection
 import { createFigmaMessageDefinition } from "./bus";
 import { createFigmaRpcDefinition } from "./rpc";
 
-export const uiReady = 
-  createFigmaMessageDefinition("UI_READY");
-
-export const closePlugin =
-  createFigmaMessageDefinition("CLOSE_PLUGIN");
-
-export const documentChanged =
-  createFigmaMessageDefinition<null>("DOCUMENT_CHANGED");
-
-export const settingsChanged =
-  createFigmaMessageDefinition<null>("SETTINGS_CHANGED");
-
-export const selectionChanged = 
-  createFigmaMessageDefinition<{ components: IHandoffComponentNode[], selection: ISelection[] }>("SELECTION_CHANGED");
-
-export const changeSelection = 
-  createFigmaMessageDefinition<{ nodeId: string }>("CHANGE_SELECTION");
-
-export const saveNodeMetadata = 
-  createFigmaMessageDefinition<{ node: any, metadata: any }>("SAVE_NODE_METADATA");
+export const uiReady = createFigmaMessageDefinition("UI_READY");
+export const closePlugin = createFigmaMessageDefinition("CLOSE_PLUGIN");
+export const documentChanged = createFigmaMessageDefinition<null>("DOCUMENT_CHANGED");
+export const componentsChanged = createFigmaMessageDefinition<null>("COMPONENTS_CHANGED");
+export const settingsChanged = createFigmaMessageDefinition<null>("SETTINGS_CHANGED");
+export const selectionChanged = createFigmaMessageDefinition<{ components: IHandoffComponentNode[], selection: ISelection[] }>("SELECTION_CHANGED");
+export const changeSelection = createFigmaMessageDefinition<{ nodeId: string }>("CHANGE_SELECTION");
+export const saveNodeMetadata = createFigmaMessageDefinition<{ node: any, metadata: any }>("SAVE_NODE_METADATA");
 
 export const setHandoffMetadataFromMain = createFigmaMessageDefinition<{ nodeId: string, metadata: IComponentSetMetadata }>("SET_HANDOFF_METADATA_FROM_MAIN");
 export const resetHandoffMetadataFromMain = createFigmaMessageDefinition<{ nodeId: string }>("RESET_HANDOFF_METADATA_FROM_MAIN");

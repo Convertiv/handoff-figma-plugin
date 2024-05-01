@@ -20,7 +20,7 @@ import {
 import { UiBaseNode } from "../../common/types";
 import { getHandoffMetadata, getVariantNames } from "../api/metadata";
 import { getAllTokenNameSegments } from "../api/metadata/token-name-segments";
-import { getComponentSets, getHandoffComponents, getNodeById, getNodeByPath, getUiBaseNodeById } from "../api/nodes";
+import { getComponents, getExposedComponents, getNodeById, getNodeByPath, getUiBaseNodeById } from "../api/nodes";
 import { setDebug } from "../../common/utilities";
 import { getColorsTokenPreview, getEffectTokenPreview, getTokenPreview, getTypographyTokenPreview } from "../api/preview/token-preview";
 import { isComponentSet } from "../../common/types/node-guards";
@@ -40,11 +40,11 @@ export function registerRpcHandlers() {
   });
 
   FigmaRpc.handle(getHandoffComponentsFromMain, () => {
-    return getHandoffComponents(figma.root);
+    return getExposedComponents();
   });
 
   FigmaRpc.handle(getComponentSetsFromMain, () => {
-    return getComponentSets(figma.root);
+    return getComponents();
   });
 
   FigmaRpc.handle(getAllTokenNameSegmentsFromMain, (variantPropertyGroup) => {
