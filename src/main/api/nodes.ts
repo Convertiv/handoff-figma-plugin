@@ -213,7 +213,7 @@ export function getComponentSets(node: BaseNode, level = 0): IHandoffComponentNo
 
   if (level < 20 && 'children' in node) {
     for (const child of node.children) {
-      const childComponentSets = getComponentSets(child, level++);
+      const childComponentSets = getComponentSets(child, level + 1);
       componentSets = componentSets.concat(childComponentSets);
     }
   }
