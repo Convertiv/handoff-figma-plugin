@@ -19,8 +19,8 @@ export function getCurrentPageSelection(): ISelection[] {
   }
 }
 
-export function getCurrentState(): IState {
-  const components = getExposedComponents();
+export async function getCurrentState(): Promise<IState> {
+  const components = await getExposedComponents();
   const selection = getCurrentPageSelection();
   return {
     components,

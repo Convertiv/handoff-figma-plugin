@@ -12,7 +12,7 @@ type ComponentTokens = {
   }
 }
 
-export const processComponentSet = (node: ComponentSetNode): ComponentTokens => {
+export const processComponentSet = async (node: ComponentSetNode): Promise<ComponentTokens> => {
   let componentsMetadata = new Map<string, FigmaTypes.ComponentMetadata>();
   node.children.forEach((component) => {
     componentsMetadata.set(component.id, {
@@ -23,7 +23,7 @@ export const processComponentSet = (node: ComponentSetNode): ComponentTokens => 
     });
   });
 
-  const definition = getComponentSetComponentDefinition(node);
+  const definition = await getComponentSetComponentDefinition(node);
   const components = getComponentNodesWithMetadata(node, componentsMetadata);
 
   const componentTokens: ComponentTokens = {};
@@ -56,8 +56,8 @@ const getComponentNodesWithMetadata = (
   });
 };
 
-const getComponentSetComponentDefinition = (componentSet: ComponentSetNode): ComponentDefinition | null => {
-  const metadata = getHandoffMetadata(componentSet);
+const getComponentSetComponentDefinition =  async (componentSet: ComponentSetNode): Promise<ComponentDefinition | null> => {
+  const metadata = await getHandoffMetadata(componentSet);
 
   const id = componentSet.id;
   const name = slugify(metadata.name ?? componentSet.name);

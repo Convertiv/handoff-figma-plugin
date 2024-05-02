@@ -6,6 +6,7 @@ import { getUpdatedVariantDefaults } from "./defaults";
 import { getUpdatedReplacements } from "./replacements";
 import { getAllTokenNameSegments, getUpdatedTokenNameSegments } from "./token-name-segments";
 import { getNodeById } from "../nodes";
+import { ComponentsCache } from "../cache";
 
 const debug = setDebug('main.metadata');
 
@@ -19,9 +20,9 @@ export function getMetadataKey(nodeId: string, key: string) {
   return `node_${nodeId}_${key}`;
 }
 
-export function setMetadata(nodeId: string, key: string, metadata: object) {
+export async function setMetadata(nodeId: string, key: string, metadata: object) {
   const metadataKey = getMetadataKey(nodeId, key);
-  const node = figma.getNodeById(nodeId);
+  const node = await getNodeById(nodeId);
   
   if (!node) {
     throw new Error(
@@ -33,18 +34,17 @@ export function setMetadata(nodeId: string, key: string, metadata: object) {
   debug.log(`Metadata "${key}" set for node ${nodeId}:`, metadata);
 }
 
-export function getMetadata(nodeId: string, key: string): IComponentSetMetadata {
-  const metadataKey = getMetadataKey(nodeId, key);
-  const node = figma.getNodeById(nodeId);
+export async function getMetadata(node: BaseNode, key: string): Promise<IComponentSetMetadata> {
+  const metadataKey = getMetadataKey(node.id, key);
   
   if (!node || !isComponentSet(node)) {
     throw new Error(
-      `Unable to get metadata for node ${nodeId} (reason: Node was not found, or wasn't a component set).`
+      `Unable to get metadata for node ${node.id} (reason: Node was not found, or wasn't a component set).`
     );
   }
   
   const value = node.getSharedPluginData(config.pluginNamespace, metadataKey);
-  debug.log(`Metadata "${key}" retrieved for node ${nodeId}:`, value);
+  debug.log(`Metadata "${key}" retrieved for node ${node.id}:`, value);
 
   if (!value || value.length === 0) {
     return undefined;
@@ -74,8 +74,8 @@ export function getVariantNames(variantGroupProperties: VariantGroupProperties):
   return Object.keys(variantGroupProperties);
 }
 
-export function getHandoffMetadata(node: ComponentSetNode): IComponentSetMetadata {
-  const metadata = getMetadata(node.id, "settings");
+export async function getHandoffMetadata(node: ComponentSetNode): Promise<IComponentSetMetadata> {
+  const metadata = await getMetadata(node, "settings");
 
   if (!metadata) {
     return {
@@ -84,16 +84,17 @@ export function getHandoffMetadata(node: ComponentSetNode): IComponentSetMetadat
     };
   }
 
-  return getMetadata(node.id, "settings");
+  return metadata;
 };
 
 export function setHandoffMetadata(nodeId: string, metadata: IComponentSetMetadata): void {
+  ComponentsCache.getInstance().updateComponentMetadata(nodeId, metadata);
   setMetadata(nodeId, "settings", metadata);
 }
 
-export function resetHandoffMetadata(nodeId: string): void {
-  const node = getNodeById(nodeId);
-  
+export async function resetHandoffMetadata(nodeId: string) {
+  const node = await getNodeById(nodeId);
+
   setHandoffMetadata(nodeId, {
     ...getDefaultHandoffMetadata(),
     name: node.name,
@@ -101,8 +102,8 @@ export function resetHandoffMetadata(nodeId: string): void {
   });
 }
 
-export function getUpdatedHandoffMetadata(node: ComponentSetNode): IComponentSetMetadata {
-  const metadata = getHandoffMetadata(node);
+export async function getUpdatedHandoffMetadata(node: ComponentSetNode): Promise<IComponentSetMetadata> {
+  const metadata = await getHandoffMetadata(node);
 
   const tokenNameSegments = getUpdatedTokenNameSegments(getVariantNames(node.variantGroupProperties), metadata.tokenNameSegments);
   const defaults = getUpdatedVariantDefaults(node.variantGroupProperties, metadata.defaults);

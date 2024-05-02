@@ -20,8 +20,8 @@ function initPlugin() {
 }
 
 function registerFigmaEventHandlers() {
-  figma.on("selectionchange", () => {
-    figmaMessages.publish(selectionChanged(getCurrentState()));
+  figma.on("selectionchange", async () => {
+    figmaMessages.publish(selectionChanged(await getCurrentState()));
   });
 
   figma.on("documentchange", (event) => {

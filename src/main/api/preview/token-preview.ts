@@ -5,8 +5,8 @@ import transformColors from "./handoff/transformers/css/design/colors";
 import transformEffects from "./handoff/transformers/css/design/effects";
 import transformTypography from "./handoff/transformers/css/design/typography";
 
-export function getTokenPreview(node: ComponentSetNode) {
-  const tokensets = processComponentSet(node);
+export async function getTokenPreview(node: ComponentSetNode) {
+  const tokensets = await processComponentSet(node);
   let tokens: string = "";
 
   for (const key in tokensets) {

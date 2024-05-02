@@ -64,15 +64,16 @@ export function getPageNodeForNode(node: BaseNode): PageNode | null {
 }
 
 // Convenience wrapper to handle deprication in the future
-export function getNodeById(nodeId: string): BaseNode | null {
+export async function getNodeById(nodeId: string): Promise<BaseNode | null> {
   // TODO: sync version was marked as deprecated
   // Details here: https://www.figma.com/plugin-docs/api/figma/#getnodebyid
   // Might need to replace with figma.getNodeByIdAsync() or figma.findOne()
+  
   return figma.getNodeById(nodeId);
 }
 
-export function getUiBaseNodeById(nodeId: string): UiBaseNode | null {
-  const node = getNodeById(nodeId);
+export async function getUiBaseNodeById(nodeId: string): Promise<UiBaseNode | null> {
+  const node = await getNodeById(nodeId);
   const path = getPathRelativeToParentComponentSet(node as BaseNode);
   
   return {
@@ -83,21 +84,20 @@ export function getUiBaseNodeById(nodeId: string): UiBaseNode | null {
   }
 }
 
-export function getNodeByPath(startNode: BaseNode, path: string): UiBaseNode | null {
+export async function getNodeByPath(startNode: BaseNode, path: string): Promise<UiBaseNode | null> {
   const pathSegments = path.split(" > ");
   let currentNode: BaseNode & ChildrenMixin;
   if (!isComponentSet(startNode)) {
     throw new Error("Start node must be a component set");
   }
 
-  if (hasChildren(startNode)) {
-    currentNode = startNode;
-  } else {
-    currentNode = getNodeById((startNode as BaseNode).id) as BaseNode & ChildrenMixin;
+  if (!hasChildren(startNode)) {
+    throw new Error("Start node must have children property");
   }
 
   for (const segment of pathSegments) {
     if (segment.startsWith("$")) {
+      currentNode = startNode;
       continue;
     }
 
@@ -105,22 +105,7 @@ export function getNodeByPath(startNode: BaseNode, path: string): UiBaseNode | n
     if (match) {
       const type = match[1];
       const name = match[2];
-      let foundNode: BaseNode | null = null;
-      const searchNode = (node: BaseNode & ChildrenMixin) => {
-        for (const child of node.children) {
-          if (child.type === type && child.name === name) {
-            foundNode = child;
-            break;
-          }
-          if (hasChildren(child)) {
-            searchNode(child as BaseNode & ChildrenMixin);
-          }
-          if (foundNode) {
-            break;
-          }
-        }
-      };
-      searchNode(currentNode);
+      const foundNode: BaseNode | null = findDescendant(currentNode, (node) => node.type === type && node.name === name);
 
       if (!foundNode) {
         return null;
@@ -133,14 +118,14 @@ export function getNodeByPath(startNode: BaseNode, path: string): UiBaseNode | n
   }
 
   if (currentNode) {
-    const currentNodePath = getPathRelativeToParentComponentSet(currentNode);
-
     return {
       id: currentNode.id,
       name: currentNode.name,
       type: currentNode.type,
-      path: currentNodePath,
+      path: path,
     };
+  } else {
+    return null;
   }
 }
 
@@ -148,12 +133,12 @@ export function isWithinComponentSet(node: BaseNode): boolean {
   return !!getParentComponentSetNode(node);
 }
 
-export function findParent<T>(node: BaseNode, searchFn: (node: any) => node is T): T | null {
+export function findParent<T extends BaseNode>(node: BaseNode, searchFn: (node: BaseNode) => boolean): T | null {
   let parent = node.parent;
 
   while (parent) {
     if (searchFn(parent)) {
-      return parent;
+      return parent as T;
     }
     parent = parent.parent;
   }
@@ -161,16 +146,16 @@ export function findParent<T>(node: BaseNode, searchFn: (node: any) => node is T
   return null;
 }
 
-export function findDescendant<T>(node: BaseNode, searchFn: (node: any) => node is T): T | null {
+export function findDescendant<T extends BaseNode>(node: BaseNode & ChildrenMixin, searchFn: (node: BaseNode) => boolean): T | null {
   if (hasChildren(node)) {
     for (const child of node.children) {
       if (searchFn(child)) {
-        return child;
+        return child as T;
       }
       if (hasChildren(child)) {
         const found = findDescendant(child, searchFn);
         if (found) {
-          return found;
+          return found as T;
         }
       }
     }
@@ -180,27 +165,27 @@ export function findDescendant<T>(node: BaseNode, searchFn: (node: any) => node 
 }
   
 
-export function getExposedComponents(): IHandoffComponentNode[] {
-  const componentSets = getComponents().filter((componentSet) => componentSet.metadata.exposed);
+export async function getExposedComponents(): Promise<IHandoffComponentNode[]> {
+  const componentSets = await getComponents();
 
-  return componentSets;
+  return componentSets.filter((componentSet) => componentSet.metadata.exposed);
 };
 
-export function getComponents(): IHandoffComponentNode[] {
+export async function getComponents(): Promise<IHandoffComponentNode[]> {
   const cache = ComponentsCache.getInstance();
 
   if (!cache.hasInitialized) {
-    cache.init(getFigmaComponents(figma.root));
+    cache.init(await getFigmaComponents(figma.root));
   }
 
   return cache.getComponents();
 }
 
-export function getFigmaComponents(node: BaseNode, level = 0): IHandoffComponentNode[] {
+export async function getFigmaComponents(node: BaseNode, level = 0): Promise<IHandoffComponentNode[]> {
   let componentSets: IHandoffComponentNode[] = [];
   
   if (isComponentSet(node)) {
-    const metadata = getHandoffMetadata(node);
+    const metadata = await getHandoffMetadata(node);
 
     // variantGroupProperties can be malformed due to user error in Figma, which throws an exception
     try {
@@ -218,7 +203,7 @@ export function getFigmaComponents(node: BaseNode, level = 0): IHandoffComponent
     
   } else if (level < 10 && 'children' in node) {
     for (const child of node.children) {
-      const childComponentSets = getFigmaComponents(child, level + 1);
+      const childComponentSets = await getFigmaComponents(child, level + 1);
       componentSets = componentSets.concat(childComponentSets);
     }
   }

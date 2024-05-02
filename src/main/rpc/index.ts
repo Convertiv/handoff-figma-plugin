@@ -55,20 +55,20 @@ export function registerRpcHandlers() {
     return getUiBaseNodeById(nodeId);
   });
 
-  FigmaRpc.handle(getNodeByPathFromMain, ({ startNodeId, path }) => {
-    const node = figma.getNodeById(startNodeId);
-    return getNodeByPath(node, path);
+  FigmaRpc.handle(getNodeByPathFromMain, async ({ startNodeId, path }) => {
+    const startNode = await getNodeById(startNodeId);
+    return getNodeByPath(startNode, path);
   });
 
-  FigmaRpc.handle(getPartNodesFromMain, ({ componentSetId }) => {
-    const componentSet = getNodeById(componentSetId);
+  FigmaRpc.handle(getPartNodesFromMain, async ({ componentSetId }) => {
+    const componentSet = await getNodeById(componentSetId);
     const partNodes: UiBaseNode[] = [];
 
     if (isComponentSet(componentSet)) {
-      const metadata = getHandoffMetadata(componentSet);
+      const metadata = await getHandoffMetadata(componentSet);
       metadata.parts.forEach((part) => {
-        part.definitions.forEach((definition) => {
-          const node = getNodeByPath(componentSet, definition.from);
+        part.definitions.forEach(async (definition) => {
+          const node = await getNodeByPath(componentSet, definition.from);
           if (node) {
             partNodes.push(node);
           } else {
@@ -80,17 +80,17 @@ export function registerRpcHandlers() {
       throw new Error(`${componentSetId} is not a component set`);
     }
 
-    return partNodes;
+    return Promise.all(partNodes);
   });
 
-  FigmaRpc.handle(getTokenPreviewFromMain, ({ componentSetId }) => {
-    const componentSet = getNodeById(componentSetId);
+  FigmaRpc.handle(getTokenPreviewFromMain, async ({ componentSetId }) => {
+    const componentSet = await getNodeById(componentSetId);
     if (!isComponentSet(componentSet)) {
       throw new Error(`${componentSetId} is not a component set`);
     }
 
     return {
-      tokenPreview: getTokenPreview(componentSet)
+      tokenPreview: await getTokenPreview(componentSet)
     };
   });
 

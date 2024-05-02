@@ -1,10 +1,11 @@
 import figmaMessages from "../../common/messages/bus";
-import { IHandoffComponentNode } from "../../common/types";
+import { IComponentSetMetadata, IHandoffComponentNode } from "../../common/types";
 import { isComponentSet } from "../../common/types/node-guards";
 import { getHandoffMetadata } from "./metadata";
 import { getComponents, getNodeById } from "./nodes";
 import { componentsChanged } from "../../common/messages/definitions";
 import { setDebug } from "../../common/utilities";
+import { debounce } from "../../ui/utils";
 
 const debug = setDebug('cache');
 
@@ -19,6 +20,7 @@ export class ComponentsCache {
   private static instance: ComponentsCache;
   private components: Map<string, IHandoffComponentNode> = new Map<string, IHandoffComponentNode>();
   public hasInitialized: boolean = false;
+  private lastUpdateId: string = '';
 
   private checkInitialized() {
     if (!this.hasInitialized) {
@@ -26,14 +28,15 @@ export class ComponentsCache {
     }
   }
 
-  public documentChangedHandler(event: DocumentChangeEvent) {
-    let hasUpdated = false;
+  public async documentChangedHandler(event: DocumentChangeEvent) {
+    let needsPublish = false;
 
-    event.documentChanges.forEach((change) => {
+    // Update the cache with changes coming from Figma
+    await Promise.all(event.documentChanges.map(async (change) => {
       if (this.hasComponent(change.id)) {
-        const node = getNodeById(change.id);
+        const node = await getNodeById(change.id);
         if (isComponentSet(node)) {
-          const metadata = getHandoffMetadata(node);
+          const metadata = await getHandoffMetadata(node);
           this.updateComponent({
             id: node.id,
             name: node.name,
@@ -41,14 +44,16 @@ export class ComponentsCache {
             variantGroupProperties: node.variantGroupProperties,
             metadata,
           });
-          hasUpdated = true;
+          // Avoid publishing multiple times if we already published an update for this change
+          if (this.lastUpdateId !== change.id) {
+            needsPublish = true;
+          }
         }
       }
-    });
+    }));
 
-    if (hasUpdated) {
-      debug.log('Components cache updated');
-      figmaMessages.publish(componentsChanged(null));
+    if (needsPublish) {
+      this.publishUpdate();
     }
   }
     
@@ -58,6 +63,11 @@ export class ComponentsCache {
     }
     
     return ComponentsCache.instance;
+  }
+
+  public publishUpdate() {
+    debug.log('Components cache updated');
+    figmaMessages.publish(componentsChanged(null));
   }
   
   public getComponent(id: string): IHandoffComponentNode | undefined {
@@ -78,6 +88,21 @@ export class ComponentsCache {
   public updateComponent(component: IHandoffComponentNode): void {
     this.checkInitialized();
     this.components.set(component.id, component);
+    this.lastUpdateId = component.id;
+  }
+
+  public updateComponentMetadata(id: string, metadata: IComponentSetMetadata): void {
+    this.checkInitialized();
+    const component = this.components.get(id);
+    if (component) {
+      this.components.set(id, {
+        ...component,
+        metadata,
+      });
+      this.lastUpdateId = id;
+    }
+    
+    this.publishUpdate();
   }
   
   public removeComponent(id: string): void {
@@ -94,8 +119,9 @@ export class ComponentsCache {
     this.components.clear();
   }
   
-  public refreshAll() {
-    getComponents().forEach((component) => {
+  public async refreshAll() {
+    const components = await getComponents()
+    components.forEach((component) => {
       this.components.set(component.id, component);
     });
   }
