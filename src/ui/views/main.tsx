@@ -5,7 +5,8 @@ import { ReactComponent as CubeIcon } from '../assets/icons/cube.svg';
 import { ReactComponent as CubeFilledIcon } from '../assets/icons/cube-filled.svg';
 import { ReactComponent as GridIcon } from '../assets/icons/grid.svg';
 import { ReactComponent as GridFilledIcon } from '../assets/icons/grid-filled.svg';
-import { ReactComponent as SettingsSliderIcon } from '../assets/icons/settings-slider.svg';
+import { ReactComponent as SettingsGearIcon } from '../assets/icons/settings-gear.svg';
+import { ReactComponent as SettingsGearFilledIcon } from '../assets/icons/settings-gear-filled.svg';
 import { Theme, Tabs, Box } from '@radix-ui/themes';
 import SettingsView from './settings';
 import HelpView from './help';
@@ -24,7 +25,7 @@ const MainView: React.FunctionComponent = () => {
           </div>
           <div>
             <Tabs.Trigger value="help"><CircleQuestionmarkIcon /><CircleQuestionmarkFilledIcon className="icon-active" /></Tabs.Trigger>
-            <Tabs.Trigger value="settings"><SettingsSliderIcon /></Tabs.Trigger>
+            <Tabs.Trigger value="settings"><SettingsGearIcon /><SettingsGearFilledIcon className="icon-active" /></Tabs.Trigger>
           </div>
         </Tabs.List>
 
