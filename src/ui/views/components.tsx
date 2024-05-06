@@ -25,14 +25,16 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
     if (components.length > 0 && !addingComponent) {
       setTabValue((prev) => {
         if (prev === '') {
-          return components[0].id;
+          const componentId = components[0].id;
+          figmaMessages.publish(changeSelection({ nodeId: componentId }));
+          return componentId;
         }
         return prev;
       });
     } else {
       setAddingComponent(true);
     }
-  }, [components, hasLoaded]);
+  }, [components, hasLoaded, addingComponent]);
 
   // Switch view to add component
   const addComponentViewHandler = (state?: boolean) => {
