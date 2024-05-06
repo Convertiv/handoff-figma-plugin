@@ -12,7 +12,6 @@ import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
 import { motion } from "framer-motion";
 import figmaMessages from '../../../common/messages/bus';
-import { isComponentSet } from '../../../common/types/node-guards';
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;
