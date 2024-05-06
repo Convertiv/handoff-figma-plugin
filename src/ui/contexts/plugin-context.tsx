@@ -31,11 +31,12 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
 
   // On mount
   useEffect(() => {
-    const getSelection = async () => {
+    const init = async () => {
       const selection = await FigmaRpc.call(getSelectionFromMain);
       setSelection(selection);
     };
-    getSelection();
+
+    init();
   }, []);
 
   // Initialize with components from main and update when "dirty" 
