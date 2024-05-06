@@ -12,6 +12,7 @@ import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
 import { motion } from "framer-motion";
 import figmaMessages from '../../../common/messages/bus';
+import { isComponentSet } from '../../../common/types/node-guards';
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;
@@ -33,7 +34,12 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
     // Selected nodes are used to create parts from the partsSelectedNode state
     const async = async (nodeIds: string[]) => {
       const nodes = await Promise.all(nodeIds.map(async (nodeId) => FigmaRpc.call(getNodeByIdFromMain, { nodeId })));
-      setPartsSelectedNode(nodes);
+      const filteredNodes = nodes.filter((node) => node.type !== 'COMPONENT_SET');
+      if (filteredNodes.length === 0) {
+        setPartsSelectedNode(null); 
+      } else {
+        setPartsSelectedNode(filteredNodes);
+      }
     };
 
     // Check if all selected nodes are in our current component set
