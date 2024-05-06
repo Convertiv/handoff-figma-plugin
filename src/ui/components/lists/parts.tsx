@@ -7,7 +7,6 @@ import { usePluginContext } from '../../contexts/plugin-context';
 import { FigmaRpc } from '../../../common/messages/rpc';
 import { changeSelection, getNodeByIdFromMain } from '../../../common/messages/definitions';
 import AddPartItem from '../items/add-part';
-import RenamePartItem from '../items/rename-part';
 import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
 import { motion } from "framer-motion";
@@ -139,27 +138,18 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         />
       )}
         {listIterator((part, _active, index) => (
-          isRenaming(part)? (
-            <RenamePartItem
-              componentId={component.id}
-              part={part}
-              index={index}
-              renamePartHandler={itemUpdateHandler}
-              stopRenamingPartHandler={stopRenamingPartHandler}
-              partNameValidator={partNameValidator}
-              key={`${part.name}-${index}`}
-            />
-          ):(
-            <PartListItem
-              componentId={component.id}
-              index={index}
-              partItemUpdateHandler={itemUpdateHandler}
-              startRenamingPartHandler={startRenamingPartHandler}
-              partRemoveHandler={itemRemoveHandler}
-              part={part}
-              key={`${part.name}-${index}`}
-            />
-          )
+          <PartListItem
+            isRenaming={isRenaming(part)}
+            componentId={component.id}
+            index={index}
+            partItemUpdateHandler={itemUpdateHandler}
+            startRenamingPartHandler={startRenamingPartHandler}
+            partRemoveHandler={itemRemoveHandler}
+            stopRenamingPartHandler={stopRenamingPartHandler}
+            partNameValidator={partNameValidator}
+            part={part}
+            key={`${part.name}-${index}`}
+          />
         ))}
         {!list || list.length === 0 && (
           <div style={{ textAlign: 'center' }}>
