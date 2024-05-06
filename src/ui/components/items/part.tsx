@@ -95,7 +95,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
       ])} 
     >
       <Accordion.Header className="AccordionHeader">
-        <Accordion.Trigger className="AccordionTrigger">
+        <Accordion.Trigger className="AccordionTrigger" disabled={isRenaming}>
           {isRenaming? (
             <RenamePartItem
               part={part}
@@ -120,7 +120,8 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                     <DotsHorizontalIcon />
                   </DropdownMenu.Trigger>
                   <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
-                    <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
+                    <DropdownMenu.Item className="DropdownMenuItem" onClick={(event) => {
+                      event.preventDefault();
                       startRenamingPartHandler(part);
                     } }>
                         <PencilIcon />
