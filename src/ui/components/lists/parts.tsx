@@ -20,7 +20,7 @@ export type IPartsListProps = {
 
 export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, partsUpdateHandler, component }) => {
   const [ accordionValue, setAccordionValue ] = React.useState('part-0');
-  const [ prevAccordionValue, setPrevAccordionValue ] = React.useState('part-0');
+  const [ _prevAccordionValue, setPrevAccordionValue ] = React.useState('part-0');
   const [ addingPart, setAddingPart ] = React.useState(false);
   const [ renamingPart, setRenamingPart ] = React.useState<string | null>(null);
   const [ partsSelectedNode, setPartsSelectedNode ] = React.useState<UiBaseNode[] | null>(null);
@@ -78,13 +78,13 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   }
 
   const startRenamingPartHandler = (part: IComponentPart) => {
-    setPrevAccordionValue(accordionValue);
+    // setPrevAccordionValue(accordionValue);
     setRenamingPart(part.name);
   }
 
   const stopRenamingPartHandler = () => {
     setRenamingPart(null);
-    setAccordionValue(prevAccordionValue);
+    // setAccordionValue(prevAccordionValue);
   };
 
   const isRenaming = (part: IComponentPart) => {
@@ -148,7 +148,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
             stopRenamingPartHandler={stopRenamingPartHandler}
             partNameValidator={partNameValidator}
             part={part}
-            key={`${part.name}-${index}`}
+            key={part.key}
           />
         ))}
         {!list || list.length === 0 && (

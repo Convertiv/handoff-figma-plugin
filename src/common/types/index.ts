@@ -46,6 +46,7 @@ export interface IComponentSetMetadata {
 
 export interface IComponentPart {
   name: string;
+  key?: string;
   definitions?: IExportDefinition[];
 }
 

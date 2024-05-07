@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useMemo } from "react";
 import PartsList from "../components/lists/parts";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
@@ -67,6 +67,17 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
     }));
   }, [component]);
 
+  // Generate unique keys for parts and store them in the metadata.
+  // This helps with React redraws when parts are updated.
+  const parts = useMemo(() => {
+    return component.metadata.parts.map((part) => {
+      return {
+        ...part,
+        key: part.key ?? Math.random().toString(36).substring(7),
+      };
+    });
+  }, [component.metadata.parts]);
+
   return (
     <>
       <h2>
@@ -82,7 +93,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
           <Tabs.Content value="parts">
             <PartsList
               component={component}
-              parts={component.metadata.parts}
+              parts={parts}
               partsUpdateHandler={partsUpdateHandler}
             />
           </Tabs.Content>
