@@ -71,6 +71,12 @@ export const getComponentName = (component: IHandoffComponentNode): string => {
   }
 }
 
+/**
+ * Debounce a callback function for a given delay
+ * @param callback 
+ * @param delay 
+ * @returns 
+ */
 export const debounce = <T extends (...args: Parameters<T>) => ReturnType<T>>(
 	callback: T,
 	delay: number
@@ -93,4 +99,12 @@ export const debounce = <T extends (...args: Parameters<T>) => ReturnType<T>>(
 		});
 		return p;
 	};
+}
+
+/**
+ * Generate a random string key for use in React lists
+ * @returns random string
+ */
+export const generateItemKey = () => {
+  return Math.random().toString(36).substring(7);
 }

@@ -11,6 +11,7 @@ import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
 import { motion } from "framer-motion";
 import figmaMessages from '../../../common/messages/bus';
+import { generateItemKey } from '../../utils';
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;
@@ -59,6 +60,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
 
     return {
       name: 'New Part',
+      key: generateItemKey(),
       definitions,
     };
   }

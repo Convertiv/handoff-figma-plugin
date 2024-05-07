@@ -37,13 +37,13 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
 >(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler, stopRenamingPartHandler, partNameValidator, isRenaming }, forwardedRef) => {
   const { isReady, partNodes, definitions, partType, PartIcon } = usePart(part, componentId);
   const { selection } = usePluginContext();
-
+  
   const definitionsUpdateHandler = useCallback((definitions: IExportDefinition[]) => {
     partItemUpdateHandler({
       ...part,
       definitions,
     }, index);
-  }, [part]); 
+  }, [part, partItemUpdateHandler]); 
 
   const { itemUpdateHandler, listIterator } = useListController(definitions ?? [], definitionsUpdateHandler);
   

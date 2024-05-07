@@ -74,7 +74,7 @@ export function useListController<T = any>(
       return newListMap;
     
     });
-  }, [initialList]);
+  }, [initialList, updateItem, updateListFromMap]);
 
   const itemAddHandler = useCallback((item: T, start = false) => {
     setListMap((prevListMap) => {
@@ -102,7 +102,7 @@ export function useListController<T = any>(
       
       return newListMap;
     });
-  }, [initialList]);
+  }, [initialList, updateItem, updateListFromMap]);
 
   const itemRemoveHandler = useCallback((item: T) => {
     setListMap((prevListMap) => {
@@ -124,7 +124,7 @@ export function useListController<T = any>(
       
       return newListMap;
     });
-  }, [initialList]);
+  }, [initialList, updateItem, updateListFromMap]);
 
   const itemOrderChangeHandler = useCallback((dragIndex: number, hoverIndex: number) => {
     setListMap((prevListMap) => {
@@ -139,7 +139,7 @@ export function useListController<T = any>(
       
       return newListMap;
     });
-  }, [initialList]);
+  }, [initialList, updateItem, updateListFromMap]);
 
   const itemUpdateHandler = useCallback((newItem: T, index: number) => {
     setListMap((prevListMap) => {
@@ -155,7 +155,7 @@ export function useListController<T = any>(
       
       return newListMap;
     });
-  }, [initialList]);
+  }, [initialList, updateItem, updateListFromMap]);
 
   const setUpdatedList = useCallback((newList: T[]) => {
     const newListMap = new Map<number, { item: T, checked: boolean }>(newList.map((item) => {
@@ -168,7 +168,7 @@ export function useListController<T = any>(
 
     setListMap(newListMap);
     updateListFromMap(newListMap);
-  }, [initialList]);
+  }, [initialList, updateItem, updateListFromMap]);
 
   const listIterator = useCallback((fn: (item: T, checked: boolean, index: number) => ReactElement, reverse?) => {
     const output: ReactElement[] = [];
@@ -182,7 +182,7 @@ export function useListController<T = any>(
     }
 
     return output;
-  }, [listMap]);
+  }, [listMap, updateItem, updateListFromMap]);
 
   const fullList = mapToList(listMap, true);
 

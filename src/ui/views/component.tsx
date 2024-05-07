@@ -10,7 +10,7 @@ import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 import { ComponentOptionsView } from "./component-options";
-import { getComponentName } from "../utils";
+import { generateItemKey, getComponentName } from "../utils";
 
 const debug = setDebug(false);
 
@@ -73,7 +73,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
     return component.metadata.parts.map((part) => {
       return {
         ...part,
-        key: part.key ?? Math.random().toString(36).substring(7),
+        key: part.key ?? generateItemKey(),
       };
     });
   }, [component.metadata.parts]);
