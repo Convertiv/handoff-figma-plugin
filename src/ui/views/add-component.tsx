@@ -31,7 +31,7 @@ export const AddComponentView: React.FunctionComponent<IAddComponentViewProps> =
   return (
     <>
       <h2>Add Components</h2>
-      <p>All components inside the current Figma file, select to add to Handoff.</p>
+      <p>All component sets inside the current Figma file, select to add to Handoff.</p>
       <Separator.Root className="SeparatorRoot" style={{ margin: '18px 0' }} />
       {componentSets && componentSets.length > 0 && (
         <ComponentSetsList

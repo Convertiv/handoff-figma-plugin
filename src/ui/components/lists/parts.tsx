@@ -156,8 +156,9 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         {!list || list.length === 0 && (
           <div style={{ textAlign: 'center' }}>
             <img src={EmptyStateImg} alt="empty state" />
-            <p style={{ marginBottom: '6px' }}>Components are made out of smaller parts, at least one.</p>
-            <p>Start by adding parts to define the structure of the component.</p>
+            <h3>No Parts Yet</h3>
+            <p style={{ marginBottom: '4px', marginTop: '8px' }}>Components are made out of smaller parts, at least one.</p>
+            <p>Start defining a component structure by adding parts from Figma.</p>
           </div>
         )}
       </Accordion.Root>

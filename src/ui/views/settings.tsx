@@ -23,20 +23,22 @@ export const SettingsView: React.FunctionComponent = () => {
   }
   return (
     <div style={{ padding: '32'}}>
-      <h2 style={{ marginBottom: '16'}}>Settings</h2>
-      { userPluginSettings && (
-        <DataList.Root>
-          <DataList.Item>
-            <DataList.Label>Auto select component sets</DataList.Label>
-            <DataList.Value>
-              <Checkbox
-                defaultChecked={userPluginSettings.autoselectComponent}
-                onCheckedChange={(checked) => settingChangeHandler('autoselectComponent', checked)}
-              />
-            </DataList.Value>
-          </DataList.Item>
-        </DataList.Root>
-      )}
+      <h2 style={{ marginBottom: '16'}}>Plugin Settings</h2>
+      <div className="option-row">
+        { userPluginSettings && (
+          <DataList.Root>
+            <DataList.Item>
+              <DataList.Label>Auto select component sets</DataList.Label>
+              <DataList.Value>
+                <Checkbox
+                  defaultChecked={userPluginSettings.autoselectComponent}
+                  onCheckedChange={(checked) => settingChangeHandler('autoselectComponent', checked)}
+                />
+              </DataList.Value>
+            </DataList.Item>
+          </DataList.Root>
+        )}
+      </div>
     </div>
   );  
 };
