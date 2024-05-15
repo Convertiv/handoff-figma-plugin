@@ -67,11 +67,11 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
   }
 
   const componentClickHandler = (component: IHandoffComponentNode) => {
-      setTabValue(component.id);
-      if (userPluginSettings.autoselectComponent) {
-        figmaMessages.publish(changeSelection({ nodeId: component.id }));
-      }
-      setAddingComponent(false);
+    setTabValue(component.id);
+    if (userPluginSettings.autoselectComponent) {
+      figmaMessages.publish(changeSelection({ nodeId: component.id }));
+    }
+    setAddingComponent(false);
   };
   
   const addComponentClickHandler = () => {
