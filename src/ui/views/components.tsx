@@ -26,7 +26,9 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
       setTabValue((prev) => {
         if (prev === '') {
           const componentId = components[0].id;
-          figmaMessages.publish(changeSelection({ nodeId: componentId }));
+          if (userPluginSettings?.autoselectComponent) {
+            figmaMessages.publish(changeSelection({ nodeId: componentId }));
+          }
           return componentId;
         }
         return prev;
@@ -34,7 +36,7 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
     } else {
       setAddingComponent(true);
     }
-  }, [components, hasLoaded, addingComponent]);
+  }, [components, hasLoaded, addingComponent, userPluginSettings]);
 
   // Switch view to add component
   const addComponentViewHandler = (state?: boolean) => {

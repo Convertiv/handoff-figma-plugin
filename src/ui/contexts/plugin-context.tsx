@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useEffect, useState } from "react";
 import { IHandoffComponentNode, ISelection, IUserPluginSettings } from "../../common/types";
 import { componentsChanged, getHandoffComponentsFromMain, getSelectionFromMain, getUserPluginSettingsFromMain, selectionChanged, settingsChanged } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
@@ -29,50 +29,52 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
   const [settingsIsDirty, setSettingsIsDirty] = useState<boolean>(true);
   const [userPluginSettings, setUserPluginSettings] = useState<IUserPluginSettings>();
 
+  const getUserSettings = useCallback(async () => {
+    try {
+      const settings = await FigmaRpc.call(getUserPluginSettingsFromMain);
+      setUserPluginSettings(settings);
+      setSettingsIsDirty(false);
+    } catch (error) {
+      debug.error("Failed to get user settings from main", error);
+    }
+  }, []);
+
+  const getComponents = useCallback(async () => {
+    try {
+      const components = await FigmaRpc.call(getHandoffComponentsFromMain);
+      setComponents(components.reverse());
+      setIsDirty(false);
+    } catch (error) {
+      debug.error("Failed to get components from main", error);
+    }
+  }, []);
+
   // On mount
   useEffect(() => {
     const init = async () => {
       const selection = await FigmaRpc.call(getSelectionFromMain);
       setSelection(selection);
+      await getUserSettings();
+      await getComponents();
+      setHasLoaded(true);
     };
 
     init();
   }, []);
 
-  // Initialize with components from main and update when "dirty" 
-  useEffect(() => {
-    const getComponents = async () => {
-      try {
-        const components = await FigmaRpc.call(getHandoffComponentsFromMain);
-        setComponents(components.reverse());
-        setHasLoaded(true);
-        setIsDirty(false);
-      } catch (error) {
-        debug.error("Failed to get components from main", error);
-      }
-    };
-
-    if (isDirty) {
-      getComponents();
-    }
-  }, [isDirty]);
-
   // Load user settings
   useEffect(() => {
-    const getUserSettings = async () => {
-      try {
-        const settings = await FigmaRpc.call(getUserPluginSettingsFromMain);
-        setUserPluginSettings(settings);
-        setSettingsIsDirty(false);
-      } catch (error) {
-        debug.error("Failed to get user settings from main", error);
-      }
-    };
-
-    if (settingsIsDirty) {
+    if (hasLoaded && settingsIsDirty) {
       getUserSettings();
     }
-  }, [settingsIsDirty]);
+  }, [settingsIsDirty, getUserSettings]);
+
+  // Initialize with components from main and update when "dirty" 
+  useEffect(() => {
+    if (hasLoaded && isDirty) {
+      getComponents();
+    }
+  }, [isDirty, getComponents]);
 
   useMessageHandler(settingsChanged, () => {
     setSettingsIsDirty(true);
