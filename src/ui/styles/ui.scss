@@ -26,6 +26,8 @@ hr {
 
 img {
 	max-width: 100%;
+	user-select: none;
+	pointer-events: none;
 }
 
 h5 {
@@ -183,7 +185,7 @@ textarea {
 	}
 }
 
-.AccordionTrigger:hover {
+.AccordionTrigger:hover:not(:has(.part-dropdown-trigger[data-state='open'])) {
 	box-shadow: 0px 4px 7px 0px rgba(0, 0, 0, 0.07);
 	transition: all 0.1s ease-in-out;
 }
@@ -231,16 +233,26 @@ textarea {
 }
 
 .AccordionRoot.PartsList.fade .AccordionItem{
-	opacity: 0.6;
 	pointer-events: none;
-	filter: blur(0.8px);
+	opacity: 0.6;
+	filter: blur(0.8px) grayscale(1);
 	transition: all 400ms cubic-bezier(0.87, 0, 0.13, 1);
+	&.AddPartItem .AccordionContent,
+	&.RenamePartItem .AccordionContent {
+		opacity: 0.6;
+		filter: blur(0.8px) grayscale(1);
+	}
 	&.AddPartItem,
 	&.RenamePartItem {
 		opacity: 1;
 		filter: none;
+		transform: scale(1);
 		transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
+	}
+	&.AddPartItem .AccordionHeader,
+	&.RenamePartItem .AccordionHeader {
 		transform: scale(1.05);
+		transition: all 150ms cubic-bezier(0.87, 0, 0.13, 1);
 		.AccordionTrigger {
 			box-shadow: 0px 1px 10px 0px rgba(115, 170, 220, 0.22), 0px 0px 0px 0.6px rgba(120, 130, 135, 0.30) inset;
 		}
@@ -802,6 +814,20 @@ span.drag-handle {
 		font-weight: 300;
 		color: #6f6f6f;
 	}
+	p {
+		line-height: 1.6;
+		& + p {
+			margin-top: 12px;
+		}
+		strong {
+			font-weight: 500;
+			color: #111414;
+		}
+	}
+	a {
+		color: #0372E1;
+		text-decoration: none;
+	}
 }
 
 .text-component {
@@ -901,14 +927,15 @@ span.drag-handle {
 
 .DropdownMenuContent,
 .DropdownMenuSubContent {
-  min-width: 140px;
-  background-color: white;
-  border-radius: 6px;
-  padding: 5px;
-  box-shadow: 0px 4px 6px 0 rgba(22, 23, 24, 0.06), 0px -2px 3px 0 rgba(22, 23, 24, 0.06);
-  animation-duration: 400ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
+	min-width: 150px;
+	background-color: white;
+	border-radius: 4px;
+	padding: 5px;
+	box-shadow: 0px 4px 6px 0 rgba(22, 23, 24, 0.06);
+	animation-duration: 400ms;
+	animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+	will-change: transform, opacity;
+	border: 1px solid #ececec;
 }
 .DropdownMenuContent[data-side='top'],
 .DropdownMenuSubContent[data-side='top'] {
@@ -931,32 +958,36 @@ span.drag-handle {
 .DropdownMenuCheckboxItem,
 .DropdownMenuRadioItem,
 .DropdownMenuSubTrigger {
-  font-size: 11px;
-  line-height: 1;
-  color: #757575;
-  border-radius: 3px;
-  display: flex;
-  align-items: center;
-  padding: 10px 14px;
-  position: relative;
-  user-select: none;
-  outline: none;
-  transition: all 0.1s ease-in-out;
-  svg {
-	opacity: 0.3;
-  }
+	font-size: 11px;
+	line-height: 1;
+	color: #757575;
+	border-radius: 3px;
+	display: flex;
+	align-items: center;
+	padding: 10px 12px 8px 10px;
+	position: relative;
+	user-select: none;
+	outline: none;
+	transition: all 0.1s ease-in-out;
+	svg {
+		opacity: 0.3;
+		margin-right: 10px;
+	}
 }
+
 .DropdownMenuSubTrigger[data-state='open'] {
-  background-color: #F3F3F3;
-  color: #111414;
+	background-color: #F3F3F3;
+	color: #111414;
 }
+
 .DropdownMenuItem[data-disabled],
 .DropdownMenuCheckboxItem[data-disabled],
 .DropdownMenuRadioItem[data-disabled],
 .DropdownMenuSubTrigger[data-disabled] {
-  color: var(--mauve-8);
-  pointer-events: none;
+	color: var(--mauve-8);
+	pointer-events: none;
 }
+
 .DropdownMenuItem[data-highlighted],
 .DropdownMenuCheckboxItem[data-highlighted],
 .DropdownMenuRadioItem[data-highlighted],
@@ -964,6 +995,13 @@ span.drag-handle {
 	background-color: #F3F3F3;
 	color: #111414;
 	transition: all 0.1s ease-in-out;
+	svg {
+		opacity: 0.6;
+	}
+}
+
+.AccordionTrigger:has(.part-dropdown-trigger[data-state='open']) {
+	box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.05) !important;
 }
 
 .DropdownMenuLabel {
@@ -1077,8 +1115,10 @@ span.drag-handle {
 	border-radius: 2px;
 	padding-left: 5px;
 	padding-right: 0px;
+	opacity: 0.5;
 	&:hover {
 		background-color: #F8F8F8;
+		opacity: 1;
 	}
 }
 

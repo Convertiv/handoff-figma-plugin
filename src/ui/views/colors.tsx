@@ -14,7 +14,6 @@ export const ColorsView: React.FunctionComponent = () => {
   return (
     <>
       <h2>Colors</h2>
-      <p>System of colors built out of main brand colors and adjusted for web.</p>
       <Tabs.Root orientation="horizontal" defaultValue="styles" className="tabs-content">
         <Tabs.List>
           <Tabs.Trigger value="styles"><LayersTwoIcon/>Styles</Tabs.Trigger>
