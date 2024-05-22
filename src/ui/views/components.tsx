@@ -7,6 +7,7 @@ import AddComponentView from './add-component';
 import { IHandoffComponentNode } from '../../common/types';
 import figmaMessages from '../../common/messages/bus';
 import { changeSelection } from '../../common/messages/definitions';
+import { ReactComponent as LogoIcon } from '../assets/icons/logo.svg';
 
 export interface ComponentsViewProps {
 }
@@ -60,8 +61,9 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
 
   if (!hasLoaded) {
     return (
-      <div>
-        <p>Loading components...</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '140px', alignItems: 'center'}}>
+        <LogoIcon/>
+        <h5 style={{ fontFamily: 'DM Mono', color: '#757575', fontSize: '12px'}}>Loading components...</h5>
       </div>
     );
   }
