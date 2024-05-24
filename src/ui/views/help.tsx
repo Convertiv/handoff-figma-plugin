@@ -27,8 +27,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p><strong>Handoff is an open-source project</strong> and a Figma plugin that allows teams to automate their component token handoff and token management.</p>
-                  <p>Handoff is an open-source project and a Figma plugin that allows teams to automate their component token handoff and token management.</p>
+                  <p><a href="https://www.handoff.com/" target="blank">Handoff</a> is set of open-source, end-to-end workflow tools for design and development teams looking to streamline their use of Figma design systems.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -43,7 +42,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Yes.</p>
+                  <p>Whether you are a designer or a developer looking to leverage design systems and design tokens in your workflow, we hope you’ll find Handoff a great tool.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -58,7 +57,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Yes.</p>
+                  <p>The plugin helps you annotate your design system by marking components that are ready to be used along with which attributes should be extracted from which layer.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -83,7 +82,15 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Screenshot, component set requirement and description.</p>
+                  <p>The left-hand side of the components screen has a list of your defined components. The right-hand side is where you define parts that make up your component, along with any styling properties you want to have tokenized.</p>
+                  <p>
+                    <ol>
+                      <li>You can add a component by clicking on the “Add Component” link at the bottom of the left-hand list.</li>
+                      <li>This brings up a list of all component sets in your Figma file. By checking off components you want tokenized, they are added to the list, where you can proceed to define their constituent parts.</li>
+                      <li>For each component, you can select layers on your canvas and add them to the component by clicking the “Add Part”  button on the right-hand side.</li>
+                      <li>For more details, we suggest you check out the <a href="https://www.handoff.com/docs/overview/quickstart/" target="blank">quick-start</a>.</li>
+                    </ol>
+                  </p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -98,10 +105,9 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Each component can have a unique naming token structure. When inside a component view, open the <span><SettingsSliderThreeIcon/>Options</span> tab.</p>
-                  <code>--button-primary-hover</code>
-                  <p>You can have Handoff export a different naming structure.</p>
-                  <code>--button-hover-primary</code>
+                  <p>In the "Component Options" <span>(<SettingsSliderThreeIcon/>)</span> tab, you can customize how design tokens are named within your project. The "Naming Structure" section allows you to interactively reorder and toggle items on or off that are used in the final token name. This affects the order in which component names and their variations appear when tokens are generated.</p>
+                  <p>For example, if the order is set to "Component, Type, State", a button in a hover state might be named as button-primary-hover.</p>
+                  <p>By dragging to reorder these components, you can tailor the naming conventions to suit your project's needs. Default settings use the AWS style dictionary naming conventions, but you can adjust these to suit your needs.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -116,7 +122,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Yes. It adheres to the WAI-ARIA design pattern.</p>
+                  <p>Yes! By leveraging <a href="https://www.handoff.com/docs/developers/" target="blank">Handoff CLI</a> you can extract tokens and perform additional processing if needed. You can utilize the command tools with your CI/CD pipeline for full effect.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -131,7 +137,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Yes. It adheres to the WAI-ARIA design pattern.</p>
+                  <p>While Figma variables are on our roadmap, we feel generating foundational tokens from styles is a good starting point for most teams and individuals looking to tokenize their designs. It’s a feature we’ve been relying on for a couple of years internally, before Figma variables were available and had complete support for things like typography.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -156,7 +162,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Yes MIT</p>
+                  <p>Yes, no strings attached! We’re releasing all of the Handoff tools under the <a href="https://en.wikipedia.org/wiki/MIT_License" target="blank">MIT license.</a></p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -171,7 +177,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Skill / knowledge required, github link to repo</p>
+                  <p>We welcome collaboration, issues, feature requests, pull requests, and any contributions. We encourage you to create an issue in our <a href="https://github.com/Convertiv/handoff-app" target="blank">GitHub repo</a> and don’t worry about it being too detailed.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -186,7 +192,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Three sections... link to docs, report a bug on github, convertiv com lander for extra</p>
+                  <p>We wrote up extensive <a href="https://www.handoff.com/docs/" target="blank">documentation</a> over on <a href="https://www.handoff.com" target="blank">handoff.com</a>. It should cover most questions but it assumes some prerequisite knowledge, like how to use Figma or the command line. You will also need to be familiar with general concepts of design systems, tokens and components.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -201,7 +207,7 @@ export const HelpView: React.FunctionComponent = () => {
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>Convertiv info</p>
+                  <p>Handoff is a tool we use internally for our day-to-day projects at <a href="https://www.convertiv.com" target="blank">Convertiv</a>. In our experience, design systems and design tokens greatly increase productivity, although they sometimes require additional complexity to make everything work just right. We’ve decided to publish our tools as open-source to help other teams embrace the revolution. We're constantly building new features and expanding what it can do. We’d love to chat if you have a use case that hasn’t quite been met.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
