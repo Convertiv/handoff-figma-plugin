@@ -5,7 +5,6 @@ import { getHandoffMetadata } from "./metadata";
 import { getComponents, getNodeById } from "./nodes";
 import { componentsChanged } from "../../common/messages/definitions";
 import { setDebug } from "../../common/utilities";
-import { Style } from "./preview/handoff/figma/types";
 
 const debug = setDebug('cache');
 
