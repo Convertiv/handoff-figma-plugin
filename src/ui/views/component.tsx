@@ -88,7 +88,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
         <Tabs.List>
           <Tabs.Trigger value="parts"><LayersTwoIcon/>Parts</Tabs.Trigger>
           <Tabs.Trigger value="options"><SettingsSliderThreeIcon/>Options</Tabs.Trigger>
-          <Tabs.Trigger value="tokens" disabled={!(component.metadata.tokenNameSegments.length > 0)}><BracketsIcon/>Tokens</Tabs.Trigger>
+          <Tabs.Trigger value="tokens" disabled={!(component.metadata.tokenNameSegments?.length > 0)}><BracketsIcon/>Tokens</Tabs.Trigger>
         </Tabs.List>
           <Tabs.Content value="parts">
             <PartsList

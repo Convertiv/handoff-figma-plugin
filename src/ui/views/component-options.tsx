@@ -43,7 +43,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
     >
       { component.metadata.parts.length > 0 && availableTokenNames && (
         <TokenStructuresList
-          tokensNameList={component.metadata.tokenNameSegments}
+          tokensNameList={component.metadata.tokenNameSegments ?? []}
           availableTokenNames={availableTokenNames}
           tokenNamesUpdateHandler={tokenNamesUpdateHandler}
         />
