@@ -27,3 +27,12 @@ export function setDebug(flag: DebugFlag){
     }
   }
 }
+
+/**
+ * A promise that resolves after a given time
+ * @param ms 
+ * @returns 
+ */
+export function timeout(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}

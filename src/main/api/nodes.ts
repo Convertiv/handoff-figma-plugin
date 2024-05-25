@@ -2,7 +2,7 @@ import figmaMessages from "../../common/messages/bus";
 import { startupLoadProgress } from "../../common/messages/definitions";
 import { IHandoffComponentNode, UiBaseNode } from "../../common/types";
 import { isComponentSet, isPageNode, hasChildren, isSliceNode } from "../../common/types/node-guards";
-import { setDebug } from "../../common/utilities";
+import { setDebug, timeout } from "../../common/utilities";
 import { ComponentsCache } from "./cache";
 import { getHandoffMetadata } from "./metadata";
 
@@ -195,7 +195,11 @@ export async function getComponents(): Promise<IHandoffComponentNode[]> {
       }));
 
       // Async load each page
-      await page.loadAsync();
+      await Promise.all([
+        page.loadAsync(),
+        timeout(10), // Fix for the UI thread blocking while traversing nodes, makes the main thread yield
+      ]);
+
       // Get all components on the page
       const pageComponents = await getFigmaComponents(page);
 
