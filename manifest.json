@@ -1,5 +1,5 @@
 {
-  "name": "Handoff Figma Plugin",
+  "name": "Handoff",
   "id": "1376124565609689822",
   "api": "1.0.0",
   "main": "dist/main.js",
