@@ -49,17 +49,26 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
     }
   }, []);
 
-  // On mount
-  useEffect(() => {
-    const init = async () => {
+  const getSelection = useCallback(async () => {
+    try {
       const selection = await FigmaRpc.call(getSelectionFromMain);
       setSelection(selection);
-      await getUserSettings();
-      await getComponents();
-      setHasLoaded(true);
-    };
+    } catch (error) {
+      debug.error("Failed to get selection from main", error);
+    }
+  }, []);
 
-    init();
+  // On mount
+  useEffect(() => {
+    Promise.all([
+      getSelection(),
+      getUserSettings(),
+      getComponents(),
+    ]).then(() => {
+      setHasLoaded(true);
+    }).catch((error) => {
+      debug.error("Failed to initialize plugin context", error);
+    });
   }, []);
 
   // Load user settings
