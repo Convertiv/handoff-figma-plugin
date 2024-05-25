@@ -2,7 +2,7 @@
   "name": "handoff-figma-plugin",
   "version": "0.11.0",
   "description": "Easily export your styles and components as design tokens.",
-  "license": "ISC",
+  "license": "MIT",
   "scripts": {
     "analyze-bundle": "webpack --mode=production --env transpileOnly=true --profile --json > stats.json && webpack-bundle-analyzer stats.json ./dist",
     "build": "webpack --mode=production",
