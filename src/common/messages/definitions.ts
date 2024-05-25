@@ -8,7 +8,7 @@ export const closePlugin = createFigmaMessageDefinition("CLOSE_PLUGIN");
 export const documentChanged = createFigmaMessageDefinition<null>("DOCUMENT_CHANGED");
 export const componentsChanged = createFigmaMessageDefinition<null>("COMPONENTS_CHANGED");
 export const settingsChanged = createFigmaMessageDefinition<null>("SETTINGS_CHANGED");
-export const selectionChanged = createFigmaMessageDefinition<{ components: IHandoffComponentNode[], selection: ISelection[] }>("SELECTION_CHANGED");
+export const selectionChanged = createFigmaMessageDefinition<{ selection: ISelection[] }>("SELECTION_CHANGED");
 export const changeSelection = createFigmaMessageDefinition<{ nodeId: string }>("CHANGE_SELECTION");
 export const saveNodeMetadata = createFigmaMessageDefinition<{ node: any, metadata: any }>("SAVE_NODE_METADATA");
 

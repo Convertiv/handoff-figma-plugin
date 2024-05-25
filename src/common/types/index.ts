@@ -23,7 +23,6 @@ export interface IHandoffComponentNode extends Pick<ComponentSetNode, "variantGr
 }
 
 export interface IState {
-  components: IHandoffComponentNode[];
   selection: ISelection[] | undefined;
 }
 

@@ -1,6 +1,6 @@
-import { ISelection, IState } from "../../common/types";
+import { ISelection } from "../../common/types";
 import { isComponentSet } from "../../common/types/node-guards";
-import { getExposedComponents, getPageNodeForNode, getParentComponentSetNode, getPathRelativeToParentComponentSet } from "./nodes";
+import { getPageNodeForNode, getParentComponentSetNode, getPathRelativeToParentComponentSet } from "./nodes";
 
 export function getCurrentPageSelection(): ISelection[] {
   if (figma.currentPage.selection.length > 0) {
@@ -16,14 +16,5 @@ export function getCurrentPageSelection(): ISelection[] {
       });
   } else {
     return undefined;
-  }
-}
-
-export async function getCurrentState(): Promise<IState> {
-  const components = await getExposedComponents();
-  const selection = getCurrentPageSelection();
-  return {
-    components,
-    selection
   }
 }

@@ -2,7 +2,7 @@ import config from "../common/config";
 import figmaMessages from "../common/messages/bus";
 import { changeSelection, closePlugin, resetHandoffMetadataFromMain, selectionChanged, setHandoffMetadataFromMain, setUserPluginSettingsFromUi, settingsChanged } from "../common/messages/definitions";
 import { isSceneNode } from "../common/types/node-guards";
-import { getCurrentState } from "./api/figma";
+import { getCurrentPageSelection } from "./api/figma";
 import { resetHandoffMetadata, setHandoffMetadata } from "./api/metadata";
 import { getNodeById, getPageNodeForNode} from "./api/nodes";
 import { setDebug } from "../common/utilities";
@@ -20,7 +20,9 @@ function initPlugin() {
 
 function registerFigmaEventHandlers() {
   figma.on("selectionchange", async () => {
-    figmaMessages.publish(selectionChanged(await getCurrentState()));
+    figmaMessages.publish(selectionChanged({
+      selection: getCurrentPageSelection()
+    }));
   });
 
   figma.on("stylechange", () => {
@@ -43,7 +45,6 @@ function registerCommands() {
       const pageNode = getPageNodeForNode(node);
       if (pageNode && figma.currentPage !== pageNode) {
         await figma.setCurrentPageAsync(pageNode);
-        // figma.currentPage = pageNode;
       }
       figma.currentPage.selection = [node];
       figma.viewport.scrollAndZoomIntoView([node]);
