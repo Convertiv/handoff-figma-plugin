@@ -1,0 +1,1 @@
+declare var __HANDOFF_PLUGIN_VERSION__: string;
