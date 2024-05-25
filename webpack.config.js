@@ -2,6 +2,7 @@ const CleanCSS = require('clean-css');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const InlineChunkHtmlPlugin = require('react-dev-utils/InlineChunkHtmlPlugin');
 const path = require('path');
+const { DefinePlugin } = require('webpack');
 
 class InlineCompiledCssAsets {
   constructor(options) {
@@ -118,5 +119,8 @@ module.exports = (env, argv) => ({
       },
     }),
     new InlineChunkHtmlPlugin(HtmlWebpackPlugin, [/ui/]),
+    new DefinePlugin({
+      __HANDOFF_PLUGIN_VERSION__: JSON.stringify(require('./package.json').version),
+    }),
   ],
 });

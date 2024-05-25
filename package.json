@@ -1,7 +1,7 @@
 {
-  "name": "figma-plugin-react-template",
-  "version": "1.0.0",
-  "description": "This plugin template uses Typescript. If you are familiar with Javascript, Typescript will look very familiar. In fact, valid Javascript code is already valid Typescript code.",
+  "name": "handoff-figma-plugin",
+  "version": "0.11.0",
+  "description": "Easily export your styles and components as design tokens.",
   "license": "ISC",
   "scripts": {
     "analyze-bundle": "webpack --mode=production --env transpileOnly=true --profile --json > stats.json && webpack-bundle-analyzer stats.json ./dist",

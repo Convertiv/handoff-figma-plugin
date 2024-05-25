@@ -215,8 +215,8 @@ export const HelpView: React.FunctionComponent = () => {
         </div>
       </div>
       <div className="option-row" style={{ marginBottom: '-20px', display: 'flex', justifyContent: 'space-between', padding: '5px 0 0 0' }}>
-        <small>Created by Convertiv LLC</small>
-        <small>version 0.9.1</small>
+        <small>Created by <a href="https://www.convertiv.com/" target="_blank">Convertiv</a></small>
+        <small>version {__HANDOFF_PLUGIN_VERSION__}</small>
       </div>
     </div>
   );
