@@ -12,8 +12,17 @@ import SettingsView from './settings';
 import HelpView from './help';
 import FoundationsView from './foundations';
 import ComponentsView from './components';
+import { usePluginContext } from "../contexts/plugin-context";
+import StartupView from "./startup";
 
 const MainView: React.FunctionComponent = () => {
+  const { hasLoaded } = usePluginContext();
+
+  if (!hasLoaded) {
+    return (
+      <StartupView />
+    );
+  }
 
   return (
     <Theme>

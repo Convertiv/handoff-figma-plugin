@@ -1,7 +1,12 @@
+import figmaMessages from "../../common/messages/bus";
+import { startupLoadProgress } from "../../common/messages/definitions";
 import { IHandoffComponentNode, UiBaseNode } from "../../common/types";
 import { isComponentSet, isPageNode, hasChildren, isSliceNode } from "../../common/types/node-guards";
+import { setDebug } from "../../common/utilities";
 import { ComponentsCache } from "./cache";
 import { getHandoffMetadata } from "./metadata";
+
+const debug = setDebug("main");
 
 export function getParentComponentSetNode(node: BaseNode): ComponentSetNode | null {
   if (isComponentSet(node)) {
@@ -69,7 +74,7 @@ export async function getNodeById(nodeId: string): Promise<BaseNode | null> {
   // Details here: https://www.figma.com/plugin-docs/api/figma/#getnodebyid
   // Might need to replace with figma.getNodeByIdAsync() or figma.findOne()
   
-  return figma.getNodeById(nodeId);
+  return figma.getNodeByIdAsync(nodeId);
 }
 
 export async function getUiBaseNodeById(nodeId: string): Promise<UiBaseNode | null> {
@@ -175,7 +180,34 @@ export async function getComponents(): Promise<IHandoffComponentNode[]> {
   const cache = ComponentsCache.getInstance();
 
   if (!cache.hasInitialized) {
-    cache.init(await getFigmaComponents(figma.root));
+    const components: IHandoffComponentNode[] = [];
+    const totalSteps = figma.root.children.length;
+    let currentStep = 0;
+
+    for (const page of figma.root.children) {
+      currentStep++;
+
+      // Update progress on the UI
+      figmaMessages.publish(startupLoadProgress({
+        totalSteps,
+        currentStep,
+        message: `Loading page ${page.name} (${currentStep}/${totalSteps})`,
+      }));
+
+      // Async load each page
+      await page.loadAsync();
+      // Get all components on the page
+      const pageComponents = await getFigmaComponents(page);
+
+      // Set up event listeners for changes on each page
+      page.on("nodechange", async (event) => {
+        debug.log("Node changed", event.nodeChanges);
+        cache.changeHandler(event);
+      });
+
+      components.push(...pageComponents);
+    }
+    cache.init(components);
   }
 
   return cache.getComponents();

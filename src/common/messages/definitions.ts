@@ -1,8 +1,9 @@
-import { GroupedStyles, IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, TokenNameSegments, UiBaseNode, UiColorObject, UiEffectObject, UiTypographyObject, VariantGroupProperties } from "../types";
+import { GroupedStyles, IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, StartupLoadProgress, TokenNameSegments, UiBaseNode, UiColorObject, UiEffectObject, UiTypographyObject, VariantGroupProperties } from "../types";
 import { createFigmaMessageDefinition } from "./bus";
 import { createFigmaRpcDefinition } from "./rpc";
 
 export const uiReady = createFigmaMessageDefinition("UI_READY");
+export const startupLoadProgress = createFigmaMessageDefinition<StartupLoadProgress>("STARTUP_LOAD_PROGRESS");
 export const closePlugin = createFigmaMessageDefinition("CLOSE_PLUGIN");
 export const documentChanged = createFigmaMessageDefinition<null>("DOCUMENT_CHANGED");
 export const componentsChanged = createFigmaMessageDefinition<null>("COMPONENTS_CHANGED");

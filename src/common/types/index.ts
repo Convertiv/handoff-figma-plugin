@@ -110,4 +110,10 @@ export interface UiEffectParametersObject {
 
 export type GroupedStyles<S extends UiEffectObject | UiColorObject | UiTypographyObject>  = {
   [group: string]: S[];
-} 
+}
+
+export type StartupLoadProgress = {
+  totalSteps: number;
+  currentStep: number;
+  message: string;
+}

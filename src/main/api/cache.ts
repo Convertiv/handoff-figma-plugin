@@ -5,6 +5,7 @@ import { getHandoffMetadata } from "./metadata";
 import { getComponents, getNodeById } from "./nodes";
 import { componentsChanged } from "../../common/messages/definitions";
 import { setDebug } from "../../common/utilities";
+import { Style } from "./preview/handoff/figma/types";
 
 const debug = setDebug('cache');
 
@@ -27,11 +28,19 @@ export class ComponentsCache {
     }
   }
 
-  public async documentChangedHandler(event: DocumentChangeEvent) {
+  public async changeHandler(event: DocumentChangeEvent | NodeChangeEvent) {
     let needsPublish = false;
+    let changes: ReadonlyArray<DocumentChange | NodeChange>;
 
+    if ("documentChanges" in event) {
+      changes = event.documentChanges;
+    } else if ("nodeChanges" in event) {
+      changes = event.nodeChanges;
+    } else {
+      return;
+    }
     // Update the cache with changes coming from Figma
-    await Promise.all(event.documentChanges.map(async (change) => {
+    await Promise.all(changes.map(async (change) => {
       if (this.hasComponent(change.id)) {
         const node = await getNodeById(change.id);
         if (isComponentSet(node)) {
