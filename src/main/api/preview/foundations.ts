@@ -1,7 +1,10 @@
 import { GroupedStyles, UiColorObject, UiEffectObject, UiTypographyObject } from "../../../common/types";
+import { setDebug } from "../../../common/utilities";
 import { resolvePaint } from "./handoff/exporters/components/extractor";
 import { isShadowEffectType, isValidEffectType } from "./handoff/exporters/utils";
 import { transformFigmaEffectToCssBoxShadow, transformFigmaFillsToCssColor } from "./handoff/utils/convertColor";
+
+const debug = setDebug('main');
 
 /**
  * Groups styles by their group prop, default to 'uncategorized' when style group is empty
@@ -54,19 +57,23 @@ export async function getColorFoundations() {
 
   paintStyles.forEach((style) => {
     const { name, machine_name, group, groupLabel } = fieldData(style.name);
-    const colors = resolvePaint(style.paints);
-    const cssColors = transformFigmaFillsToCssColor(colors);
-
-    if ("color" in cssColors) {
-      colorsArray.push({
-        name,
-        machineName: machine_name,
-        group,
-        groupLabel,
-        value: cssColors.color,
-        blend: cssColors.blend,
-        sass: `$color-${group}-${machine_name}`,
-      });
+    try {
+      const colors = resolvePaint(style.paints);
+      const cssColors = transformFigmaFillsToCssColor(colors);
+  
+      if ("color" in cssColors) {
+        colorsArray.push({
+          name,
+          machineName: machine_name,
+          group,
+          groupLabel,
+          value: cssColors.color,
+          blend: cssColors.blend,
+          sass: `$color-${group}-${machine_name}`,
+        });
+      }
+    } catch (error) {
+      debug.log('Error getting color styles:', error);
     }
   });
 
