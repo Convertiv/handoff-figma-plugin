@@ -73,7 +73,7 @@ export async function getColorFoundations() {
         });
       }
     } catch (error) {
-      debug.log('Error getting color styles:', error);
+      debug.error('Error getting color styles:', error);
     }
   });
 
