@@ -9,9 +9,9 @@ export const StartupView: React.FunctionComponent = () => {
   const [progressMessage, setProgressMessage] = React.useState('Loading components...');
 
   useMessageHandler(startupLoadProgress, (data) => {
-    const progressPercentage = Math.round((data.currentStep / data.totalSteps) * 100);
+    const newProgress = Math.round((data.currentStep / data.totalSteps) * 100);
     setProgressMessage(data.message);
-    setProgress(progressPercentage);
+    setProgress((prev) => Math.max(newProgress, prev));
   }, []);
   
   return (
