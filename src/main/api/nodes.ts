@@ -191,7 +191,7 @@ export async function getComponents(): Promise<IHandoffComponentNode[]> {
       figmaMessages.publish(startupLoadProgress({
         totalSteps,
         currentStep,
-        message: `Loading page ${page.name} (${currentStep}/${totalSteps})`,
+        message: `Loading components for page ${page.name} (${currentStep}/${totalSteps})`,
       }));
 
       // Async load each page

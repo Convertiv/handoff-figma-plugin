@@ -6,7 +6,7 @@ import { startupLoadProgress } from "../../common/messages/definitions";
 
 export const StartupView: React.FunctionComponent = () => {
   const [progress, setProgress] = React.useState(0);
-  const [progressMessage, setProgressMessage] = React.useState('Loading...');
+  const [progressMessage, setProgressMessage] = React.useState('Loading components...');
 
   useMessageHandler(startupLoadProgress, (data) => {
     const progressPercentage = Math.round((data.currentStep / data.totalSteps) * 100);
