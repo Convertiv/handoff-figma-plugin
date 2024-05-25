@@ -88,9 +88,9 @@ export const HelpView: React.FunctionComponent = () => {
                       <li>You can add a component by clicking on the “Add Component” link at the bottom of the left-hand list.</li>
                       <li>This brings up a list of all component sets in your Figma file. By checking off components you want tokenized, they are added to the list, where you can proceed to define their constituent parts.</li>
                       <li>For each component, you can select layers on your canvas and add them to the component by clicking the “Add Part”  button on the right-hand side.</li>
-                      <li>For more details, we suggest you check out the <a href="https://www.handoff.com/docs/overview/quickstart/" target="blank">quick-start</a>.</li>
                     </ol>
                   </p>
+                  <p>For more details, check out the <a href="https://www.handoff.com/docs/overview/quickstart/" target="blank">quick-start</a>.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
