@@ -560,12 +560,12 @@ button {
 	flex-direction: column;
 	height: auto;
 	width: 200px;
-	padding: 8px 8px 8px 8px;
 	border-right: 1px solid #EBEBEB;
 	box-shadow: none;
 
 	.rt-TabsTrigger {
 		padding: 4px 0;
+		width: 100%;
 	}
 
 	// Active state of the side nav item
@@ -591,13 +591,20 @@ button {
 		justify-content: start;
 	}
 
+	.side-nav__wrapper {
+		max-height: 390px;
+		overflow: auto;
+		padding: 8px 8px 8px 8px;
+	}
+
 	.side-nav__bottom {
 		position: absolute;
 		bottom: 0;
 		left: 0;
 		width: 100%;
 		border-top: 1px solid #EBEBEB;
-		padding: 20px;
+		background-color: #F8F8F8;
+		padding: 15px 20px;
 		p {
 			white-space: break-spaces;
 			line-height: 1.5;

@@ -8,9 +8,11 @@ export const FoundationsView: React.FunctionComponent = () => {
   return (
     <Tabs.Root orientation="vertical" className="main-content" defaultValue="colors">
       <Tabs.List className="side-nav">
-        <Tabs.Trigger value="colors">Colors</Tabs.Trigger>
-        <Tabs.Trigger value="effects">Effects</Tabs.Trigger>
-        <Tabs.Trigger value="typography">Typography</Tabs.Trigger>
+        <div className="side-nav__wrapper">
+          <Tabs.Trigger value="colors">Colors</Tabs.Trigger>
+          <Tabs.Trigger value="effects">Effects</Tabs.Trigger>
+          <Tabs.Trigger value="typography">Typography</Tabs.Trigger>
+        </div>
         <div className="side-nav__bottom">
           <p>All styles defined inside the current Figma project.</p>
         </div>
