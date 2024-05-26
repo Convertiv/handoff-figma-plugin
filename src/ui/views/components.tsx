@@ -86,18 +86,20 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
   return (
     <Tabs.Root orientation="vertical" className="main-content" value={tabValue} >
       <Tabs.List className="side-nav" >
-        {components.map((component) => (
-          <Tabs.Trigger
-            value={component.id}
-            key={component.id}
-            onClick={(event) => {
-              event.preventDefault();
-              componentClickHandler(component);
-            }}
-          >
-            {getComponentName(component)}
-          </Tabs.Trigger>
-        ))}
+        <div className="side-nav__wrapper">
+          {components.map((component) => (
+            <Tabs.Trigger
+              value={component.id}
+              key={component.id}
+              onClick={(event) => {
+                event.preventDefault();
+                componentClickHandler(component);
+              }}
+            >
+              {getComponentName(component)}
+            </Tabs.Trigger>
+          ))}
+        </div>
         <div className="side-nav__bottom">
           <p>All components inside the current Figma project.</p>
           <a href="#" onClick={(event) => {
