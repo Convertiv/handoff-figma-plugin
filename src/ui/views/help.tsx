@@ -106,7 +106,7 @@ export const HelpView: React.FunctionComponent = () => {
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
                   <p>In the "Component Options" <span>(<SettingsSliderThreeIcon/>)</span> tab, you can customize how design tokens are named within your project. The "Naming Structure" section allows you to interactively reorder and toggle items on or off that are used in the final token name. This affects the order in which component names and their variations appear when tokens are generated.</p>
-                  <p>For example, if the order is set to "Component, Type, State", a button in a hover state might be named as button-primary-hover.</p>
+                  <p>For example, if the order is set to "Component, Type, State" (top to bottom), a button in a hover state might be named as button-primary-hover.</p>
                   <p>By dragging to reorder these components, you can tailor the naming conventions to suit your project's needs. Default settings use the AWS style dictionary naming conventions, but you can adjust these to suit your needs.</p>
                 </div>
               </Accordion.Content>
