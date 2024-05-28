@@ -11,7 +11,7 @@ export const ColorItem: React.FunctionComponent<IColorItemProps> = ({ color }) =
       <div
         className="color-swatch"
         style={{
-          backgroundColor: color.value,
+          background: color.value,
           width: '26px',
           height: '26px',
         }}
