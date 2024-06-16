@@ -1,5 +1,5 @@
 import React from 'react';
-import { Checkbox, DataList } from '@radix-ui/themes';
+import { Badge, Checkbox, DataList } from '@radix-ui/themes';
 import { usePluginContext } from '../contexts/plugin-context';
 import { setDebug } from '../../common/utilities';
 import figmaMessages from '../../common/messages/bus';
@@ -12,7 +12,7 @@ export const SettingsView: React.FunctionComponent = () => {
   const { userPluginSettings } = usePluginContext();
 
   const settingChangeHandler = (settingKey: keyof IUserPluginSettings, value: string | boolean) => {
-    
+
     if (typeof value === 'boolean') {
       debug.log('Setting change:', settingKey, value);
       figmaMessages.publish(setUserPluginSettingsFromUi({
@@ -36,11 +36,20 @@ export const SettingsView: React.FunctionComponent = () => {
                 />
               </DataList.Value>
             </DataList.Item>
+            <DataList.Item>
+              <DataList.Label>Use experimental features <Badge color={"yellow"} variant={"surface"} ml={"2"}>Lab</Badge></DataList.Label>
+              <DataList.Value>
+                <Checkbox
+                  defaultChecked={userPluginSettings.useExperimentalFeatures}
+                  onCheckedChange={(checked) => settingChangeHandler('useExperimentalFeatures', checked)}
+                />
+              </DataList.Value>
+            </DataList.Item>
           </DataList.Root>
         )}
       </div>
     </div>
-  );  
+  );
 };
 
 export default SettingsView;

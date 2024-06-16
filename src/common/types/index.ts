@@ -41,6 +41,7 @@ export interface IComponentSetMetadata {
   defaults: VariantDefaults;
   replacements: VariantReplacements;
   sharedVariants: ISharedComponentVariant[];
+  cssRootClass?: string;
 }
 
 export interface IComponentPart {
@@ -62,6 +63,7 @@ export interface ISharedComponentVariant {
 
 export interface IUserPluginSettings {
   autoselectComponent: boolean;
+  useExperimentalFeatures: boolean;
 }
 
 export interface UiEffectObject {

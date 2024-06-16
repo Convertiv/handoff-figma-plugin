@@ -35,7 +35,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       const nodes = await Promise.all(nodeIds.map(async (nodeId) => FigmaRpc.call(getNodeByIdFromMain, { nodeId })));
       const filteredNodes = nodes.filter((node) => node.type !== 'COMPONENT_SET');
       if (filteredNodes.length === 0) {
-        setPartsSelectedNode(null); 
+        setPartsSelectedNode(null);
       } else {
         setPartsSelectedNode(filteredNodes);
       }
@@ -64,6 +64,23 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       definitions,
     };
   }
+
+  const assignableDefinitions = React.useCallback(
+    (part: IComponentPart) => {
+      if (partsSelectedNode && !addingPart) {
+        const existingNodePathsForDefinitions = part.definitions.map((definition) => definition.from);
+        return partsSelectedNode
+          .filter((node) => !existingNodePathsForDefinitions.includes(node.path))
+          .map((node) => ({
+            from: node.path,
+            export: [],
+          }));
+      }
+
+      return [];
+    },
+    [partsSelectedNode]
+  );
 
   const addPartClickHandler = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -106,7 +123,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       return true;
     }
   };
-  
+
   return (
     <div>
       {partsSelectedNode && !addingPart && (
@@ -142,6 +159,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         {listIterator((part, _active, index) => (
           <PartListItem
             isRenaming={isRenaming(part)}
+            assignableDefinitions={assignableDefinitions(part)}
             componentId={component.id}
             index={index}
             partItemUpdateHandler={itemUpdateHandler}

@@ -24,7 +24,7 @@ export const capitalize = (text: string) => {
 /**
  * Returns a 5 character long hash of a string, hashing from the end of a string
  * Useful for list keys when you don't have unique ids but overlapping strings of variable length (e.g. path)
- * @param str 
+ * @param str
  */
 export const stringHash = (str: string) => {
   let hash = 0;
@@ -37,12 +37,12 @@ export const stringHash = (str: string) => {
 
 /**
  * Sorts list A based on the order of items in list B.
- * @param listA 
- * @param listB 
- * @returns 
+ * @param listA
+ * @param listB
+ * @returns
  */
 export const sortAByB = <T>(listA: T[], listB: T[]): T[] => {
-  // Create a map for quick index lookup of items in list B, 
+  // Create a map for quick index lookup of items in list B,
   // with a default value that's larger than any possible index for items not in B.
   const indexInB = new Map<T, number>();
   listB.forEach((item, index) => indexInB.set(item, index));
@@ -56,10 +56,51 @@ export const sortAByB = <T>(listA: T[], listB: T[]): T[] => {
   });
 }
 
+/**
+ * Removes an item from a specific index in an array and returns a new array.
+ *
+ * This function does not mutate the original array. Instead, it returns a new array
+ * with the item at the specified index removed.
+ *
+ * @param list - The original array from which an item should be removed.
+ * @param index - The index of the item to be removed.
+ * @returns A new array with the item at the specified index removed.
+ */
+export const removeItemAtIndex = <T>(list: T[], index: number): T[] => [...list.slice(0, index), ...list.slice(index + 1)];
+
+/**
+ * Converts a list of strings to a dictionary/record where each item becomes both the key and the value.
+ *
+ * This function takes an array of strings and returns a dictionary (Record<string, string>)
+ * where each string in the array is used as both the key and the value.
+ *
+ * @param list - The array of items to be converted into a dictionary.
+ * @returns A dictionary (Record<string, string>) where each key-value pair is formed from the items in the list.
+ */
+export const listToRecord = <T>(list: T[]): Record<string, T> => list.reduce((acc, item) => ({ ...acc, [item.toString()]: item }), {});
+
+/**
+ * Checks if two variables of any type are equal.
+ * If both variables are arrays, it performs a deep equality check on the arrays.
+ *
+ * @param a - The first variable to compare.
+ * @param b - The second variable to compare.
+ * @returns A boolean indicating whether the two variables are equal.
+ */
+export const isEqual = (a: any, b: any): boolean => {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (!isEqual(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a === b;
+};
 
 /**
  * Helper for resolving the name of a component.
- * 
+ *
  * @param component
  * @returns string
  */
@@ -73,9 +114,9 @@ export const getComponentName = (component: IHandoffComponentNode): string => {
 
 /**
  * Debounce a callback function for a given delay
- * @param callback 
- * @param delay 
- * @returns 
+ * @param callback
+ * @param delay
+ * @returns
  */
 export const debounce = <T extends (...args: Parameters<T>) => ReturnType<T>>(
 	callback: T,

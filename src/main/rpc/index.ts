@@ -33,7 +33,7 @@ const debug = setDebug("rpc");
 export function registerRpcHandlers() {
   FigmaRpc.handle(pingMain, (params) => {
     debug.log(params);
-  
+
     return {
       reply: "Pong"
     };
