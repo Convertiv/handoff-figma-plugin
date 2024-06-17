@@ -17,9 +17,11 @@ export interface UiBaseNode extends Pick<BaseNode, "id" | "name" | "type"> {
 export interface UiHandoffComponentNode extends Pick<ComponentSetNode, "id" | "name" | "variantGroupProperties" | "description">{
   metadata: IComponentSetMetadata;
 }
-export interface IHandoffComponentNode extends Pick<ComponentSetNode, "variantGroupProperties" | "id" | "name" | "description"> {
+export interface IHandoffComponentNode
+  extends Pick<ComponentSetNode, 'variantGroupProperties' | 'id' | 'name' | 'description'> {
   name: string;
   metadata: IComponentSetMetadata;
+  variantNodes: { [nodeId: string]: string };
 }
 
 export interface IState {

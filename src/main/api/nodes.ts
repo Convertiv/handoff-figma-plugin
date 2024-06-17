@@ -12,7 +12,7 @@ export function getParentComponentSetNode(node: BaseNode): ComponentSetNode | nu
   if (isComponentSet(node)) {
     return node;
   }
-  
+
   let parent = node.parent;
 
   while (parent) {
@@ -73,14 +73,14 @@ export async function getNodeById(nodeId: string): Promise<BaseNode | null> {
   // TODO: sync version was marked as deprecated
   // Details here: https://www.figma.com/plugin-docs/api/figma/#getnodebyid
   // Might need to replace with figma.getNodeByIdAsync() or figma.findOne()
-  
+
   return figma.getNodeByIdAsync(nodeId);
 }
 
 export async function getUiBaseNodeById(nodeId: string): Promise<UiBaseNode | null> {
   const node = await getNodeById(nodeId);
   const path = getPathRelativeToParentComponentSet(node as BaseNode);
-  
+
   return {
     id: node.id,
     name: node.name,
@@ -168,7 +168,7 @@ export function findDescendant<T extends BaseNode>(node: BaseNode & ChildrenMixi
 
   return null;
 }
-  
+
 
 export async function getExposedComponents(): Promise<IHandoffComponentNode[]> {
   const componentSets = await getComponents();
@@ -219,7 +219,7 @@ export async function getComponents(): Promise<IHandoffComponentNode[]> {
 
 export async function getFigmaComponents(node: BaseNode, level = 0): Promise<IHandoffComponentNode[]> {
   let componentSets: IHandoffComponentNode[] = [];
-  
+
   if (isComponentSet(node)) {
     const metadata = await getHandoffMetadata(node);
 
@@ -232,11 +232,16 @@ export async function getFigmaComponents(node: BaseNode, level = 0): Promise<IHa
         name: node.name,
         description: node.description,
         variantGroupProperties: node.variantGroupProperties,
+        variantNodes: node.children
+          .filter((child) => child.type === 'COMPONENT')
+          .reduce((prev, current) => {
+            return { ...prev, [current.id]: current.name };
+          }, {}),
       });
     } catch (error) {
       console.error(`Node ${node.id}, named ${node.name}:`, error);
     }
-    
+
   } else if (level < 10 && 'children' in node) {
     for (const child of node.children) {
       const childComponentSets = await getFigmaComponents(child, level + 1);
