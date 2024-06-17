@@ -1,15 +1,17 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { ReactComponent as SquareGridIcon } from '../assets/icons/square-grid.svg';
 import * as Form from '@radix-ui/react-form';
+import * as Badge from './badges';
 import TokenStructuresList from "../components/lists/token-structures";
 import { IHandoffComponentNode, ISharedComponentVariant, VariantDefaults, VariantReplacements } from "../../common/types";
 import useRpcCall from "../hooks/useRpcCall";
 import { getAllTokenNameSegmentsFromMain } from "../../common/messages/definitions";
 import { ButtonWithConfirmation } from "../components/button-with-confirmation";
-import { useListController } from "../hooks/useListController";
-import { listToRecord, slugify } from "../utils";
-import { Badge, Button, Separator } from "@radix-ui/themes";
+import { slugify } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
+import { ComponentDefaults } from "./component-defaults";
+import { ComponentReplaceRules } from "./component-replace-rules";
+import { ComponentSharedVariants } from "./component-shared-variants";
 
 export interface IComponentOptionsViewProps {
   component: IHandoffComponentNode;
@@ -155,7 +157,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           <div className="option-row">
             <div>
               <h5>
-                CSS Root Class <ExperimentalFeatureBadge />
+                CSS Root Class <Badge.Lab />
               </h5>
               <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
             </div>
@@ -186,7 +188,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           <div className="option-row">
             <div>
               <h5>
-                Defaults <ExperimentalFeatureBadge />
+                Defaults <Badge.Lab />
               </h5>
               <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
             </div>
@@ -205,7 +207,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           <div className="option-row">
             <div>
               <h5>
-                Replace rules <ExperimentalFeatureBadge />
+                Replace rules <Badge.Lab />
               </h5>
               <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
             </div>
@@ -220,7 +222,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           <div className="option-row">
             <div>
               <h5>
-                Shared Variants <ExperimentalFeatureBadge />
+                Shared Variants <Badge.Lab />
               </h5>
               <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
             </div>
@@ -258,291 +260,3 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
     </Form.Root>
   );
 };
-
-interface IComponentDefaultsProps {
-  defaults: VariantDefaults;
-  availableVariantProperties: ComponentSetNode["variantGroupProperties"];
-  onDefaultUpdate?: (variantProperty: string, defaultValue: string) => void;
-}
-
-const ComponentDefaults: React.FunctionComponent<IComponentDefaultsProps> = ({defaults, availableVariantProperties, onDefaultUpdate}) => {
-  const { listIterator } = useListController(
-    Object.entries(availableVariantProperties)
-  );
-
-  return (
-    <>
-      {listIterator((variantProperty, _, index) => (
-        <Form.Field key={`defaults-${index}`} className="FormField" name="name" style={{ marginBottom: '12' }}>
-          <Form.Label className="FormLabel">{variantProperty[0]}</Form.Label>
-          <Form.Control asChild>
-            <OptionSelector
-              value={defaults[variantProperty[0]]}
-              options={listToRecord(variantProperty[1].values)}
-              onSelect={(value) => {
-                onDefaultUpdate(variantProperty[0], value);
-              }}
-            />
-          </Form.Control>
-        </Form.Field>
-      ))}
-    </>
-  );
-};
-
-interface IComponentReplaceRulesProps {
-  replaceRules: VariantReplacements;
-  availableVariantProperties: ComponentSetNode["variantGroupProperties"];
-  replaceRulesUpdateHandler?: (replaceRules: VariantReplacements) => void;
-}
-
-const ComponentReplaceRules: React.FunctionComponent<IComponentReplaceRulesProps> = ({
-  replaceRules,
-  availableVariantProperties,
-  replaceRulesUpdateHandler,
-}) => {
-  const { listIterator, itemAddHandler, itemRemoveHandler, itemUpdateHandler } = useListController(replaceRules ?? [], replaceRulesUpdateHandler);
-
-  return (
-    <>
-      {listIterator((o, _, index) => (
-        <div key={`replaceRules[${index}]`}>
-          <Form.Field
-            key={`replaceRules[${index}].variantProperty`}
-            className="FormField"
-            name={`replaceRules[${index}].variantProperty`}
-            style={{ marginBottom: '12' }}
-          >
-            <Form.Label className="FormLabel">Variant property</Form.Label>
-            <Form.Control asChild>
-              <OptionSelector
-                value={o[0]}
-                options={listToRecord(Object.keys(availableVariantProperties))}
-                onSelect={(val) => {
-                  itemUpdateHandler([val, '', ''], index);
-                }}
-              />
-            </Form.Control>
-          </Form.Field>
-          <Form.Field
-            key={`replaceRules[${index}].search`}
-            className="FormField"
-            name={`replaceRules[${index}].search`}
-            style={{ marginBottom: '12' }}
-          >
-            <Form.Label className="FormLabel">Search</Form.Label>
-            <Form.Control asChild>
-              <OptionSelector
-                value={o[1]}
-                disabled={!o[0]}
-                options={listToRecord(availableVariantProperties[o[0]]?.values ?? [])}
-                onSelect={(val) => {
-                  itemUpdateHandler([o[0], val, ''], index);
-                }}
-              />
-            </Form.Control>
-          </Form.Field>
-          <Form.Field
-            key={`replaceRules[${index}].replace`}
-            className="FormField"
-            name={`replaceRules[${index}].replace`}
-            style={{ marginBottom: '12' }}
-          >
-            <Form.Label className="FormLabel">Replace</Form.Label>
-            <Form.Control asChild>
-              <input
-                className="Input"
-                disabled={!o[1]}
-                value={o[2]}
-                required
-                onChange={(e) => itemUpdateHandler([o[0], o[1], e.currentTarget.value], index)}
-              />
-            </Form.Control>
-          </Form.Field>
-          <Button
-            size={"1"}
-            color="red"
-            variant="surface"
-            highContrast
-            onClick={(event) => {
-              event.preventDefault();
-              itemRemoveHandler([o[0], o[1], o[2]]);
-            }}
-          >
-            Remove replace rule
-          </Button>
-          <Separator mt={"3"} decorative={true} style={{ marginBottom: '12' }} />
-        </div>
-      ))}
-      <Button
-        size={"1"}
-        color="gray"
-        variant="surface"
-        highContrast
-        onClick={(e) => {
-          e.preventDefault();
-          itemAddHandler(['', '', '']);
-        }}
-      >
-        Add new replace rule
-      </Button>
-    </>
-  );
-};
-
-interface IComponentSharedVariantsProps {
-  sharedVariants: ISharedComponentVariant[];
-  availableVariantNodes: { [nodeId: string]: string };
-  availableVariantProperties: ComponentSetNode["variantGroupProperties"];
-  variantPropsWithoutDefaults?: string[];
-  sharedVariantsUpdateHandler: (sharedVariants: ISharedComponentVariant[]) => void;
-}
-
-const ComponentSharedVariants: React.FunctionComponent<IComponentSharedVariantsProps> = ({
-  sharedVariants,
-  availableVariantNodes,
-  availableVariantProperties,
-  variantPropsWithoutDefaults,
-  sharedVariantsUpdateHandler
-}) => {
-  const { listIterator, itemAddHandler, itemRemoveHandler, itemUpdateHandler } = useListController(sharedVariants, sharedVariantsUpdateHandler);
-
-  return (
-    <>
-      {listIterator((item, _checked, index) => (
-        <>
-          <Form.Field className="FormField" name="use" style={{ marginBottom: '12' }}>
-            <Form.Label className="FormLabel">Use:</Form.Label>
-            <Form.Control asChild>
-              <OptionSelector
-                value={item.componentId}
-                options={availableVariantNodes ?? {}}
-                onSelect={(value) => {
-                  itemUpdateHandler(
-                    {
-                      componentId: value,
-                      sharedVariantProperty: '',
-                      distinctiveVariantProperties: [],
-                    },
-                    index
-                  );
-                }}
-              />
-            </Form.Control>
-          </Form.Field>
-          <Form.Field className="FormField" name="as" style={{ marginBottom: '12' }}>
-            <Form.Label className="FormLabel">As additional:</Form.Label>
-            <Form.Control asChild>
-              <OptionSelector
-                value={item.sharedVariantProperty}
-                options={listToRecord(Object.keys(availableVariantProperties ?? []))}
-                disabledOptions={variantPropsWithoutDefaults}
-                disabledReason="no default specified"
-                onSelect={(value) => {
-                  itemUpdateHandler(
-                    {
-                      componentId: item.componentId,
-                      sharedVariantProperty: value,
-                      distinctiveVariantProperties: [],
-                    },
-                    index
-                  );
-                }}
-              />
-            </Form.Control>
-          </Form.Field>
-          <Form.Field className="FormField" name="as" style={{ marginBottom: '12' }}>
-            <Form.Label className="FormLabel">If the variants share the same:</Form.Label>
-            <Form.Control asChild>
-              <OptionSelector
-                value={(item.distinctiveVariantProperties ?? [])[0] ?? ''}
-                options={listToRecord(
-                  Object.keys(availableVariantProperties ?? []).filter(
-                    (variantProperty) => item.sharedVariantProperty && variantProperty !== item.sharedVariantProperty
-                  )
-                )}
-                onSelect={(value) => {
-                  itemUpdateHandler(
-                    {
-                      componentId: item.componentId,
-                      sharedVariantProperty: item.sharedVariantProperty,
-                      distinctiveVariantProperties: [value],
-                    },
-                    index
-                  );
-                }}
-              />
-            </Form.Control>
-          </Form.Field>
-          <Button
-            size={'1'}
-            color="red"
-            variant="surface"
-            highContrast
-            onClick={(event) => {
-              event.preventDefault();
-              itemRemoveHandler(item);
-            }}
-          >
-            Remove shared variant
-          </Button>
-          <Separator mt={'3'} decorative={true} style={{ marginBottom: '12' }} />
-        </>
-      ))}
-      <Button
-        size={'1'}
-        color="gray"
-        variant="surface"
-        highContrast
-        onClick={(e) => {
-          e.preventDefault();
-          itemAddHandler({
-            componentId: '',
-          });
-        }}
-      >
-        Add new shared variant
-      </Button>
-    </>
-  );
-};
-
-interface IOptionSelectorProps {
-  value: string;
-  options: { [key: string]: string };
-  disabled?: boolean;
-  disabledOptions?: string[];
-  disabledReason?: string;
-  onSelect?: (value: string) => void;
-}
-
-const OptionSelector: React.FunctionComponent<IOptionSelectorProps> = ({ value, options, onSelect, disabled, disabledOptions, disabledReason }) => {
-  const { listIterator, setUpdatedList } = useListController(Object.entries(options));
-
-  useEffect(() => {
-    setUpdatedList(Object.entries(options))
-  }, [options]);
-
-  return (
-    <select
-      value={value}
-      className="Input"
-      onChange={(e) => {
-        !!onSelect && onSelect(e.currentTarget.value);
-      }}
-      disabled={!!disabled}
-    >
-      <option value={''}>(none)</option>
-      {listIterator((o, _, index) => {
-        const isDisabled = disabledOptions?.includes(o[0]);
-        return (
-          <option disabled={isDisabled} key={index} value={o[0]}>
-            {o[1]}{isDisabled && disabledReason && <> ({disabledReason})</>}
-          </option>
-        );
-      })}
-    </select>
-  );
-};
-
-const ExperimentalFeatureBadge: React.FunctionComponent = () => <Badge color={"yellow"} variant={"surface"} ml={"1"}>Lab</Badge>;
