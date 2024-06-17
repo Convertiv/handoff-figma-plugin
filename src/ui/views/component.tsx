@@ -3,7 +3,7 @@ import PartsList from "../components/lists/parts";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
-import { IComponentPart, IHandoffComponentNode, VariantDefaults, VariantReplacements } from "../../common/types";
+import { IComponentPart, IHandoffComponentNode, ISharedComponentVariant, VariantDefaults, VariantReplacements } from "../../common/types";
 import { resetHandoffMetadataFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import figmaMessages from "../../common/messages/bus";
 import { Tabs } from '@radix-ui/themes';
@@ -96,6 +96,21 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
     [component]
   );
 
+  const componentSharedVariantsUpdateHandler = useCallback(
+    (sharedVariants: ISharedComponentVariant[]) => {
+      figmaMessages.publish(
+        setHandoffMetadataFromMain({
+          nodeId: component.id,
+          metadata: {
+            ...component.metadata,
+            sharedVariants,
+          },
+        })
+      );
+    },
+    [component]
+  );
+
   const componentResetHandler = useCallback(() => {
     figmaMessages.publish(resetHandoffMetadataFromMain({
       nodeId: component.id,
@@ -150,6 +165,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
               componentCssRootClassUpdateHandler={componentCssRootClassUpdateHandler}
               componentDefaultsUpdateHandler={componentDefaultsUpdateHandler}
               componentReplaceRulesUpdateHandler={componentReplaceRulesUpdateHandler}
+              componentSharedVariantsUpdateHandler={componentSharedVariantsUpdateHandler}
               componentResetHandler={componentResetHandler}
               componentRemoveHandler={componentRemoveHandler}
             />

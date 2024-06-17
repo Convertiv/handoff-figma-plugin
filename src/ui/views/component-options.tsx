@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { ReactComponent as SquareGridIcon } from '../assets/icons/square-grid.svg';
 import * as Form from '@radix-ui/react-form';
 import TokenStructuresList from "../components/lists/token-structures";
-import { IHandoffComponentNode, VariantDefaults, VariantReplacements } from "../../common/types";
+import { IHandoffComponentNode, ISharedComponentVariant, VariantDefaults, VariantReplacements } from "../../common/types";
 import useRpcCall from "../hooks/useRpcCall";
 import { getAllTokenNameSegmentsFromMain } from "../../common/messages/definitions";
 import { ButtonWithConfirmation } from "../components/button-with-confirmation";
@@ -18,6 +18,7 @@ export interface IComponentOptionsViewProps {
   componentCssRootClassUpdateHandler: (cssRootClass: string) => void;
   componentDefaultsUpdateHandler: (defaults: VariantDefaults) => void;
   componentReplaceRulesUpdateHandler: (replacements: VariantReplacements) => void;
+  componentSharedVariantsUpdateHandler: (sharedVariants: ISharedComponentVariant[]) => void;
   componentResetHandler: () => void;
   componentRemoveHandler: () => void;
 };
@@ -29,10 +30,10 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   componentCssRootClassUpdateHandler,
   componentDefaultsUpdateHandler,
   componentReplaceRulesUpdateHandler,
+  componentSharedVariantsUpdateHandler,
   componentResetHandler,
   componentRemoveHandler,
 }) => {
-  const availableVariantProperties = component.variantGroupProperties;
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties, [component]);
   const [componentName, setComponentName] = React.useState<string>(component.metadata.name);
   const [componentCssRootClass, setComponentCssRootClass] = React.useState<string>(component.metadata.cssRootClass);
@@ -45,6 +46,20 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
     },
     [component]
   );
+
+  const getAvailableVariantProperties = React.useCallback(() => {
+    return component.variantGroupProperties;
+  }, [component]);
+
+  const getAvailableVariantNodes = React.useCallback(() => {
+    return component.variantNodes;
+  }, [component]);
+
+  const getVariantPropsWithoutDefaults = React.useCallback(() => {
+    return Object.entries(defaults)
+      .filter(([_, defaultValue]) => !defaultValue)
+      .map(([variantProperty, _]) => variantProperty);
+  }, [component, defaults]);
 
   // Debounce the name update before calling the componentNameUpdateHandler
   React.useEffect(() => {
@@ -139,7 +154,9 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
         <>
           <div className="option-row">
             <div>
-              <h5>CSS Root Class <ExperimentalFeatureBadge /></h5>
+              <h5>
+                CSS Root Class <ExperimentalFeatureBadge />
+              </h5>
               <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
             </div>
             <div>
@@ -168,14 +185,16 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           </div>
           <div className="option-row">
             <div>
-              <h5>Defaults <ExperimentalFeatureBadge /></h5>
+              <h5>
+                Defaults <ExperimentalFeatureBadge />
+              </h5>
               <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
             </div>
             <div>
-              {availableVariantProperties && (
+              {getAvailableVariantProperties() && (
                 <ComponentDefaults
                   defaults={defaults}
-                  availableVariantProperties={availableVariantProperties}
+                  availableVariantProperties={getAvailableVariantProperties()}
                   onDefaultUpdate={(variantProperty, defaultValue) => {
                     updateVariantPropertyDefaultValue(variantProperty, defaultValue);
                   }}
@@ -185,14 +204,33 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           </div>
           <div className="option-row">
             <div>
-              <h5>Replace rules <ExperimentalFeatureBadge /></h5>
+              <h5>
+                Replace rules <ExperimentalFeatureBadge />
+              </h5>
               <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
             </div>
             <div>
               <ComponentReplaceRules
                 replaceRules={component.metadata.replacements ?? []}
-                availableVariantProperties={availableVariantProperties}
+                availableVariantProperties={getAvailableVariantProperties()}
                 replaceRulesUpdateHandler={componentReplaceRulesUpdateHandler}
+              />
+            </div>
+          </div>
+          <div className="option-row">
+            <div>
+              <h5>
+                Shared Variants <ExperimentalFeatureBadge />
+              </h5>
+              <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
+            </div>
+            <div>
+              <ComponentSharedVariants
+                sharedVariants={component.metadata.sharedVariants}
+                availableVariantNodes={getAvailableVariantNodes()}
+                availableVariantProperties={getAvailableVariantProperties()}
+                variantPropsWithoutDefaults={getVariantPropsWithoutDefaults()}
+                sharedVariantsUpdateHandler={componentSharedVariantsUpdateHandler}
               />
             </div>
           </div>
@@ -346,7 +384,124 @@ const ComponentReplaceRules: React.FunctionComponent<IComponentReplaceRulesProps
           itemAddHandler(['', '', '']);
         }}
       >
-        Add a new replace rule
+        Add new replace rule
+      </Button>
+    </>
+  );
+};
+
+interface IComponentSharedVariantsProps {
+  sharedVariants: ISharedComponentVariant[];
+  availableVariantNodes: { [nodeId: string]: string };
+  availableVariantProperties: ComponentSetNode["variantGroupProperties"];
+  variantPropsWithoutDefaults?: string[];
+  sharedVariantsUpdateHandler: (sharedVariants: ISharedComponentVariant[]) => void;
+}
+
+const ComponentSharedVariants: React.FunctionComponent<IComponentSharedVariantsProps> = ({
+  sharedVariants,
+  availableVariantNodes,
+  availableVariantProperties,
+  variantPropsWithoutDefaults,
+  sharedVariantsUpdateHandler
+}) => {
+  const { listIterator, itemAddHandler, itemRemoveHandler, itemUpdateHandler } = useListController(sharedVariants, sharedVariantsUpdateHandler);
+
+  return (
+    <>
+      {listIterator((item, _checked, index) => (
+        <>
+          <Form.Field className="FormField" name="use" style={{ marginBottom: '12' }}>
+            <Form.Label className="FormLabel">Use:</Form.Label>
+            <Form.Control asChild>
+              <OptionSelector
+                value={item.componentId}
+                options={availableVariantNodes ?? {}}
+                onSelect={(value) => {
+                  itemUpdateHandler(
+                    {
+                      componentId: value,
+                      sharedVariantProperty: '',
+                      distinctiveVariantProperties: [],
+                    },
+                    index
+                  );
+                }}
+              />
+            </Form.Control>
+          </Form.Field>
+          <Form.Field className="FormField" name="as" style={{ marginBottom: '12' }}>
+            <Form.Label className="FormLabel">As additional:</Form.Label>
+            <Form.Control asChild>
+              <OptionSelector
+                value={item.sharedVariantProperty}
+                options={listToRecord(Object.keys(availableVariantProperties ?? []))}
+                disabledOptions={variantPropsWithoutDefaults}
+                disabledReason="no default specified"
+                onSelect={(value) => {
+                  itemUpdateHandler(
+                    {
+                      componentId: item.componentId,
+                      sharedVariantProperty: value,
+                      distinctiveVariantProperties: [],
+                    },
+                    index
+                  );
+                }}
+              />
+            </Form.Control>
+          </Form.Field>
+          <Form.Field className="FormField" name="as" style={{ marginBottom: '12' }}>
+            <Form.Label className="FormLabel">If the variants share the same:</Form.Label>
+            <Form.Control asChild>
+              <OptionSelector
+                value={(item.distinctiveVariantProperties ?? [])[0] ?? ''}
+                options={listToRecord(
+                  Object.keys(availableVariantProperties ?? []).filter(
+                    (variantProperty) => item.sharedVariantProperty && variantProperty !== item.sharedVariantProperty
+                  )
+                )}
+                onSelect={(value) => {
+                  itemUpdateHandler(
+                    {
+                      componentId: item.componentId,
+                      sharedVariantProperty: item.sharedVariantProperty,
+                      distinctiveVariantProperties: [value],
+                    },
+                    index
+                  );
+                }}
+              />
+            </Form.Control>
+          </Form.Field>
+          <Button
+            size={'1'}
+            color="red"
+            variant="surface"
+            highContrast
+            onClick={(event) => {
+              event.preventDefault();
+              itemRemoveHandler(item);
+            }}
+          >
+            Remove shared variant
+          </Button>
+          <Separator mt={'3'} decorative={true} style={{ marginBottom: '12' }} />
+        </>
+      ))}
+      <Button
+        size={'1'}
+        color="gray"
+        variant="surface"
+        highContrast
+        onClick={(e) => {
+          e.preventDefault();
+          itemAddHandler({
+            componentId: '',
+          });
+        }}
+      >
+        Add new shared variant
       </Button>
     </>
   );
@@ -356,10 +511,12 @@ interface IOptionSelectorProps {
   value: string;
   options: { [key: string]: string };
   disabled?: boolean;
+  disabledOptions?: string[];
+  disabledReason?: string;
   onSelect?: (value: string) => void;
 }
 
-const OptionSelector: React.FunctionComponent<IOptionSelectorProps> = ({ value, options, onSelect, disabled }) => {
+const OptionSelector: React.FunctionComponent<IOptionSelectorProps> = ({ value, options, onSelect, disabled, disabledOptions, disabledReason }) => {
   const { listIterator, setUpdatedList } = useListController(Object.entries(options));
 
   useEffect(() => {
@@ -375,10 +532,15 @@ const OptionSelector: React.FunctionComponent<IOptionSelectorProps> = ({ value, 
       }}
       disabled={!!disabled}
     >
-      <option value={""}>(none)</option>
-      {listIterator((o, _, index) => (
-        <option key={index} value={o[0]}>{o[1]}</option>
-      ))}
+      <option value={''}>(none)</option>
+      {listIterator((o, _, index) => {
+        const isDisabled = disabledOptions?.includes(o[0]);
+        return (
+          <option disabled={isDisabled} key={index} value={o[0]}>
+            {o[1]}{isDisabled && disabledReason && <> ({disabledReason})</>}
+          </option>
+        );
+      })}
     </select>
   );
 };
