@@ -1,15 +1,14 @@
-import React from "react";
-import { ISharedComponentVariant } from "../../common/types";
-import { useListController } from "../hooks/useListController";
-import * as Form from '@radix-ui/react-form';
-import { OptionSelector } from "./option-selector";
-import { listToRecord } from "../utils";
-import { Button, Separator } from "@radix-ui/themes";
+import React from 'react';
+import { ISharedComponentVariant } from '../../common/types';
+import { useListController } from '../hooks/useListController';
+import { OptionSelector } from './option-selector';
+import { listToRecord } from '../utils';
+import { Button, Separator } from '@radix-ui/themes';
 
 interface IComponentSharedVariantsProps {
   sharedVariants: ISharedComponentVariant[];
   availableVariantNodes: { [nodeId: string]: string };
-  availableVariantProperties: ComponentSetNode["variantGroupProperties"];
+  availableVariantProperties: ComponentSetNode['variantGroupProperties'];
   variantPropsWithoutDefaults?: string[];
   sharedVariantsUpdateHandler: (sharedVariants: ISharedComponentVariant[]) => void;
 }
@@ -19,77 +18,74 @@ export const ComponentSharedVariants: React.FunctionComponent<IComponentSharedVa
   availableVariantNodes,
   availableVariantProperties,
   variantPropsWithoutDefaults,
-  sharedVariantsUpdateHandler
+  sharedVariantsUpdateHandler,
 }) => {
-  const { listIterator, itemAddHandler, itemRemoveHandler, itemUpdateHandler } = useListController(sharedVariants, sharedVariantsUpdateHandler);
+  const { listIterator, itemAddHandler, itemRemoveHandler, itemUpdateHandler } = useListController(
+    sharedVariants,
+    sharedVariantsUpdateHandler
+  );
 
   return (
     <>
       {listIterator((item, _checked, index) => (
-        <>
-          <Form.Field className="FormField" name="use" style={{ marginBottom: '12' }}>
-            <Form.Label className="FormLabel">Use:</Form.Label>
-            <Form.Control asChild>
-              <OptionSelector
-                value={item.componentId}
-                options={availableVariantNodes ?? {}}
-                onSelect={(value) => {
-                  itemUpdateHandler(
-                    {
-                      componentId: value,
-                      sharedVariantProperty: '',
-                      distinctiveVariantProperties: [],
-                    },
-                    index
-                  );
-                }}
-              />
-            </Form.Control>
-          </Form.Field>
-          <Form.Field className="FormField" name="as" style={{ marginBottom: '12' }}>
-            <Form.Label className="FormLabel">As additional:</Form.Label>
-            <Form.Control asChild>
-              <OptionSelector
-                value={item.sharedVariantProperty}
-                options={listToRecord(Object.keys(availableVariantProperties ?? []))}
-                disabledOptions={variantPropsWithoutDefaults}
-                disabledReason="no default specified"
-                onSelect={(value) => {
-                  itemUpdateHandler(
-                    {
-                      componentId: item.componentId,
-                      sharedVariantProperty: value,
-                      distinctiveVariantProperties: [],
-                    },
-                    index
-                  );
-                }}
-              />
-            </Form.Control>
-          </Form.Field>
-          <Form.Field className="FormField" name="as" style={{ marginBottom: '12' }}>
-            <Form.Label className="FormLabel">If the variants share the same:</Form.Label>
-            <Form.Control asChild>
-              <OptionSelector
-                value={(item.distinctiveVariantProperties ?? [])[0] ?? ''}
-                options={listToRecord(
-                  Object.keys(availableVariantProperties ?? []).filter(
-                    (variantProperty) => item.sharedVariantProperty && variantProperty !== item.sharedVariantProperty
-                  )
-                )}
-                onSelect={(value) => {
-                  itemUpdateHandler(
-                    {
-                      componentId: item.componentId,
-                      sharedVariantProperty: item.sharedVariantProperty,
-                      distinctiveVariantProperties: [value],
-                    },
-                    index
-                  );
-                }}
-              />
-            </Form.Control>
-          </Form.Field>
+        <React.Fragment key={index}>
+          <div className="FormField">
+            <label className="FormLabel">Size</label>
+            <OptionSelector
+              value={item.componentId}
+              options={availableVariantNodes ?? {}}
+              onSelect={(value) => {
+                itemUpdateHandler(
+                  {
+                    componentId: value,
+                    sharedVariantProperty: '',
+                    distinctiveVariantProperties: [],
+                  },
+                  index
+                );
+              }}
+            />
+          </div>
+          <div className="FormField">
+            <label className="FormLabel">As additional:</label>
+            <OptionSelector
+              value={item.sharedVariantProperty}
+              options={listToRecord(Object.keys(availableVariantProperties ?? []))}
+              disabledOptions={variantPropsWithoutDefaults}
+              disabledReason="no default specified"
+              onSelect={(value) => {
+                itemUpdateHandler(
+                  {
+                    componentId: item.componentId,
+                    sharedVariantProperty: value,
+                    distinctiveVariantProperties: [],
+                  },
+                  index
+                );
+              }}
+            />
+          </div>
+          <div className="FormField">
+            <label className="FormLabel">If the variants share the same:</label>
+            <OptionSelector
+              value={(item.distinctiveVariantProperties ?? [])[0] ?? ''}
+              options={listToRecord(
+                Object.keys(availableVariantProperties ?? []).filter(
+                  (variantProperty) => item.sharedVariantProperty && variantProperty !== item.sharedVariantProperty
+                )
+              )}
+              onSelect={(value) => {
+                itemUpdateHandler(
+                  {
+                    componentId: item.componentId,
+                    sharedVariantProperty: item.sharedVariantProperty,
+                    distinctiveVariantProperties: [value],
+                  },
+                  index
+                );
+              }}
+            />
+          </div>
           <Button
             size={'1'}
             color="red"
@@ -103,7 +99,7 @@ export const ComponentSharedVariants: React.FunctionComponent<IComponentSharedVa
             Remove shared variant
           </Button>
           <Separator mt={'3'} decorative={true} style={{ marginBottom: '12' }} />
-        </>
+        </React.Fragment>
       ))}
       <Button
         size={'1'}
@@ -114,6 +110,8 @@ export const ComponentSharedVariants: React.FunctionComponent<IComponentSharedVa
           e.preventDefault();
           itemAddHandler({
             componentId: '',
+            sharedVariantProperty: '',
+            distinctiveVariantProperties: [],
           });
         }}
       >
