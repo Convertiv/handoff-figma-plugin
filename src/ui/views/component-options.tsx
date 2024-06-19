@@ -38,7 +38,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
 }) => {
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties, [component]);
   const [componentName, setComponentName] = React.useState<string>(component.metadata.name);
-  const [componentCssRootClass, setComponentCssRootClass] = React.useState<string>(component.metadata.cssRootClass);
+  const [componentCssRootClass, setComponentCssRootClass] = React.useState<string>(component.metadata.cssRootClass ?? '');
   const [defaults, setDefaults] = React.useState(component.metadata.defaults);
   const { userPluginSettings } = usePluginContext();
 
