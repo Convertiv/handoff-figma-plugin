@@ -68,7 +68,7 @@ export const ComponentSharedVariants: React.FunctionComponent<IComponentSharedVa
           <div className="FormField">
             <label className="FormLabel">If the variants share the same:</label>
             <OptionSelector
-              value={(item.distinctiveVariantProperties ?? [])[0] ?? ''}
+              value={(item.distinctiveVariantProperties ?? [])[0]}
               options={listToRecord(
                 Object.keys(availableVariantProperties ?? []).filter(
                   (variantProperty) => item.sharedVariantProperty && variantProperty !== item.sharedVariantProperty

@@ -4,7 +4,7 @@ import * as Select from '@radix-ui/react-select';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from '@radix-ui/react-icons';
 
 interface IOptionSelectorProps {
-  value: string;
+  value?: string;
   options: { [key: string]: string };
   disabled?: boolean;
   disabledOptions?: string[];
@@ -28,7 +28,7 @@ export const OptionSelector: React.FunctionComponent<IOptionSelectorProps> = ({
 
   return (
     <Select.Root
-      value={value}
+      value={value ?? ''}
       disabled={!!disabled}
       onValueChange={(value) => {
         !!onSelect && onSelect(value);
