@@ -2,6 +2,7 @@ import React from 'react';
 import { useListController } from '../hooks/useListController';
 import * as Select from '@radix-ui/react-select';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from '@radix-ui/react-icons';
+import classnames from 'classnames';
 
 interface IOptionSelectorProps {
   value?: string;
@@ -46,33 +47,23 @@ export const OptionSelector: React.FunctionComponent<IOptionSelectorProps> = ({
             <ChevronUpIcon />
           </Select.ScrollUpButton>
           <Select.Viewport className="SelectViewport">
-            <Select.Group>
-              <Select.Item key={`option_undefined`} className={'SelectItem'} value={undefined}>
-                <Select.ItemText>(none)</Select.ItemText>
-                <Select.ItemIndicator className="SelectItemIndicator">
-                  <CheckIcon />
-                </Select.ItemIndicator>
-              </Select.Item>
-              {listIterator((option, _, index) => {
-                const isDisabled = disabledOptions?.includes(option[0]);
-                return (
-                  <Select.Item
-                    key={`option_${index + 1}`}
-                    className={'SelectItem'}
-                    value={option[0]}
-                    disabled={isDisabled}
-                  >
-                    <Select.ItemText>
-                      {option[1]}
-                      {isDisabled && disabledReason && <>({disabledReason})</>}
-                    </Select.ItemText>
-                    <Select.ItemIndicator className="SelectItemIndicator">
-                      <CheckIcon />
-                    </Select.ItemIndicator>
-                  </Select.Item>
-                );
-              })}
-            </Select.Group>
+            <SelectItem key={`option_undefined`} className={'SelectItem'} value={undefined}>
+              (none)
+            </SelectItem>
+            {listIterator((option, _, index) => {
+              const isDisabled = disabledOptions?.includes(option[0]);
+              return (
+                <SelectItem
+                  key={`option_${index + 1}`}
+                  className={'SelectItem'}
+                  value={option[0]}
+                  disabled={isDisabled}
+                >
+                    {option[1]}
+                    {isDisabled && disabledReason && <>({disabledReason})</>}
+                </SelectItem>
+              );
+            })}
           </Select.Viewport>
           <Select.ScrollDownButton className="SelectScrollButton">
             <ChevronDownIcon />
@@ -83,14 +74,24 @@ export const OptionSelector: React.FunctionComponent<IOptionSelectorProps> = ({
   );
 };
 
-// interface SelectItemProps extends React.ComponentPropsWithoutRef<'div'> {
-//   children: React.ReactNode;
-//   value: string;
-//   // disabled?: boolean;
-// }
+interface SelectItemProps {
+  children: React.ReactNode;
+  className?: string;
+  value: string;
+  disabled?: boolean;
+}
 
-// const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(({ children, value, ...props }, forwardedRef) => {
-//   return (
-
-//   );
-// });
+const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(({ children, className, ...props }, forwardedRef) => {
+  return (
+    <Select.Item
+      className={classnames('SelectItem', className)}
+      ref={forwardedRef}
+      {...props}
+    >
+      <Select.ItemText>{children}</Select.ItemText>
+      <Select.ItemIndicator className="SelectItemIndicator">
+        <CheckIcon />
+      </Select.ItemIndicator>
+    </Select.Item>
+  );
+});

@@ -92,7 +92,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   }, [defaults]);
 
   return (
-    <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
+    <>
       {component.metadata.parts.length > 0 && availableTokenNames && (
         <TokenStructuresList
           tokensNameList={component.metadata.tokenNameSegments ?? []}
@@ -115,41 +115,43 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           </ul>
         </div>
         <div>
-          <Form.Field className="FormField" name="name" style={{ marginBottom: '12' }}>
-            <Form.Label className="FormLabel">Name</Form.Label>
-            <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$" required>
-              <input
-                className="Input"
-                placeholder="Component name..."
-                value={componentName}
-                required
-                onChange={(e) => setComponentName(e.target.value)}
-              />
-            </Form.Control>
-            <Form.Message className="FormMessage" match="tooShort">
-              Must be longer than 2 characters.
-            </Form.Message>
-            <Form.Message className="FormMessage" match="tooLong">
-              Must be shorter than 24 characters.
-            </Form.Message>
-            <Form.Message className="FormMessage" match="valueMissing">
-              Name cannot be empty.
-            </Form.Message>
-            <Form.Message className="FormMessage" match="patternMismatch">
-              Must contain only alphanumeric characters.
-            </Form.Message>
-          </Form.Field>
-          <Form.Field className="FormField" name="description">
-            <Form.Label className="FormLabel">Description</Form.Label>
-            <Form.Control asChild>
-              <textarea
-                className="Textarea"
-                placeholder="Component description..."
-                readOnly
-                value={component.description}
-              />
-            </Form.Control>
-          </Form.Field>
+          <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
+            <Form.Field className="FormField" name="name" style={{ marginBottom: '12' }}>
+              <Form.Label className="FormLabel">Name</Form.Label>
+              <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$" required>
+                <input
+                  className="Input"
+                  placeholder="Component name..."
+                  value={componentName}
+                  required
+                  onChange={(e) => setComponentName(e.target.value)}
+                />
+              </Form.Control>
+              <Form.Message className="FormMessage" match="tooShort">
+                Must be longer than 2 characters.
+              </Form.Message>
+              <Form.Message className="FormMessage" match="tooLong">
+                Must be shorter than 24 characters.
+              </Form.Message>
+              <Form.Message className="FormMessage" match="valueMissing">
+                Name cannot be empty.
+              </Form.Message>
+              <Form.Message className="FormMessage" match="patternMismatch">
+                Must contain only alphanumeric characters.
+              </Form.Message>
+            </Form.Field>
+            <Form.Field className="FormField" name="description">
+              <Form.Label className="FormLabel">Description</Form.Label>
+              <Form.Control asChild>
+                <textarea
+                  className="Textarea"
+                  placeholder="Component description..."
+                  readOnly
+                  value={component.description}
+                />
+              </Form.Control>
+            </Form.Field>
+          </Form.Root>
         </div>
       </div>
       {userPluginSettings.useExperimentalFeatures && (
@@ -162,27 +164,29 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
               <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
             </div>
             <div>
-              <Form.Field className="FormField" name="cssRootClass" style={{ marginBottom: '12' }}>
-                <Form.Label className="FormLabel">Value</Form.Label>
-                <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$">
-                  <input
-                    className="Input"
-                    placeholder={slugify(componentName)}
-                    value={componentCssRootClass}
-                    required
-                    onChange={(e) => setComponentCssRootClass(e.target.value)}
-                  />
-                </Form.Control>
-                <Form.Message className="FormMessage" match="tooShort">
-                  Must be longer than 2 characters.
-                </Form.Message>
-                <Form.Message className="FormMessage" match="tooLong">
-                  Must be shorter than 24 characters.
-                </Form.Message>
-                <Form.Message className="FormMessage" match="patternMismatch">
-                  Must contain only alphanumeric characters.
-                </Form.Message>
-              </Form.Field>
+              <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
+                <Form.Field className="FormField" name="cssRootClass" style={{ marginBottom: '12' }}>
+                  <Form.Label className="FormLabel">Value</Form.Label>
+                  <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$">
+                    <input
+                      className="Input"
+                      placeholder={slugify(componentName)}
+                      value={componentCssRootClass}
+                      required
+                      onChange={(e) => setComponentCssRootClass(e.target.value)}
+                    />
+                  </Form.Control>
+                  <Form.Message className="FormMessage" match="tooShort">
+                    Must be longer than 2 characters.
+                  </Form.Message>
+                  <Form.Message className="FormMessage" match="tooLong">
+                    Must be shorter than 24 characters.
+                  </Form.Message>
+                  <Form.Message className="FormMessage" match="patternMismatch">
+                    Must contain only alphanumeric characters.
+                  </Form.Message>
+                </Form.Field>
+              </Form.Root>
             </div>
           </div>
           <div className="option-row">
@@ -257,6 +261,6 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           onConfirm={componentRemoveHandler}
         />
       </div>
-    </Form.Root>
+    </>
   );
 };
