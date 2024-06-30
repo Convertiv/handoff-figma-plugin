@@ -232,11 +232,6 @@ export async function getFigmaComponents(node: BaseNode, level = 0): Promise<IHa
         name: node.name,
         description: node.description,
         variantGroupProperties: node.variantGroupProperties,
-        variantNodes: node.children
-          .filter((child) => child.type === 'COMPONENT')
-          .reduce((prev, current) => {
-            return { ...prev, [current.id]: current.name };
-          }, {}),
       });
     } catch (error) {
       console.error(`Node ${node.id}, named ${node.name}:`, error);

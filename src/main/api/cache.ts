@@ -49,11 +49,6 @@ export class ComponentsCache {
             name: node.name,
             description: node.description,
             variantGroupProperties: node.variantGroupProperties,
-            variantNodes: node.children
-            .filter((child) => child.type === 'COMPONENT')
-            .reduce((prev, current) => {
-              return { ...prev, [current.id]: current.name };
-            }, {}),
             metadata,
           });
           // Avoid publishing multiple times if we already published an update for this change

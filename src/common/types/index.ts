@@ -21,7 +21,6 @@ export interface IHandoffComponentNode
   extends Pick<ComponentSetNode, 'variantGroupProperties' | 'id' | 'name' | 'description'> {
   name: string;
   metadata: IComponentSetMetadata;
-  variantNodes: { [nodeId: string]: string };
 }
 
 export interface IState {

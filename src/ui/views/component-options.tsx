@@ -5,7 +5,7 @@ import * as Badge from './badges';
 import TokenStructuresList from "../components/lists/token-structures";
 import { IHandoffComponentNode, ISharedComponentVariant, VariantDefaults, VariantReplacements } from "../../common/types";
 import useRpcCall from "../hooks/useRpcCall";
-import { getAllTokenNameSegmentsFromMain } from "../../common/messages/definitions";
+import { getAllTokenNameSegmentsFromMain, getVariantNodes } from "../../common/messages/definitions";
 import { ButtonWithConfirmation } from "../components/button-with-confirmation";
 import { getKeyOfValue, valuesMatch, slugify } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
@@ -37,6 +37,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   componentRemoveHandler,
 }) => {
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties, [component]);
+  const variantNodes = useRpcCall(getVariantNodes, { componentSetId: component.id }, [component]);
   const [componentName, setComponentName] = React.useState<string>(component.metadata.name);
   const [componentCssRootClass, setComponentCssRootClass] = React.useState<string>(component.metadata.cssRootClass ?? '');
   const [defaults, setDefaults] = React.useState(component.metadata.defaults);
@@ -53,10 +54,6 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
 
   const getAvailableVariantProperties = React.useCallback(() => {
     return component.variantGroupProperties;
-  }, [component]);
-
-  const getAvailableVariantNodes = React.useCallback(() => {
-    return component.variantNodes;
   }, [component]);
 
   const getVariantPropsWithoutDefaults = React.useCallback(() => {
@@ -234,24 +231,26 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
               />
             </div>
           </div>
-          <div className="option-row">
-            <div>
-              <h5>
-                Shared Variants <Badge.Lab />
-              </h5>
-              <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
+          {variantNodes && (
+            <div className="option-row">
+              <div>
+                <h5>
+                  Shared Variants <Badge.Lab />
+                </h5>
+                <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
+              </div>
+              <div>
+                <ComponentSharedVariants
+                  key={getKeyOfValue(sharedVariants)}
+                  sharedVariants={sharedVariants}
+                  availableVariantNodes={variantNodes}
+                  availableVariantProperties={getAvailableVariantProperties()}
+                  variantPropsWithoutDefaults={getVariantPropsWithoutDefaults()}
+                  sharedVariantsUpdateHandler={componentSharedVariantsUpdateHandler}
+                />
+              </div>
             </div>
-            <div>
-              <ComponentSharedVariants
-                key={getKeyOfValue(sharedVariants)}
-                sharedVariants={sharedVariants}
-                availableVariantNodes={getAvailableVariantNodes()}
-                availableVariantProperties={getAvailableVariantProperties()}
-                variantPropsWithoutDefaults={getVariantPropsWithoutDefaults()}
-                sharedVariantsUpdateHandler={componentSharedVariantsUpdateHandler}
-              />
-            </div>
-          </div>
+          )}
         </>
       )}
 

@@ -24,6 +24,7 @@ export const getHandoffComponentsFromMain = createFigmaRpcDefinition<null, IHand
 export const getNodeByIdFromMain = createFigmaRpcDefinition<{ nodeId: string }, UiBaseNode>("GET_NODE_BY_ID_FROM_MAIN");
 export const getComponentSetsFromMain = createFigmaRpcDefinition<null, IHandoffComponentNode[]>("GET_COMPONENT_SETS_FROM_MAIN");
 export const getNodeByPathFromMain = createFigmaRpcDefinition<{ startNodeId: string, path: string }, UiBaseNode>("GET_NODE_BY_PATH_FROM_MAIN");
+export const getVariantNodes = createFigmaRpcDefinition<{ componentSetId: string }, {[nodeId: string]: string}>("GET_AVAILABLE_VARIANT_NODES");
 export const getPartNodesFromMain = createFigmaRpcDefinition<{ componentSetId: string }, UiBaseNode[]>("GET_PART_NODES_FROM_MAIN");
 export const getTokenPreviewFromMain = createFigmaRpcDefinition<{ componentSetId: string }, { tokenPreview: string }>("GET_TOKEN_PREVIEW_FROM_MAIN");
 export const getUserPluginSettingsFromMain = createFigmaRpcDefinition<null, IUserPluginSettings>("GET_USER_PLUGIN_SETTINGS_FROM_MAIN");
