@@ -1,5 +1,5 @@
 import { ReactElement, useCallback, useMemo, useState } from "react";
-import { isEqual } from "../utils";
+import { valuesMatch } from "../utils";
 
 type ItemState<T> = { item: T, checked: boolean };
 interface ListMap<T> extends Map<number, ItemState<T>> {}
@@ -112,7 +112,7 @@ export function useListController<T = any>(
       let index = 0;
 
       prevListMap.forEach((itemData) => {
-        if (!isEqual(itemData.item, item)) {
+        if (!valuesMatch(itemData.item, item)) {
           newListMap.set(index, itemData);
           index++;
         } else {

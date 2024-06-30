@@ -7,7 +7,7 @@ import { IHandoffComponentNode, ISharedComponentVariant, VariantDefaults, Varian
 import useRpcCall from "../hooks/useRpcCall";
 import { getAllTokenNameSegmentsFromMain } from "../../common/messages/definitions";
 import { ButtonWithConfirmation } from "../components/button-with-confirmation";
-import { slugify } from "../utils";
+import { getKeyOfValue, valuesMatch, slugify } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
 import { ComponentDefaults } from "./component-defaults";
 import { ComponentReplaceRules } from "./component-replace-rules";
@@ -40,6 +40,8 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   const [componentName, setComponentName] = React.useState<string>(component.metadata.name);
   const [componentCssRootClass, setComponentCssRootClass] = React.useState<string>(component.metadata.cssRootClass ?? '');
   const [defaults, setDefaults] = React.useState(component.metadata.defaults);
+  const [replaceRules, setReplaceRules] = React.useState(component.metadata.replacements ?? []);
+  const [sharedVariants, setSharedVariants] = React.useState(component.metadata.sharedVariants);
   const { userPluginSettings } = usePluginContext();
 
   const updateVariantPropertyDefaultValue = React.useCallback(
@@ -90,6 +92,14 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   React.useEffect(() => {
     componentDefaultsUpdateHandler(defaults);
   }, [defaults]);
+
+  React.useEffect(() => {
+    const metadata = component.metadata;
+    !valuesMatch(metadata.cssRootClass, componentCssRootClass) && setComponentCssRootClass(metadata.cssRootClass ?? '');
+    !valuesMatch(metadata.defaults, defaults) && setDefaults(metadata.defaults);
+    !valuesMatch(metadata.replacements, replaceRules) && setReplaceRules(metadata.replacements ?? []);
+    !valuesMatch(metadata.sharedVariants, sharedVariants) && setSharedVariants(metadata.sharedVariants);
+  }, [component.metadata]);
 
   return (
     <>
@@ -217,7 +227,8 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
             </div>
             <div>
               <ComponentReplaceRules
-                replaceRules={component.metadata.replacements ?? []}
+                key={getKeyOfValue(replaceRules)}
+                replaceRules={replaceRules}
                 availableVariantProperties={getAvailableVariantProperties()}
                 replaceRulesUpdateHandler={componentReplaceRulesUpdateHandler}
               />
@@ -232,7 +243,8 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
             </div>
             <div>
               <ComponentSharedVariants
-                sharedVariants={component.metadata.sharedVariants}
+                key={getKeyOfValue(sharedVariants)}
+                sharedVariants={sharedVariants}
                 availableVariantNodes={getAvailableVariantNodes()}
                 availableVariantProperties={getAvailableVariantProperties()}
                 variantPropsWithoutDefaults={getVariantPropsWithoutDefaults()}

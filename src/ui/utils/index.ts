@@ -80,21 +80,87 @@ export const removeItemAtIndex = <T>(list: T[], index: number): T[] => [...list.
 export const listToRecord = <T>(list: T[]): Record<string, T> => list.reduce((acc, item) => ({ ...acc, [item.toString()]: item }), {});
 
 /**
- * Checks if two variables of any type are equal.
- * If both variables are arrays, it performs a deep equality check on the arrays.
+ * Checks if two arrays contain the same elements (regardless of order).
  *
- * @param a - The first variable to compare.
- * @param b - The second variable to compare.
- * @returns A boolean indicating whether the two variables are equal.
+ * This function will return `true` if both arrays have the same elements
+ * in any order and `false` otherwise. The comparison is done by sorting
+ * the arrays first and then comparing them element by element.
+ *
+ * @param arr1 - The first array to compare.
+ * @param arr2 - The second array to compare.
+ * @returns `true` if both arrays have the same elements, `false` otherwise.
  */
-export const isEqual = (a: any, b: any): boolean => {
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) {
-      if (!isEqual(a[i], b[i])) return false;
-    }
-    return true;
+const arraysMatch = <T>(arr1: T[], arr2: T[]): boolean => {
+  // If arrays have different lengths, they can't match.
+  if (arr1.length !== arr2.length) {
+      return false;
   }
+
+  // Create sorted copies of the arrays for comparison.
+  const sortedArr1 = [...arr1].sort();
+  const sortedArr2 = [...arr2].sort();
+
+  // Compare elements in the sorted arrays.
+  for (let i = 0; i < sortedArr1.length; i++) {
+      if (sortedArr1[i] !== sortedArr2[i]) {
+          return false;
+      }
+  }
+
+  // If all elements match, return true.
+  return true;
+}
+
+/**
+ * Checks if two objects contain the same properties and values.
+ *
+ * @param obj1 - The first object to compare.
+ * @param obj2 - The second object to compare.
+ * @returns `true` if the objects are equal, `false` otherwise.
+ */
+const objectsMatch = (obj1: any, obj2: any): boolean => {
+  const keys1 = Object.keys(obj1);
+  const keys2 = Object.keys(obj2);
+
+  if (keys1.length !== keys2.length) {
+    return false;
+  }
+
+  for (const key of keys1) {
+    if (!valuesMatch(obj1[key], obj2[key])) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
+/**
+ * Checks if a value is an object.
+ *
+ * @param value - The value to check.
+ * @returns `true` if the value is an object, `false` otherwise.
+ */
+const isObject = (value: any): boolean => {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+};
+
+/**
+ * Checks if two values are equal, with special handling for arrays and objects.
+ *
+ * @param a - The first value to compare.
+ * @param b - The second value to compare.
+ * @returns `true` if the values are equal, `false` otherwise.
+ */
+export const valuesMatch = (a: any, b: any): boolean => {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return arraysMatch(a, b);
+  }
+
+  if (isObject(a) && isObject(b)) {
+    return objectsMatch(a, b);
+  }
+
   return a === b;
 };
 
@@ -141,6 +207,34 @@ export const debounce = <T extends (...args: Parameters<T>) => ReturnType<T>>(
 		return p;
 	};
 }
+
+/**
+ * Generates a hash key for any given value, handling objects, arrays, and primitive types.
+ *
+ * @param {any} value - The value to generate a hash key for. Can be an object, array, or primitive type.
+ * @returns {number} - A hash key representing the input value.
+ */
+export const getKeyOfValue = (value: any): number => {
+  // Helper function to convert any value to a string representation
+  const toString = (value: any): string => {
+    if (typeof value === 'object' && value !== null) {
+      return JSON.stringify(value);
+    }
+    return String(value);
+  };
+
+  // DJB2 hash function
+  const hashString = (str: string): number => {
+    let hash = 5381;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 33) ^ str.charCodeAt(i);
+    }
+    return hash >>> 0;
+  };
+
+  // Convert the value to a string and hash it
+  return hashString(toString(value));
+};
 
 /**
  * Generate a random string key for use in React lists

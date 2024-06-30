@@ -20,12 +20,13 @@ export const SettingsView: React.FunctionComponent = () => {
         [settingKey]: value,
       }));
     }
-  }
+  };
+
   return (
-    <div style={{ padding: '32'}}>
-      <h2 style={{ marginBottom: '16'}}>Plugin Settings</h2>
+    <div style={{ padding: '32' }}>
+      <h2 style={{ marginBottom: '16' }}>Plugin Settings</h2>
       <div className="option-row">
-        { userPluginSettings && (
+        {userPluginSettings && (
           <DataList.Root>
             <DataList.Item>
               <DataList.Label>Auto select component sets</DataList.Label>
@@ -37,7 +38,12 @@ export const SettingsView: React.FunctionComponent = () => {
               </DataList.Value>
             </DataList.Item>
             <DataList.Item>
-              <DataList.Label>Use experimental features <Badge color={"yellow"} variant={"surface"} ml={"2"}>Lab</Badge></DataList.Label>
+              <DataList.Label>
+                Use experimental features{' '}
+                <Badge color={'yellow'} variant={'surface'} ml={'2'}>
+                  Lab
+                </Badge>
+              </DataList.Label>
               <DataList.Value>
                 <Checkbox
                   defaultChecked={userPluginSettings.useExperimentalFeatures}
