@@ -54,6 +54,7 @@ export const ComponentReplaceRules: React.FunctionComponent<IComponentReplaceRul
               value={o[2]}
               required
               onChange={(e) => itemUpdateHandler([o[0], o[1], e.currentTarget.value], index)}
+              placeholder={'(empty value)'}
             />
           </div>
           <Button
