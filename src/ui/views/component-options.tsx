@@ -166,9 +166,9 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           <div className="option-row">
             <div>
               <h5>
-                CSS Root Class <Badge.Lab />
+                Root CSS Selector <Badge.Lab />
               </h5>
-              <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
+              <p style={{ marginBottom: '14' }}>Class selector that contains the generated CSS variables.</p>
             </div>
             <div>
               <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
@@ -201,7 +201,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
               <h5>
                 Defaults <Badge.Lab />
               </h5>
-              <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
+              <p style={{ marginBottom: '14' }}>Specify default values for Figma variant properties to omit them from generated token names.</p>
             </div>
             <div>
               {getAvailableVariantProperties() && (
@@ -220,7 +220,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
               <h5>
                 Replace rules <Badge.Lab />
               </h5>
-              <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
+              <p style={{ marginBottom: '14' }}>Replace variant property values with custom ones.</p>
             </div>
             <div>
               <ComponentReplaceRules
@@ -237,7 +237,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
                 <h5>
                   Shared Variants <Badge.Lab />
                 </h5>
-                <p style={{ marginBottom: '14' }}>Lorem ipsum dolor sit amet.</p>
+                <p style={{ marginBottom: '14' }}>Select nodes representing variants that should be shared across other variant types.</p>
               </div>
               <div>
                 <ComponentSharedVariants

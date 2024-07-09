@@ -47,7 +47,7 @@ export const ComponentReplaceRules: React.FunctionComponent<IComponentReplaceRul
             />
           </div>
           <div key={`replaceRules[${index}].replace`} className="FormField">
-            <label className="FormLabel">Search</label>
+            <label className="FormLabel">Replace</label>
             <input
               className="Input"
               disabled={!o[1]}
