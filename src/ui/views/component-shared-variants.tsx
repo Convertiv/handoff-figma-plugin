@@ -30,7 +30,7 @@ export const ComponentSharedVariants: React.FunctionComponent<IComponentSharedVa
       {listIterator((item, _checked, index) => (
         <React.Fragment key={index}>
           <div className="FormField">
-            <label className="FormLabel">Size</label>
+            <label className="FormLabel">Use:</label>
             <OptionSelector
               value={item.componentId}
               options={availableVariantNodes ?? {}}
