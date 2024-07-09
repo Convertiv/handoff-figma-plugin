@@ -43,6 +43,7 @@ export interface IComponentSetMetadata {
   replacements: VariantReplacements;
   sharedVariants: ISharedComponentVariant[];
   cssRootClass?: string;
+  integration?: string;
 }
 
 export interface IComponentPart {
@@ -65,6 +66,7 @@ export interface ISharedComponentVariant {
 export interface IUserPluginSettings {
   autoselectComponent: boolean;
   useExperimentalFeatures: boolean;
+  integrations: string;
 }
 
 export interface UiEffectObject {
@@ -119,3 +121,26 @@ export type StartupLoadProgress = {
   currentStep: number;
   message: string;
 }
+
+export type Recipe = {
+  name: string;
+  recipe: {
+    component: string;
+    description?: string;
+    cssRootClass?: string;
+    parts?: string[];
+    defaults?: {
+      [key: string]: string;
+    };
+    replaceRules?: {
+      [key: string]: { [key: string]: string };
+    };
+    tokenNameSegments?: string[];
+    require?: {
+      variantProps?: string[];
+      variantValues?: {
+        [key: string]: string[];
+      };
+    };
+  };
+};

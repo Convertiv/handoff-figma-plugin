@@ -80,6 +80,46 @@ export const removeItemAtIndex = <T>(list: T[], index: number): T[] => [...list.
 export const listToRecord = <T>(list: T[]): Record<string, T> => list.reduce((acc, item) => ({ ...acc, [item.toString()]: item }), {});
 
 /**
+ * Flattens a nested object of type Record<string, Record<string, string>> to an array of tuples [string, string, string].
+ * Each tuple contains the key of the main record, the key of the child record, and the value of the child record.
+ *
+ * @param input - The nested object to flatten.
+ * @returns An array of tuples where each tuple is [mainRecordKey, childRecordKey, childRecordValue].
+ */
+export const flattenNestedStringRecord = (input: Record<string, Record<string, string>>): [string, string, string][] => {
+  const result: [string, string, string][] = [];
+
+  // Iterate through each key in the main record
+  for (const mainKey in input) {
+      if (input.hasOwnProperty(mainKey)) {
+          const childRecord = input[mainKey];
+
+          // Iterate through each key in the child record
+          for (const childKey in childRecord) {
+              if (childRecord.hasOwnProperty(childKey)) {
+                  const value = childRecord[childKey];
+                  result.push([mainKey, childKey, value]);
+              }
+          }
+      }
+  }
+
+  return result;
+}
+
+/**
+ * Checks if the first array contains all items from the second array.
+ *
+ * @template T The type of elements in the arrays.
+ * @param {T[]} arr1 The array to be checked for containing all elements of `arr2`.
+ * @param {T[]} arr2 The array whose elements need to be checked against `arr1`.
+ * @returns {boolean} `true` if `arr1` contains all elements of `arr2`, otherwise `false`.
+ */
+export const arrayContainsArray = <T>(arr1: T[], arr2: T[]): boolean => {
+  return arr2.every(item => arr1.includes(item));
+};
+
+/**
  * Checks if two arrays contain the same elements (regardless of order).
  *
  * This function will return `true` if both arrays have the same elements
@@ -242,4 +282,32 @@ export const getKeyOfValue = (value: any): number => {
  */
 export const generateItemKey = () => {
   return Math.random().toString(36).substring(7);
+}
+
+/**
+ * Validates if a given string is a valid Base64 encoded string and checks if its size is within the specified limit in bytes.
+ *
+ * @param {string} input - The input string to be validated as Base64.
+ * @param {number} [limitBytes=64000] - Optional. The maximum size limit in bytes for the Base64 encoded string.
+ * @returns {boolean} - Returns true if the input is a valid Base64 string and its size is within the specified limit, otherwise false.
+ */
+export const validateBase64 = (input: string, limitBytes: number = 64000): boolean => {
+  // Base64 regex pattern
+  const base64Pattern = /^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=)?$/;
+
+  // Validate the input against the Base64 pattern
+  if (!base64Pattern.test(input)) {
+      return false;
+  }
+
+  // Calculate the size of the Base64 string in bytes
+  const stringLength = input.length;
+  const sizeInBytes = (stringLength * 3 / 4) - (input.endsWith('==') ? 2 : input.endsWith('=') ? 1 : 0);
+
+  // Check if the size is within the specified limit in bytes
+  if (sizeInBytes > limitBytes) {
+      return false;
+  }
+
+  return true;
 }

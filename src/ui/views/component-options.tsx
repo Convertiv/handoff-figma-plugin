@@ -12,6 +12,7 @@ import { usePluginContext } from "../contexts/plugin-context";
 import { ComponentDefaults } from "./component-defaults";
 import { ComponentReplaceRules } from "./component-replace-rules";
 import { ComponentSharedVariants } from "./component-shared-variants";
+import { ComponentIntegration } from "./component-integration";
 
 export interface IComponentOptionsViewProps {
   component: IHandoffComponentNode;
@@ -22,6 +23,7 @@ export interface IComponentOptionsViewProps {
   componentReplaceRulesUpdateHandler: (replacements: VariantReplacements) => void;
   componentSharedVariantsUpdateHandler: (sharedVariants: ISharedComponentVariant[]) => void;
   componentResetHandler: () => void;
+  componentIntegrationHandler: (recipeId: string) => { success: boolean; message?: string };
   componentRemoveHandler: () => void;
 };
 
@@ -34,6 +36,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   componentReplaceRulesUpdateHandler,
   componentSharedVariantsUpdateHandler,
   componentResetHandler,
+  componentIntegrationHandler,
   componentRemoveHandler,
 }) => {
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties, [component]);
@@ -43,6 +46,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   const [defaults, setDefaults] = React.useState(component.metadata.defaults);
   const [replaceRules, setReplaceRules] = React.useState(component.metadata.replacements ?? []);
   const [sharedVariants, setSharedVariants] = React.useState(component.metadata.sharedVariants);
+  const [integration, setIntegration] = React.useState(component.metadata.integration);
   const { userPluginSettings } = usePluginContext();
 
   const updateVariantPropertyDefaultValue = React.useCallback(
@@ -96,10 +100,30 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
     !valuesMatch(metadata.defaults, defaults) && setDefaults(metadata.defaults);
     !valuesMatch(metadata.replacements, replaceRules) && setReplaceRules(metadata.replacements ?? []);
     !valuesMatch(metadata.sharedVariants, sharedVariants) && setSharedVariants(metadata.sharedVariants);
+    !valuesMatch(metadata.integration, integration) && setIntegration(metadata.integration);
   }, [component.metadata]);
+
+  const useExperimentalFeatures = React.useMemo(() => userPluginSettings.useExperimentalFeatures, [userPluginSettings]);
+  const useIntegrationRecipes = React.useMemo(
+    () => userPluginSettings.useExperimentalFeatures && !!userPluginSettings.integrations,
+    [userPluginSettings]
+  );
 
   return (
     <>
+      {useIntegrationRecipes && (
+        <div className="option-row">
+          <div>
+            <h5>
+              Integration <Badge.Lab />
+            </h5>
+            <p style={{ marginBottom: '14' }}>Easily prepare the component for integration by selecting any supported integration recipe.</p>
+          </div>
+          <div>
+            <ComponentIntegration value={integration} componentIntegrationHandler={componentIntegrationHandler} key={getKeyOfValue(integration)} />
+          </div>
+        </div>
+      )}
       {component.metadata.parts.length > 0 && availableTokenNames && (
         <TokenStructuresList
           tokensNameList={component.metadata.tokenNameSegments ?? []}
@@ -161,7 +185,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           </Form.Root>
         </div>
       </div>
-      {userPluginSettings.useExperimentalFeatures && (
+      {useExperimentalFeatures && (
         <>
           <div className="option-row">
             <div>

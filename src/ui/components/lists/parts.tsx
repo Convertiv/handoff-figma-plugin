@@ -82,6 +82,8 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
     [partsSelectedNode]
   );
 
+  const componentIsUsingIntegration = React.useMemo(() => !!component.metadata.integration, [component]);
+
   const addPartClickHandler = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     setPrevAccordionValue(accordionValue);
@@ -126,7 +128,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
 
   return (
     <div>
-      {partsSelectedNode && !addingPart && (
+      {partsSelectedNode && !addingPart && !componentIsUsingIntegration && (
         <motion.a layout
           className="add-part" href="#" onClick={addPartClickHandler}
           initial={{ opacity: 0, scale: 0.9 }}
