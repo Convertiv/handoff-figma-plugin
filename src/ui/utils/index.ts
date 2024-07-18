@@ -283,31 +283,3 @@ export const getKeyOfValue = (value: any): number => {
 export const generateItemKey = () => {
   return Math.random().toString(36).substring(7);
 }
-
-/**
- * Validates if a given string is a valid Base64 encoded string and checks if its size is within the specified limit in bytes.
- *
- * @param {string} input - The input string to be validated as Base64.
- * @param {number} [limitBytes=64000] - Optional. The maximum size limit in bytes for the Base64 encoded string.
- * @returns {boolean} - Returns true if the input is a valid Base64 string and its size is within the specified limit, otherwise false.
- */
-export const validateBase64 = (input: string, limitBytes: number = 64000): boolean => {
-  // Base64 regex pattern
-  const base64Pattern = /^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=)?$/;
-
-  // Validate the input against the Base64 pattern
-  if (!base64Pattern.test(input)) {
-      return false;
-  }
-
-  // Calculate the size of the Base64 string in bytes
-  const stringLength = input.length;
-  const sizeInBytes = (stringLength * 3 / 4) - (input.endsWith('==') ? 2 : input.endsWith('=') ? 1 : 0);
-
-  // Check if the size is within the specified limit in bytes
-  if (sizeInBytes > limitBytes) {
-      return false;
-  }
-
-  return true;
-}

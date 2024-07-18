@@ -60,14 +60,7 @@ export const SettingsView: React.FunctionComponent = () => {
             value={userPluginSettings.integrations}
             onSave={(value) => {
               try {
-                if (value.trim() === '') {
-                  settingChangeHandler('integrations', value);
-                } else {
-                  const decodedString = atob(value);
-                  const jsonObject = JSON.parse(decodedString);
-                  const jsonString = JSON.stringify(jsonObject);
-                  settingChangeHandler('integrations', jsonString);
-                }
+                settingChangeHandler('integrations', value);
               } catch (error) {
                 console.error('Error processing base64 string:', error);
               }

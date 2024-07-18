@@ -122,25 +122,30 @@ export type StartupLoadProgress = {
   message: string;
 }
 
-export type Recipe = {
-  name: string;
-  recipe: {
-    component: string;
-    description?: string;
-    cssRootClass?: string;
-    parts?: string[];
-    defaults?: {
-      [key: string]: string;
-    };
-    replaceRules?: {
-      [key: string]: { [key: string]: string };
-    };
-    tokenNameSegments?: string[];
-    require?: {
-      variantProps?: string[];
-      variantValues?: {
-        [key: string]: string[];
-      };
+export type ComponentIntegrationRecipe = {
+  cssRootClass?: string;
+  parts?: string[];
+  defaults?: {
+    [key: string]: string;
+  };
+  replaceRules?: {
+    [key: string]: { [key: string]: string };
+  };
+  tokenNameSegments?: string[];
+  require?: {
+    variantProps?: string[];
+    variantValues?: {
+      [key: string]: string[];
     };
   };
 };
+
+export type ComponentIntegrationCommon = Pick<ComponentIntegrationRecipe, "cssRootClass" | "parts">
+
+export type ComponentIntegration = {
+  name: string;
+  common?: ComponentIntegrationCommon;
+  recipes?: ComponentIntegrationRecipe[];
+};
+
+export type ComponentIntegrations = { components: ComponentIntegration[] };

@@ -4,7 +4,7 @@ import { OptionSelector } from './option-selector';
 import { ButtonWithConfirmation } from '../components/button-with-confirmation';
 import { listToRecord } from '../utils';
 import { usePluginContext } from '../contexts/plugin-context';
-import { Recipe } from '../../common/types';
+import { ComponentIntegrations } from '../../common/types';
 import { TextField } from '@radix-ui/themes';
 
 interface IComponentIntegrationProps {
@@ -38,8 +38,8 @@ export const ComponentIntegration: React.FunctionComponent<IComponentIntegration
 
   React.useEffect(() => {
     try {
-      const recipes = JSON.parse(userPluginSettings.integrations) as Recipe[];
-      setAvailableRecipes(recipes.map((recipe) => recipe.name));
+      const componentIntegrations = JSON.parse(userPluginSettings.integrations) as ComponentIntegrations;
+      setAvailableRecipes(componentIntegrations.components.map((recipe) => recipe.name));
     } catch (_) {}
   }, [userPluginSettings]);
 
@@ -54,7 +54,6 @@ export const ComponentIntegration: React.FunctionComponent<IComponentIntegration
             options={listToRecord(availableRecipes)}
             value={selectedIntegration}
             onSelect={(value) => setSelectedIntegration(value)}
-            disabled={value !== ''}
           />
         ) : (
           <TextField.Root placeholder="Search the docs…" disabled={true} value={selectedIntegration} />

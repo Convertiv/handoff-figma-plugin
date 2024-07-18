@@ -3,7 +3,14 @@ import PartsList from "../components/lists/parts";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
-import { IComponentPart, IHandoffComponentNode, ISharedComponentVariant, Recipe, VariantDefaults, VariantReplacements } from "../../common/types";
+import {
+  IComponentPart,
+  IHandoffComponentNode,
+  ISharedComponentVariant,
+  ComponentIntegrations,
+  VariantDefaults,
+  VariantReplacements,
+} from '../../common/types';
 import { resetHandoffMetadataFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import figmaMessages from "../../common/messages/bus";
 import { Tabs } from '@radix-ui/themes';
@@ -119,99 +126,144 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
     }));
   }, [component]);
 
-  const componentIntegrationHandler = useCallback((integration: string): { success: boolean; message?: string } => {
-    try {
-      if (integration === '') {
-        figmaMessages.publish(
-          setHandoffMetadataFromMain({
+  const componentIntegrationHandler = useCallback(
+    (integrationName: string): { success: boolean; message?: string } => {
+      try {
+        if (integrationName === '') {
+          figmaMessages.publish(
+            setHandoffMetadataFromMain({
+              nodeId: component.id,
+              metadata: {
+                ...component.metadata,
+                integration: integrationName,
+              },
+            })
+          );
+
+          return { success: true };
+        }
+
+        const integration = (JSON.parse(userPluginSettings.integrations) as ComponentIntegrations).components.filter(
+          (recipe) => recipe.name === integrationName
+        )[0];
+
+        if (!integration) {
+          return {
+            success: false,
+            message: `Unable to load selected component integration: ${integrationName}`,
+          };
+        }
+
+        const errors: string[] = [];
+        let componentIsCompatible = false;
+
+        integration.recipes?.forEach((recipe) => {
+          if (componentIsCompatible) {
+            return;
+          }
+
+          console.log('[debug]', integration);
+
+          const recipeCssRootClass = recipe.cssRootClass || integration.common?.cssRootClass || '';
+          const recipeParts = recipe.parts || integration.common?.parts || [];
+          const recipeDefaults = recipe.defaults || {};
+          const recipeReplaceRules = recipe.replaceRules || {};
+          const recipeTokenNameSegments = recipe.tokenNameSegments || [];
+          const recipeRequiredVariantProps = recipe.require?.variantProps;
+          const recipeRequiredVariantValues = recipe.require?.variantValues;
+
+          const variantGroupProperties = Object.keys(component.variantGroupProperties);
+
+          // Validate if variant properties are compatible
+          const isCompatible =
+            recipeRequiredVariantProps?.every((prop) => variantGroupProperties.includes(prop)) ?? true;
+
+          if (!isCompatible) {
+            errors.push(
+              `This Figma component is not compatible with the "${
+                integration.name
+              }" integration recipe. The following variant properties required by the recipe were not found: ${recipeRequiredVariantProps.join(
+                ', '
+              )}`
+            );
+            return;
+          }
+
+          // Validate if variant property values are compatible
+          if (recipeRequiredVariantValues) {
+            for (const prop in recipeRequiredVariantValues) {
+              const requiredVariantValues = recipeRequiredVariantValues[prop];
+
+              if (!requiredVariantValues) {
+                continue;
+              }
+
+              const componentVariantValues = component.variantGroupProperties[prop]?.values ?? [];
+
+              if (!arrayContainsArray(componentVariantValues, requiredVariantValues)) {
+                errors.push(
+                  `This Figma component is not compatible with the "${
+                    integration.name
+                  }" integration recipe. The '${prop}' variant property does not have one of the required values: ${requiredVariantValues.join(
+                    ', '
+                  )}`
+                );
+                return;
+              }
+            }
+          }
+
+          // Publish metadata if all validations pass
+          console.log('[debug]', {
             nodeId: component.id,
             metadata: {
               ...component.metadata,
-              integration: integration,
+              name: integration.name,
+              cssRootClass: recipeCssRootClass,
+              parts: recipeParts?.map((name) => ({ key: generateItemKey(), name, definitions: [] })) ?? [],
+              replacements: flattenNestedStringRecord(recipeReplaceRules ?? {}),
+              tokenNameSegments: recipeTokenNameSegments,
+              defaults: recipeDefaults,
             },
-          })
-        );
+          });
 
-        return { success: true };
-      }
+          figmaMessages.publish(
+            setHandoffMetadataFromMain({
+              nodeId: component.id,
+              metadata: {
+                ...component.metadata,
+                name: integration.name,
+                cssRootClass: recipeCssRootClass,
+                parts: recipeParts?.map((name) => ({ key: generateItemKey(), name, definitions: [] })) ?? [],
+                replacements: flattenNestedStringRecord(recipeReplaceRules ?? {}),
+                tokenNameSegments: recipeTokenNameSegments,
+                defaults: recipeDefaults,
+                integration: integration.name,
+              },
+            })
+          );
 
-      const recipe = (JSON.parse(userPluginSettings.integrations) as Recipe[]).filter(
-        (recipe) => recipe.name === integration
-      )[0];
+          componentIsCompatible = true;
+          return;
+        });
 
-      if (!recipe) {
-        return {
-          success: false,
-          message: `Unable to load selected recipe: ${integration}`,
-        };
-      }
-
-      const recipeComponentName = recipe.recipe.component;
-      // const recipeDescription = recipe.recipe.description;
-      const recipeRequiredVariantProps = recipe.recipe.require.variantProps ?? [];
-      const recipeParts = recipe.recipe.parts ?? [];
-      const recipeCssRootClass = recipe.recipe.cssRootClass ?? '';
-      const recipeReplaceRules = recipe.recipe.replaceRules ?? {};
-      const recipeDefaults = recipe.recipe.defaults ?? {};
-      const recipeTokenNameSegments = recipe.recipe.tokenNameSegments ?? [];
-
-      const variantGroupProperties = Object.keys(component.variantGroupProperties);
-
-      // Validate if variant properties are compatible
-      const isCompatible = recipeRequiredVariantProps.every((prop) => variantGroupProperties.includes(prop));
-
-      if (!isCompatible) {
-        return {
-          success: false,
-          message: `This Figma component is not compatible with the selected recipe. The following variant properties required by the recipe were not found: ${recipeRequiredVariantProps.join(
-            ', '
-          )}`,
-        };
-      }
-
-      // Validate if variant property values are compatible
-      for (const prop in recipe.recipe.require?.variantValues ?? []) {
-        const requiredVariantValues = recipe.recipe.require.variantValues[prop];
-
-        if (!requiredVariantValues) {
-          continue;
-        }
-
-        const componentVariantValues = component.variantGroupProperties[prop]?.values ?? [];
-
-        if (!arrayContainsArray(componentVariantValues, requiredVariantValues)) {
+        if (!componentIsCompatible) {
           return {
             success: false,
-            message: `This Figma component is not compatible with the selected recipe. The '${prop}' variant property does not have one of the required values: ${requiredVariantValues.join(
-              ', '
-            )}`,
+            message: `Component ${component.id} is not compatible with any of the recipes for ${
+              integration.name
+            }. Details: ${errors.join('; ')}`,
           };
         }
+
+        return { success: true };
+      } catch (error) {
+        console.error('Error parsing or processing recipe:', error);
+        return { success: false, message: 'Error processing recipe configuration.' };
       }
-
-      // Publish metadata
-      figmaMessages.publish(
-        setHandoffMetadataFromMain({
-          nodeId: component.id,
-          metadata: {
-            ...component.metadata,
-            name: recipeComponentName,
-            cssRootClass: recipeCssRootClass,
-            parts: recipeParts.map((name) => ({ key: generateItemKey(), name, definitions: [] })),
-            replacements: flattenNestedStringRecord(recipeReplaceRules),
-            tokenNameSegments: recipeTokenNameSegments,
-            defaults: recipeDefaults,
-            integration: integration,
-          },
-        })
-      );
-
-      return { success: true };
-    } catch (error) {
-      console.error('Error parsing or processing recipe:', error);
-      return { success: false, message: 'Error processing recipe configuration.' };
-    }
-  }, [component]);
+    },
+    [component]
+  );
 
   const componentRemoveHandler = useCallback(() => {
     figmaMessages.publish(setHandoffMetadataFromMain({
