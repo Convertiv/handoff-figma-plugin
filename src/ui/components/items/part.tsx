@@ -9,7 +9,7 @@ import { ExportsList } from "../lists/exports";
 import { Tabs } from "@radix-ui/themes";
 import { TextField } from "@radix-ui/themes";
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { DotsHorizontalIcon } from '@radix-ui/react-icons';
+import { DotsHorizontalIcon, PlusIcon } from '@radix-ui/react-icons';
 import { usePart } from "../hooks/usePart";
 import { usePluginContext } from "../../contexts/plugin-context";
 import classNames from "classnames";
@@ -82,6 +82,10 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
 
   const hasMultipleDefinitions = definitions && definitions.length > 1;
 
+  const assignable = React.useMemo(() => {
+    return userPluginSettings.useExperimentalFeatures && assignableDefinitions.length > 0
+  }, [userPluginSettings, assignableDefinitions]);
+
   // useEffect(() => {setUpdatedList(def), [definitions])
 
   return (
@@ -120,7 +124,9 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                 {/* TODO: Button cannot appear as a descendant of button ;) */}
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger className="part-dropdown-trigger">
-                    <DotsHorizontalIcon />
+                    {!!assignable && (
+                      <DotsHorizontalIcon />
+                    )}
                   </DropdownMenu.Trigger>
                   <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
                     <DropdownMenu.Item
@@ -143,21 +149,24 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                       <TrashCanIcon />
                       Remove
                     </DropdownMenu.Item>
+                    {!!assignable && (
+                      <>
+                        <DropdownMenu.Separator className="DropdownMenuSeparator" />
+                        <DropdownMenu.Item
+                          className="DropdownMenuItem"
+                          onClick={() => {
+                            assignableDefinitions.forEach((definition) => {
+                              itemAddHandler(definition);
+                            });
+                          }}
+                        >
+                          <PlusIcon />
+                          Assign
+                        </DropdownMenu.Item>
+                      </>
+                    )}
                   </DropdownMenu.Content>
                 </DropdownMenu.Root>
-                {userPluginSettings.useExperimentalFeatures && assignableDefinitions.length > 0 && (
-                  <a
-                    href="#"
-                    className="mauve"
-                    onClick={() => {
-                      assignableDefinitions.forEach((definition) => {
-                        itemAddHandler(definition);
-                      });
-                    }}
-                  >
-                    (assign)
-                  </a>
-                )}
               </div>
             </>
           )}
