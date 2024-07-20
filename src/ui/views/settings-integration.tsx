@@ -50,7 +50,7 @@ export const SettingsIntegration: React.FunctionComponent<ISettingsIntegrationPr
       setFileDropLabel(
         `${totalIntegrations} component integration${
           totalIntegrations != 1 ? `s` : ''
-        } with total of ${totalRecipes} recipe${totalRecipes != 1 ? `s` : ''} will be imported.`
+        } with ${totalRecipes} recipe${totalRecipes != 1 ? `s` : ''} in total will be imported.`
       );
     } else {
       setFileDropLabel(defaultFileDropLabel);
