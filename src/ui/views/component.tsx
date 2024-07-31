@@ -17,8 +17,9 @@ import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 import { ComponentOptionsView } from "./component-options";
-import { arrayContainsArray, flattenNestedStringRecord, generateItemKey, getComponentName } from "../utils";
+import { findFirstCompatibleRecipe, flattenNestedStringRecord, generateItemKey, getComponentName } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
+import { isExportable } from "../../main/api/preview/handoff/exporters/utils";
 
 const debug = setDebug(false);
 
@@ -41,11 +42,22 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
   }, [component]);
 
   const partsUpdateHandler = useCallback((parts: IComponentPart[]) => {
+    const normalizedParts = parts.map(part => {
+      let exported = [];
+
+      for (const definition of part.definitions) {
+        definition.export = definition.export.filter(e => !exported.includes(e) && isExportable(e));
+        exported = [...exported, ...definition.export];
+      }
+
+      return part;
+    });
+
     figmaMessages.publish(setHandoffMetadataFromMain({
       nodeId: component.id,
       metadata: {
         ...component.metadata,
-        parts,
+        parts: normalizedParts,
       },
     }));
   }, [component]);
@@ -154,111 +166,40 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
           };
         }
 
-        const errors: string[] = [];
-        let componentIsCompatible = false;
+        const result = findFirstCompatibleRecipe(component, integration);
 
-        integration.recipes?.forEach((recipe) => {
-          if (componentIsCompatible) {
-            return;
-          }
-
-          console.log('[debug]', integration);
-
-          const recipeCssRootClass = recipe.cssRootClass || integration.common?.cssRootClass || '';
-          const recipeParts = recipe.parts || integration.common?.parts || [];
-          const recipeDefaults = recipe.defaults || {};
-          const recipeReplaceRules = recipe.replaceRules || {};
-          const recipeTokenNameSegments = recipe.tokenNameSegments || [];
-          const recipeRequiredVariantProps = recipe.require?.variantProps;
-          const recipeRequiredVariantValues = recipe.require?.variantValues;
-
-          const variantGroupProperties = Object.keys(component.variantGroupProperties);
-
-          // Validate if variant properties are compatible
-          const isCompatible =
-            recipeRequiredVariantProps?.every((prop) => variantGroupProperties.includes(prop)) ?? true;
-
-          if (!isCompatible) {
-            errors.push(
-              `This Figma component is not compatible with the "${
-                integration.name
-              }" integration recipe. The following variant properties required by the recipe were not found: ${recipeRequiredVariantProps.join(
-                ', '
-              )}`
-            );
-            return;
-          }
-
-          // Validate if variant property values are compatible
-          if (recipeRequiredVariantValues) {
-            for (const prop in recipeRequiredVariantValues) {
-              const requiredVariantValues = recipeRequiredVariantValues[prop];
-
-              if (!requiredVariantValues) {
-                continue;
-              }
-
-              const componentVariantValues = component.variantGroupProperties[prop]?.values ?? [];
-
-              if (!arrayContainsArray(componentVariantValues, requiredVariantValues)) {
-                errors.push(
-                  `This Figma component is not compatible with the "${
-                    integration.name
-                  }" integration recipe. The '${prop}' variant property does not have one of the required values: ${requiredVariantValues.join(
-                    ', '
-                  )}`
-                );
-                return;
-              }
-            }
-          }
-
-          // Publish metadata if all validations pass
-          console.log('[debug]', {
-            nodeId: component.id,
-            metadata: {
-              ...component.metadata,
-              name: integration.name,
-              cssRootClass: recipeCssRootClass,
-              parts: recipeParts?.map((name) => ({ key: generateItemKey(), name, definitions: [] })) ?? [],
-              replacements: flattenNestedStringRecord(recipeReplaceRules ?? {}),
-              tokenNameSegments: recipeTokenNameSegments,
-              defaults: recipeDefaults,
-            },
-          });
-
-          figmaMessages.publish(
-            setHandoffMetadataFromMain({
-              nodeId: component.id,
-              metadata: {
-                ...component.metadata,
-                name: integration.name,
-                cssRootClass: recipeCssRootClass,
-                parts: recipeParts?.map((name) => ({ key: generateItemKey(), name, definitions: [] })) ?? [],
-                replacements: flattenNestedStringRecord(recipeReplaceRules ?? {}),
-                tokenNameSegments: recipeTokenNameSegments,
-                defaults: recipeDefaults,
-                integration: integration.name,
-              },
-            })
-          );
-
-          componentIsCompatible = true;
-          return;
-        });
-
-        if (!componentIsCompatible) {
+        if (!result || !result.recipe) {
           return {
             success: false,
             message: `Component ${component.id} is not compatible with any of the recipes for ${
               integration.name
-            }. Details: ${errors.join('; ')}`,
+            }. Details: ${result?.errors.join('; ')}`,
           };
         }
 
+        figmaMessages.publish(
+          setHandoffMetadataFromMain({
+            nodeId: component.id,
+            metadata: {
+              ...component.metadata,
+              name: integration.name,
+              cssRootClass: result.recipe.cssRootClass,
+              parts:
+                result.recipe.parts?.map((part) => ({
+                  key: generateItemKey(),
+                  name: typeof part === 'string' ? part : part.name,
+                  definitions: [],
+                })) ?? [],
+              replacements: flattenNestedStringRecord(result.recipe.replaceRules ?? {}),
+              tokenNameSegments: result.recipe.tokenNameSegments,
+              defaults: result.recipe.defaults,
+              integration: integration.name,
+            },
+          })
+        );
+
         return { success: true };
       } catch (error) {
-        console.error('Error parsing or processing recipe:', error);
         return { success: false, message: 'Error processing recipe configuration.' };
       }
     },

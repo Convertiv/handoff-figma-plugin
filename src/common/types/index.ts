@@ -122,9 +122,14 @@ export type StartupLoadProgress = {
   message: string;
 }
 
+export type ComponentIntegrationRecipePart = {
+  name: string,
+  require: Exportable[],
+};
+
 export type ComponentIntegrationRecipe = {
   cssRootClass?: string;
-  parts?: string[];
+  parts?: ComponentIntegrationRecipePart[] | string[];
   defaults?: {
     [key: string]: string;
   };

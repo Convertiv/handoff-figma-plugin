@@ -1,4 +1,4 @@
-import { IHandoffComponentNode } from "../../common/types";
+import { ComponentIntegration, ComponentIntegrationRecipe, ComponentIntegrationRecipePart, IHandoffComponentNode } from "../../common/types";
 
 /**
  * Remove special characters and spaces from a string
@@ -283,3 +283,139 @@ export const getKeyOfValue = (value: any): number => {
 export const generateItemKey = () => {
   return Math.random().toString(36).substring(7);
 }
+
+/**
+ * Finds the first compatible recipe for a given component and integration.
+ *
+ * @param {IHandoffComponentNode | null} component - The Handoff Figma component node to check compatibility for.
+ * @param {ComponentIntegration} integration - The integration containing recipes to check against.
+ * @returns {{ recipe: ComponentIntegrationRecipe; errors: string[] }} The first compatible recipe and a list of compatibility errors.
+ */
+export const findFirstCompatibleRecipe = (
+  component: IHandoffComponentNode | null,
+  integration: ComponentIntegration | null
+): {
+  recipe: ComponentIntegrationRecipe;
+  errors: string[];
+} => {
+  if (!integration) {
+    return {
+      recipe: null,
+      errors: [`Integration was not provided.`],
+    };
+  }
+
+  if (!integration.recipes) {
+    return {
+      recipe: null,
+      errors: [`Selected integration does not contain any recipes.`],
+    };
+  }
+
+  let result: ComponentIntegrationRecipe = null;
+  let errors: string[] = [];
+
+  integration.recipes?.forEach((recipe) => {
+    if (result !== null) {
+      return;
+    }
+
+    const recipeRequiredVariantProps = recipe.require?.variantProps;
+    const recipeRequiredVariantValues = recipe.require?.variantValues;
+
+    const variantGroupProperties = Object.keys(component.variantGroupProperties);
+
+    const isCompatible = recipeRequiredVariantProps?.every((prop) => variantGroupProperties.includes(prop)) ?? true;
+
+    // Validate if variant properties are compatible
+    if (!isCompatible) {
+      errors.push(
+        `This Figma component is not compatible with the "${
+          integration.name
+        }" integration recipe. The following variant properties required by the recipe were not found: ${recipeRequiredVariantProps.join(
+          ', '
+        )}`
+      );
+      return;
+    }
+
+    // Validate if variant property values are compatible
+    if (recipeRequiredVariantValues) {
+      for (const prop in recipeRequiredVariantValues) {
+        const requiredVariantValues = recipeRequiredVariantValues[prop];
+
+        if (!requiredVariantValues) {
+          continue;
+        }
+
+        const componentVariantValues = component.variantGroupProperties[prop]?.values ?? [];
+
+        if (!arrayContainsArray(componentVariantValues, requiredVariantValues)) {
+          errors.push(
+            `This Figma component is not compatible with the "${
+              integration.name
+            }" integration recipe. The '${prop}' variant property does not have one of the required values: ${requiredVariantValues.join(
+              ', '
+            )}`
+          );
+          return;
+        }
+      }
+    }
+
+    const recipeCssRootClass = recipe.cssRootClass || integration.common?.cssRootClass || '';
+    const recipeParts = recipe.parts || integration.common?.parts || [];
+    const recipeDefaults = recipe.defaults || {};
+    const recipeReplaceRules = recipe.replaceRules || {};
+    const recipeTokenNameSegments = recipe.tokenNameSegments || [];
+
+    result = {
+      ...recipe,
+      cssRootClass: recipeCssRootClass,
+      parts: recipeParts,
+      defaults: recipeDefaults,
+      replaceRules: recipeReplaceRules,
+      tokenNameSegments: recipeTokenNameSegments,
+    };
+  });
+
+  return {
+    recipe: result,
+    errors,
+  };
+};
+
+/**
+ * Finds the first recipe part by name within a given recipe.
+ *
+ * @param {string} name - The name of the recipe part to find.
+ * @param {ComponentIntegrationRecipe | null} recipe - The recipe containing parts to search through.
+ * @returns {ComponentIntegrationRecipePart | null} The first recipe part that matches the name, or null if not found.
+ */
+export const findFirstRecipePartByName = (
+  name: string,
+  recipe: ComponentIntegrationRecipe | null
+): ComponentIntegrationRecipePart => {
+  if (!recipe || !recipe.parts) {
+    return null;
+  }
+
+  const results = recipe.parts
+    ?.map((part: string | ComponentIntegrationRecipePart) => {
+      return typeof part === 'string'
+        ? {
+            name: part,
+            require: [],
+          }
+        : { name: part.name, require: part.require };
+    })
+    .filter((part) => {
+      return part.name === name;
+    });
+
+  if (!results || results.length === 0) {
+    return null;
+  }
+
+  return results[0];
+};
