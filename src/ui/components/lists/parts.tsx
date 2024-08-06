@@ -120,7 +120,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       return true;
     }
 
-    return recipePart.require?.includes(exportItem);
+    return recipePart.require.length === 0 || recipePart.require?.includes(exportItem);
   }, [component, componentIntegration]);
 
   const componentIsUsingIntegration = React.useMemo(() => !!component.metadata.integration, [component]);

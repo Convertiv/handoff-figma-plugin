@@ -323,9 +323,10 @@ export const findFirstCompatibleRecipe = (
     const recipeRequiredVariantProps = recipe.require?.variantProps;
     const recipeRequiredVariantValues = recipe.require?.variantValues;
 
-    const variantGroupProperties = Object.keys(component.variantGroupProperties);
+    const variantGroupProperties = Object.keys(component.variantGroupProperties).map((p) => p.toLowerCase());
 
-    const isCompatible = recipeRequiredVariantProps?.every((prop) => variantGroupProperties.includes(prop)) ?? true;
+    const isCompatible =
+      recipeRequiredVariantProps?.every((prop) => variantGroupProperties.includes(prop.toLowerCase())) ?? true;
 
     // Validate if variant properties are compatible
     if (!isCompatible) {
@@ -342,13 +343,19 @@ export const findFirstCompatibleRecipe = (
     // Validate if variant property values are compatible
     if (recipeRequiredVariantValues) {
       for (const prop in recipeRequiredVariantValues) {
-        const requiredVariantValues = recipeRequiredVariantValues[prop];
+        const requiredVariantValues = recipeRequiredVariantValues[prop].map((v) => v.toLowerCase());
 
         if (!requiredVariantValues) {
           continue;
         }
 
-        const componentVariantValues = component.variantGroupProperties[prop]?.values ?? [];
+        const componentVariantValues = (
+          component.variantGroupProperties[
+            Object.keys(component.variantGroupProperties).find((key) => key.toLowerCase() === prop.toLowerCase())
+          ]?.values ?? []
+        ).map((v) => v.toLowerCase());
+
+        console.log(requiredVariantValues, componentVariantValues);
 
         if (!arrayContainsArray(componentVariantValues, requiredVariantValues)) {
           errors.push(
