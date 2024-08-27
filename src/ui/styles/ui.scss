@@ -589,6 +589,15 @@ button {
 		border-radius: 4px;
 		transition: all 0.05s ease-in-out;
 		justify-content: start;
+		.count {
+			color: #c0c0c0;
+			font-weight: 300;
+		}
+
+		&:has(.count) {
+			justify-content: space-between;
+		}
+
 	}
 
 	.side-nav__wrapper {
@@ -1493,4 +1502,127 @@ pre {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
+}
+
+//////////////////////////////
+/// Empty States
+//////////////////////////////
+
+.EmptyStateWrapper {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-top: 40px;
+	h3 {
+		margin-bottom: 8px;
+		margin-top: 28px;
+    	font-weight: 500;
+	}
+	p {
+		font-size: 13px;
+	}
+	img.EmptyStateGrid {
+		position: relative;
+		z-index: 1;
+		max-width: 400px;
+		pointer-events: none;
+	}
+	span.EmptyStateShade {
+		width: 250px;
+		height: 180px;
+		display: block;
+		background: #939393;
+		position: absolute;
+		top: 0;
+		z-index: 0;
+		filter: blur(120px);
+		right: 110px;
+		opacity: 0.4;
+		pointer-events: none;
+	}
+	.EmptyStateColorGrayLeft {
+		position: absolute;
+		z-index: 2;
+		transform: translate(-22px, 32px);
+		animation: EmptyStateColorGrayLeftAnimation 4s cubic-bezier(0.545, 0.225, 0.410, 1.005) infinite;
+		pointer-events: none;
+	}
+	.EmptyStateColorGrayRight {
+		position: absolute;
+		z-index: 2;
+		transform: translate(22px, 32px);
+		animation: EmptyStateColorGrayRightAnimation 4s cubic-bezier(0.545, 0.225, 0.410, 1.005) infinite;
+		pointer-events: none;
+	}
+	.EmptyStateColor {
+		position: absolute;
+		z-index: 3;
+		animation: EmptyStateColorAnimation 4s cubic-bezier(0.545, 0.225, 0.410, 1.005) infinite;
+		pointer-events: none;
+	}
+}
+
+@keyframes EmptyStateColorAnimation {
+	0%, 25% { transform: translate(0, 0); }
+	50% { transform: translate(22px, 32px); }
+	75% { transform: translate(-22px, 32px); }
+	100% { transform: translate(0, 0); }
+}
+
+@keyframes EmptyStateColorGrayLeftAnimation {
+	0%, 25% { transform: translate(-22px, 32px); }
+	50% { transform: translate(0, 0); }
+	75% { transform: translate(22px, 32px); }
+	100% { transform: translate(-22px, 32px); }
+}
+
+@keyframes EmptyStateColorGrayRightAnimation {
+	0%, 25% { transform: translate(22px, 32px); }
+	50% { transform: translate(-22px, 32px); }
+	75% { transform: translate(0, 0); }
+	100% { transform: translate(22px, 32px); }
+}
+
+.EmptyStateTypography {
+	position: absolute;
+	z-index: 3;
+	/*
+mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='99' height='100' fill='none'><g filter='url(#a)'><circle cx='49.5' cy='47.5' r='46.5' fill='#fff' style='fill:#fff;fill-opacity:1'/><circle cx='49.5' cy='47.5' r='46.15' stroke='#127AE2' style='stroke:color(display-p3 .0706 .4784 .8863);stroke-opacity:1' stroke-width='.7' stroke-dasharray='2 2'/></g><defs><filter id='a' x='.15' y='.668' width='98.701' height='98.701' filterUnits='userSpaceOnUse' color-interpolation-filters='sRGB'><feFlood flood-opacity='0' result='BackgroundImageFix'/><feColorMatrix in='SourceAlpha' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0' result='hardAlpha'/><feOffset dy='2.518'/><feGaussianBlur stdDeviation='1.425'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.0253031 0'/><feBlend in2='BackgroundImageFix' result='effect1_dropShadow_7795_28704'/><feBlend in='SourceGraphic' in2='effect1_dropShadow_7795_28704' result='shape'/></filter></defs></svg>") no-repeat;
+mask: url(https://uploads-ssl.webflow.com/5bfc1e1e7110551550530061/5c34168938fadf22f0b9761e_logo_condensed_svg-mask.svg) no-repeat;
+ */
+}
+
+.EmptyStateTypographyWireframe {
+	position: absolute;
+	z-index: 4;
+	top: 7px;
+	left: 9px;
+	animation: moveClipPath 6s infinite;
+	.empty-state-typography-wireframe_svg__scanner {
+		animation: moveClipPathAndScale 6s infinite;
+	}
+}
+
+@keyframes moveClipPath {
+	0%, 100% {
+		clip-path: circle(70px at 160px 79px);
+	}
+	33% {
+		clip-path: circle(47px at 255px 92.7px);
+	}
+	66% {
+		clip-path: circle(47px at 341px 50px);
+	}
+}
+
+@keyframes moveClipPathAndScale {
+	0%, 100% {
+		transform: translate(-222px, -60px) scale(1.5);
+	}
+	33% {
+		transform: translate(0, 0) scale(1);
+	}
+	66% {
+		transform: translate(87px, -43px) scale(1);
+	}
 }

@@ -7,7 +7,10 @@ import { Tabs } from '@radix-ui/themes';
 import FoundationsTokenPreviewView from "./foundations-token-preview";
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
+import { ReactComponent as EmptyStateColor } from '../assets/svgs/empty-state-color.svg';
+import { ReactComponent as EmptyStateColorGray } from '../assets/svgs/empty-state-gray.svg';
 import { ChevronDownIcon } from '@radix-ui/react-icons';
+import EmptyStateGridImg from '../assets/images/grid-background-blank.png';
 
 export const ColorsView: React.FunctionComponent = () => {
   const groupedColors = useRpcCall(getColorsFromMain, null, []);
@@ -20,7 +23,7 @@ export const ColorsView: React.FunctionComponent = () => {
           <Tabs.Trigger value="tokens"><BracketsIcon/>Tokens</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="styles">
-          {groupedColors && (
+          {groupedColors && Object.keys(groupedColors).length > 0 && (
             <Accordion.Root
               type='multiple'
               defaultValue={Object.keys(groupedColors)}
@@ -44,6 +47,17 @@ export const ColorsView: React.FunctionComponent = () => {
                 
               ))}
             </Accordion.Root>
+          )}
+          {groupedColors && Object.keys(groupedColors).length == 0 && (
+            <div className="EmptyStateWrapper">
+              <EmptyStateColor className="EmptyStateColor" />
+              <EmptyStateColorGray className="EmptyStateColorGrayLeft" />
+              <EmptyStateColorGray className="EmptyStateColorGrayRight" />
+              <img src={EmptyStateGridImg} className="EmptyStateGrid" alt="empty state" />
+              <h3>No Colors Found</h3>
+              <p>There are no defined color styles in the current Figma file.</p>
+              <span className="EmptyStateShade"></span>
+            </div>
           )}
         </Tabs.Content>
         <Tabs.Content value="tokens" className="code-preview-wrapper">
