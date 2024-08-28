@@ -7,6 +7,7 @@ export const debug = {
   'main.metadata': false,
   'main': false,
   'cache': false,
+  'variables': true,
 };
 
 export const pluginNamespace = "convertiv_handoff_app";

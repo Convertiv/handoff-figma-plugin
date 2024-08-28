@@ -16,6 +16,7 @@ import {
   getTypographyTokenPreviewFromMain,
   getUserPluginSettingsFromMain,
   pingMain,
+  getVariableCollectionsFromMain,
 } from "../../common/messages/definitions";
 import { UiBaseNode } from "../../common/types";
 import { getHandoffMetadata, getVariantNames } from "../api/metadata";
@@ -27,6 +28,7 @@ import { isComponentSet } from "../../common/types/node-guards";
 import { getUserPluginSettings } from "../api/settings";
 import { getCurrentPageSelection } from "../api/figma";
 import { getColorFoundations, getEffectFoundations, getTypographyFoundations, groupStyles } from "../api/preview/foundations";
+import { getVariableCollections } from "../api/preview/variables";
 
 const debug = setDebug("rpc");
 
@@ -135,6 +137,12 @@ export function registerRpcHandlers() {
     const tokens = await getEffectTokenPreview();
     return {
       tokenPreview: tokens
+    };
+  });
+
+  FigmaRpc.handle(getVariableCollectionsFromMain, async () => {
+    return {
+      variableCollections: await getVariableCollections(),
     };
   });
 }
