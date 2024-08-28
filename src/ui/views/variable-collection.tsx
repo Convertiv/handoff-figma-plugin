@@ -23,9 +23,9 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
         <Table.Body>
           {collection.variables.map((variable) => (
             <Table.Row key={variable.name}>
-              <Table.Cell>{variable.name}</Table.Cell>
+              <Table.Cell><p>{variable.name}</p></Table.Cell>
               {collection.modes.map((mode) => (
-                <Table.Cell key={mode.modeId}>{String(variable.valuesByMode[mode.modeId])}</Table.Cell>
+                <Table.Cell key={mode.modeId}><p>{String(variable.valuesByMode[mode.modeId])}</p></Table.Cell>
               ))}
             </Table.Row>
           ))}
