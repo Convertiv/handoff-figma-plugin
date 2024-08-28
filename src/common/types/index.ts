@@ -116,3 +116,33 @@ export type StartupLoadProgress = {
   currentStep: number;
   message: string;
 }
+
+export type UiVariableCollection = Pick<VariableCollection, "id" | "name" | "modes"> & {
+  variables: UiVariable[];
+}
+
+export type UiVariable = Pick<Variable, "name" | "valuesByMode" | "name" | "description" | "hiddenFromPublishing">;
+
+export function isVariableAlias (value: VariableValue): value is VariableAlias {
+  return typeof value === 'object' && 'type' in value && value.type === "VARIABLE_ALIAS";
+}
+
+export function isRGBAVariableValue (value: VariableValue): value is RGBA {
+  return typeof value === 'object' && 'r' in value && 'g' in value && 'b' in value && 'a' in value;
+}
+
+export function isRGBVariableValue (value: VariableValue): value is RGB {
+  return typeof value === 'object' && 'r' in value && 'g' in value && 'b' in value;
+}
+
+export function isStringVariableValue (value: VariableValue): value is string {
+  return typeof value === 'string';
+}
+
+export function isNumberVariableValue (value: VariableValue): value is number {
+  return typeof value === 'number';
+}
+
+export function isBooleanVariableValue (value: VariableValue): value is boolean {
+  return typeof value === 'boolean';
+}
