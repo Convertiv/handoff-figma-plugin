@@ -1504,22 +1504,26 @@ pre {
 .rt-TooltipContent {
 	animation-duration: 0.8s;
 	animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+	padding: 5px 10px;
+	border-radius: 6px;
 	.keyboard {
 		background-color: #333;
 	}
 }
   .rt-TooltipContent[data-side='right'] {
 	animation-name: slideUp;
+	margin-top: -4px;
+	transform: translateX(10px);
   }
 
   @keyframes slideUp {
 	from {
 	  opacity: 0;
-	  transform: translateX(10px);
+	  transform: translateX(0px);
 	}
 	to {
 	  opacity: 1;
-	  transform: translateX(0);
+	  transform: translateX(10px);
 	}
   }
   
@@ -1532,11 +1536,22 @@ pre {
 }
 
 .rt-TooltipContent {
+	background-color: #3C3C3C;
+	padding: 5px 10px;
+	.rt-TooltipText {
+		font-size: 11px;
+	}
+	.rt-TooltipArrow {
+		display: none !important;
+	}
 	.keyboard {
 		background: #484848;
 		padding: 0 5px;
 		height: 15px;
 		color: #fff;
-		border: none;
+		border: 1px solid #5c5c5c;
+		font-weight: 600;
+    	font-size: 8px;
+		margin: 0 0px 0 8px;
 	}
 }
