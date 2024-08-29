@@ -1,4 +1,4 @@
-import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
 
 const debug = setDebug("variables");
@@ -112,15 +112,25 @@ export async function getVariableCollectionCss(id: string) {
   const collection = await getVariableCollection(id);
   for (const variable of collection.variables) {
     for (const mode in variable.valuesByMode) {
-      // Convert spaces or slashes with dashes
-      const cssName = variable.name.split(/[\s/]/).join('-').toLowerCase();
-      const modeName = allModes.get(mode).toLowerCase();
-
-      css += `--${cssName}-${modeName}: ${variable.valuesByMode[mode]}; \n`;
+      if (!isUiVariableAlias(variable.valuesByMode[mode])) {
+        css += `${cssVariableName(variable.name, allModes.get(mode))}: ${variable.valuesByMode[mode]}; \n`;
+      } else {
+        const alias = variable.valuesByMode[mode];
+        // TODO: figure out how to handle mixed-mode aliases
+        css += `${cssVariableName(variable.name, allModes.get(mode))}: var(${cssVariableName(alias.name, 'TODO')}); \n`;
+      }
     }
   };
 
   return {
     css,
   };
+}
+
+function cssVariableName(name: string, mode: string) {
+  // Convert spaces or slashes with dashes, lowercase everything
+  name = name.split(/[\s/]/).join('-').toLowerCase();
+  mode = mode.toLowerCase();
+
+  return `--${name}-${mode}`;
 }
