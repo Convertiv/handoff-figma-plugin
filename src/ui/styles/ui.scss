@@ -1563,8 +1563,15 @@ pre {
 	margin: 0 -32px -24px -32px;
 }
 
+.rt-TableHeader {
+	background-color: #F8F8F8;
+	.rt-TableCell {
+		border-color: transparent;
+	}
+}
+
 .rt-TableColumnHeaderCell {
-	font-weight: 500;
+	font-weight: 500 !important;
 	color: #969696;
 	font-size: 12px;
 }
@@ -1580,6 +1587,10 @@ pre {
 .rt-TableCell {
 	--table-cell-min-height: 40px;
 	--table-cell-padding: 10px 12px;
+	border-right: 1px solid #EBEBEB;
+	&:last-child {
+		border-right: none;
+	}
 	& > div {
 		display: flex;
 		align-items: center;
