@@ -1,6 +1,10 @@
 import React from "react";
 import { UiVariableCollection } from "../../common/types";
-import { Table } from '@radix-ui/themes';
+import { Table, Tabs } from '@radix-ui/themes';
+import FoundationsTokenPreviewView from "./foundations-token-preview";
+import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
+import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
+import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
 
 export type IVariableCollectionProps = {
   collection: UiVariableCollection;
@@ -10,27 +14,42 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
   
   return (
     <div>
-      <p>{ collection.name }</p>      
-      <Table.Root>
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
-            {collection.modes.map((mode) => (
-              <Table.ColumnHeaderCell key={mode.modeId}>{mode.name}</Table.ColumnHeaderCell>
-            ))}
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {collection.variables.map((variable) => (
-            <Table.Row key={variable.name}>
-              <Table.Cell><p>{variable.name}</p></Table.Cell>
-              {collection.modes.map((mode) => (
-                <Table.Cell key={mode.modeId}><p>{String(variable.valuesByMode[mode.modeId])}</p></Table.Cell>
+      <h2><span>Variables</span> / {collection.name}</h2>
+      <Tabs.Root orientation="horizontal" defaultValue="variables" className="tabs-content">
+        <Tabs.List>
+          <Tabs.Trigger value="variables"><LayersTwoIcon/>Variables</Tabs.Trigger>
+          <Tabs.Trigger value="options"><SettingsSliderThreeIcon/>Options</Tabs.Trigger>
+          <Tabs.Trigger value="code"><BracketsIcon/>Code</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="variables">
+          <Table.Root>
+            <Table.Header>
+              <Table.Row>
+                <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
+                {collection.modes.map((mode) => (
+                  <Table.ColumnHeaderCell key={mode.modeId}>{mode.name}</Table.ColumnHeaderCell>
+                ))}
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {collection.variables.map((variable) => (
+                <Table.Row key={variable.name}>
+                  <Table.Cell><p>{variable.name}</p></Table.Cell>
+                  {collection.modes.map((mode) => (
+                    <Table.Cell key={mode.modeId}><p>{String(variable.valuesByMode[mode.modeId])}</p></Table.Cell>
+                  ))}
+                </Table.Row>
               ))}
-            </Table.Row>
-          ))}
-        </Table.Body>
-      </Table.Root>
+            </Table.Body>
+          </Table.Root>
+        </Tabs.Content>
+        <Tabs.Content value="options">
+          <p>Options to be added here.</p>
+        </Tabs.Content>
+        <Tabs.Content value="code" className="code-preview-wrapper">
+          <FoundationsTokenPreviewView type="colors" />
+        </Tabs.Content>
+      </Tabs.Root>
     </div>
   );
 }
