@@ -1,4 +1,4 @@
-import { isVariableAlias, UiVariableCollection } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UIVariableAlias, UiVariableCollection, UiVariableType } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
 
 const debug = setDebug("variables");
@@ -11,40 +11,15 @@ export async function getVariableCollections(): Promise<UiVariableCollection[]> 
   for (const collection of collections) {
     const data = await figma.variables.getVariableCollectionByIdAsync(collection.id);
     if (data) {
-      const variables = await Promise.all(data.variableIds.map(async (variable) => {
+      const variables: UiVariable[] = await Promise.all(data.variableIds.map(async (variable) => {
         const variableData = await figma.variables.getVariableByIdAsync(variable);
-
-        return {
-          id: variableData.id,
-          name: variableData.name,
-          description: variableData.description,
-          valuesByMode: variableData.valuesByMode,
-          hiddenFromPublishing: variableData.hiddenFromPublishing,
+        try {
+          return await getUiVariableValues(variableData);
+        } catch (error) {
+          console.error(error);
+          throw error;
         }
       }));
-
-      // update variables of type VARIABLE_ALIAS to contain the resolved value
-      for (const variable of variables) {
-        if (variable.valuesByMode) {
-          for (const mode in variable.valuesByMode) {
-            if (isVariableAlias(variable.valuesByMode[mode])) {
-              // Format of the ID is "VariableID:5524:6572"
-              const alias = variable.valuesByMode[mode];
-              const resolvedVariable = variables.find((v) => v.id === alias.id);
-              if (resolvedVariable) {
-                variable.valuesByMode[mode] = resolvedVariable.valuesByMode[mode];
-              } else {
-                const resolvedVariableData = await figma.variables.getVariableByIdAsync(alias.id);
-                if (resolvedVariableData) {
-                  variable.valuesByMode[mode] = resolvedVariableData.valuesByMode[mode];
-                } else {
-                  throw new Error(`Failed to get variable with id: ${alias.id}`);
-                }
-              }
-            }
-          }
-        }
-      }
 
       result.push({
         id: data.id,
@@ -59,4 +34,60 @@ export async function getVariableCollections(): Promise<UiVariableCollection[]> 
   }
 
   return result;
+}
+
+export async function getUiVariableValues(variable: Variable): Promise<UiVariable> {
+  let type: UiVariableType;
+  let alias: UIVariableAlias | undefined;
+  let valuesByMode: {
+    [modeId: string]: VariableValue
+  } = {};
+
+  for (const mode in variable.valuesByMode) {
+    if (isRGBAVariableValue(variable.valuesByMode[mode])) {
+      valuesByMode[mode] = getCssRGBAValue(variable.valuesByMode[mode]);
+      type = UiVariableType.COLOR;
+    } else if (isRGBVariableValue(variable.valuesByMode[mode])) {
+      valuesByMode[mode] = getCssRGBValue(variable.valuesByMode[mode]);
+      type = UiVariableType.COLOR;
+    } else if (isVariableAlias(variable.valuesByMode[mode])) {
+      const aliasedVariable = await figma.variables.getVariableByIdAsync(variable.valuesByMode[mode].id);
+      const aliasedUiVariable = await getUiVariableValues(aliasedVariable);
+      alias = {
+        id: aliasedUiVariable.id,
+        name: aliasedUiVariable.name,
+      };
+      // TODO: Figure out what the alias should default to when its from a collection with different modes
+      valuesByMode[mode] = Object.values(aliasedUiVariable.valuesByMode)[0];
+      type = UiVariableType.ALIAS;
+    } else if (isStringVariableValue(variable.valuesByMode[mode])) {
+      valuesByMode[mode] = variable.valuesByMode[mode];
+      type = UiVariableType.STRING;
+    } else if (isNumberVariableValue(variable.valuesByMode[mode])) {
+      valuesByMode[mode] = variable.valuesByMode[mode];
+      type = UiVariableType.NUMBER;
+    } else if (isBooleanVariableValue(variable.valuesByMode[mode])) {
+      valuesByMode[mode] = variable.valuesByMode[mode];
+      type = UiVariableType.BOOLEAN;
+    }
+  }
+
+  return {
+    id: variable.id,
+    name: variable.name,
+    description: variable.description,
+    hiddenFromPublishing: variable.hiddenFromPublishing,
+    valuesByMode,
+    type,
+    alias,
+  }
+}
+
+// Return CSS HEX (e.g. #AARRGGBB) value from RGBA object
+function getCssRGBAValue(value: RGBA): string {
+  return `#${Math.round(value.r * 255).toString(16).padStart(2, '0')}${Math.round(value.g * 255).toString(16).padStart(2, '0')}${Math.round(value.b * 255).toString(16).padStart(2, '0')}${Math.round(value.a * 255).toString(16).padStart(2, '0')}`;
+}
+
+function getCssRGBValue(value: RGB): string {
+  return `#${Math.round(value.r * 255).toString(16).padStart(2, '0')}${Math.round(value.g * 255).toString(16).padStart(2, '0')}${Math.round(value.b * 255).toString(16).padStart(2, '0')}`;
 }

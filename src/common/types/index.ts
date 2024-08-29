@@ -121,7 +121,28 @@ export type UiVariableCollection = Pick<VariableCollection, "id" | "name" | "mod
   variables: UiVariable[];
 }
 
-export type UiVariable = Pick<Variable, "name" | "valuesByMode" | "name" | "description" | "hiddenFromPublishing">;
+export enum UiVariableType {
+  COLOR = "color",
+  ALIAS = "alias",
+  NUMBER = "number",
+  STRING = "string",
+  BOOLEAN = "boolean",
+}
+
+export type UIVariableAlias = {
+  id: string;
+  name: string;
+}
+
+export type UiVariable = Pick<Variable, "id" | "name" | "name" | "description" | "hiddenFromPublishing"> & {
+  type: UiVariableType;
+  valuesByMode: UiVariableValuesByMode;
+  alias?: UIVariableAlias;
+};
+
+export type UiVariableValuesByMode = {
+  [modeId: string]: VariableValue | undefined;
+}
 
 export function isVariableAlias (value: VariableValue): value is VariableAlias {
   return typeof value === 'object' && 'type' in value && value.type === "VARIABLE_ALIAS";
