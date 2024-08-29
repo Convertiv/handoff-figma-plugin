@@ -107,20 +107,23 @@ export async function getVariableCollectionCss(id: string) {
       allModes.set(mode.modeId, mode.name);
     }
   }
-  let css: string = "";
+  let css: string = '\n /* Variables */ \n';
+  css += ':root { \n';
 
   const collection = await getVariableCollection(id);
   for (const variable of collection.variables) {
     for (const mode in variable.valuesByMode) {
       if (!isUiVariableAlias(variable.valuesByMode[mode])) {
-        css += `${cssVariableName(variable.name, allModes.get(mode))}: ${variable.valuesByMode[mode]}; \n`;
+        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: ${variable.valuesByMode[mode]}; \n`;
       } else {
         const alias = variable.valuesByMode[mode];
         // TODO: figure out how to handle mixed-mode aliases
-        css += `${cssVariableName(variable.name, allModes.get(mode))}: var(${cssVariableName(alias.name, 'TODO')}); \n`;
+        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: var(${cssVariableName(alias.name, 'TODO')}); \n`;
       }
     }
   };
+
+  css += '}\n';
 
   return {
     css,
