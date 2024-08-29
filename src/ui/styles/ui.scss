@@ -1500,7 +1500,6 @@ pre {
 }
 
 
-/* styles.css */
 .rt-TooltipContent {
 	animation-duration: 0.8s;
 	animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
@@ -1553,5 +1552,30 @@ pre {
 		font-weight: 600;
     	font-size: 8px;
 		margin: 0 0px 0 8px;
+	}
+}
+
+.rt-TableRootTable {
+	background-color: #fff;
+}
+
+.rt-TabsContent .rt-TableRoot {
+	margin: 0 -32px -24px -32px;
+}
+
+.rt-TableColumnHeaderCell {
+	font-weight: 500;
+	color: #969696;
+	font-size: 12px;
+}
+
+.rt-TableCell {
+	& > div {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	p {
+		color: #111414;
 	}
 }
