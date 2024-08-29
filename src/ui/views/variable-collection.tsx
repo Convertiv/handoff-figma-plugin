@@ -7,7 +7,7 @@ import useRpcCall from "../hooks/useRpcCall";
 import { getVariableCollectionFromMain } from "../../common/messages/definitions";
 import VariableTokenPreviewView from "./variable-token-preview";
 import { ReactComponent as HashtagIcon } from '../assets/icons/hashtag.svg';
-import { isUiVariableAlias, UiVariableAlias, UiVariableType } from "../../common/types";
+import { isUiVariableAlias, UiVariableAlias, UiVariableType, UiVariableValue } from "../../common/types";
 
 export type IVariableCollectionProps = {
   id: string;
@@ -49,7 +49,7 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
                   </Table.Cell>
                   {collection.modes.map((mode) => (
                     <Table.Cell key={mode.modeId}>
-                      <VariableValue type={variable.type} value={variable.valuesByMode[mode.modeId]} />
+                      <VariableValue value={variable.valuesByMode[mode.modeId]} />
                     </Table.Cell>
                   ))}
                 </Table.Row>
@@ -69,27 +69,22 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
 }
 
 type IVariableValueProps = {
-  value: string | UiVariableAlias;
-  type: UiVariableType;
+  value: UiVariableValue | UiVariableAlias;
 };
 
-const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value, type}) => {
+const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value }) => {
   if (!isUiVariableAlias(value)) {
-    switch (type) {
+    switch (value.type) {
       case UiVariableType.COLOR:
-        return <p>{value}</p>;
-        break;
+        return <p>{value.value}</p>;
       case UiVariableType.BOOLEAN:
-        return <p>{value}</p>;
-        break;
+        return <p>{value.value}</p>;
       case UiVariableType.NUMBER:
-        return <p>{value}</p>;
-        break
+        return <p>{value.value}</p>;
       case UiVariableType.STRING:
-        return <p>{value}</p>;
-        break;
+        return <p>{value.value}</p>;
       default:
-        throw new Error(`Unknown variable type: ${type}`);
+        throw new Error(`Unknown variable ${value}`);
     }
   } else {
     return <p>{value.name}</p>

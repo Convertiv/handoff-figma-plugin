@@ -1,4 +1,4 @@
-import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias, UiVariableValue } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
 
 const debug = setDebug("variables");
@@ -40,36 +40,47 @@ export async function getVariableCollection(id: string) {
 }
 
 export async function getUiVariableValues(variable: Variable): Promise<UiVariable> {
-  let type: UiVariableType;
   let valuesByMode: UiVariableValuesByMode = {};
 
   for (const mode in variable.valuesByMode) {
     if (isRGBAVariableValue(variable.valuesByMode[mode])) {
-      valuesByMode[mode] = getCssRGBAValue(variable.valuesByMode[mode]);
-      type = UiVariableType.COLOR;
+      valuesByMode[mode] = {
+        value: getCssRGBAValue(variable.valuesByMode[mode]),
+        type: UiVariableType.COLOR,
+      };
     } else if (isRGBVariableValue(variable.valuesByMode[mode])) {
-      valuesByMode[mode] = getCssRGBValue(variable.valuesByMode[mode]);
-      type = UiVariableType.COLOR;
+      valuesByMode[mode] = {
+        value: getCssRGBValue(variable.valuesByMode[mode]),
+        type: UiVariableType.COLOR
+      };
     } else if (isVariableAlias(variable.valuesByMode[mode])) {
       const aliasedVariable = await figma.variables.getVariableByIdAsync(variable.valuesByMode[mode].id);
       const aliasedUiVariable = await getUiVariableValues(aliasedVariable);
       const alias = {
         id: aliasedUiVariable.id,
         name: aliasedUiVariable.name,
-        value: String(Object.values(aliasedUiVariable.valuesByMode)[0]),
+        value: String(Object.values(aliasedUiVariable.valuesByMode)[0].value),
       };
       // TODO: Figure out what the alias should default to when its from a collection with different modes
-      valuesByMode[mode] = alias;
-      type = UiVariableType.ALIAS;
+      valuesByMode[mode] = {
+        ...alias,
+        type: UiVariableType.ALIAS,
+      };
     } else if (isStringVariableValue(variable.valuesByMode[mode])) {
-      valuesByMode[mode] = String(variable.valuesByMode[mode]);
-      type = UiVariableType.STRING;
+      valuesByMode[mode] = {
+        value: String(variable.valuesByMode[mode]),
+        type: UiVariableType.STRING,
+      };
     } else if (isNumberVariableValue(variable.valuesByMode[mode])) {
-      valuesByMode[mode] = String(variable.valuesByMode[mode]);
-      type = UiVariableType.NUMBER;
+      valuesByMode[mode] = {
+        value: String(variable.valuesByMode[mode]),
+        type: UiVariableType.NUMBER,
+      };
     } else if (isBooleanVariableValue(variable.valuesByMode[mode])) {
-      valuesByMode[mode] = String(variable.valuesByMode[mode]);
-      type = UiVariableType.BOOLEAN;
+      valuesByMode[mode] = {
+        value: String(variable.valuesByMode[mode]),
+        type: UiVariableType.BOOLEAN,
+      };
     }
   }
 
@@ -79,7 +90,6 @@ export async function getUiVariableValues(variable: Variable): Promise<UiVariabl
     description: variable.description,
     hiddenFromPublishing: variable.hiddenFromPublishing,
     valuesByMode,
-    type,
   }
 }
 
@@ -114,11 +124,11 @@ export async function getVariableCollectionCss(id: string) {
   for (const variable of collection.variables) {
     for (const mode in variable.valuesByMode) {
       if (!isUiVariableAlias(variable.valuesByMode[mode])) {
-        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: ${variable.valuesByMode[mode]}; \n`;
+        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: ${variable.valuesByMode[mode].value};\n`;
       } else {
         const alias = variable.valuesByMode[mode];
         // TODO: figure out how to handle mixed-mode aliases
-        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: var(${cssVariableName(alias.name, 'TODO')}); \n`;
+        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: var(${cssVariableName(alias.name, 'TODO')});\n`;
       }
     }
   };
@@ -130,9 +140,10 @@ export async function getVariableCollectionCss(id: string) {
   };
 }
 
-function cssVariableName(name: string, mode: string) {
+function cssVariableName(name: string, mode: string): string {
   // Convert spaces or slashes with dashes, lowercase everything
-  name = name.split(/[\s/]/).join('-').toLowerCase();
+
+  name = name.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
   mode = mode.toLowerCase();
 
   return `--${name}-${mode}`;
