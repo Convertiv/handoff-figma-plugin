@@ -76,7 +76,8 @@ const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value }) 
   if (!isUiVariableAlias(value)) {
     switch (value.type) {
       case UiVariableType.COLOR:
-        return <p>{value.value}</p>;
+        return <div><span className="colorPreview" style={{ backgroundColor: value.value }}></span><p>{value.value}</p></div>;
+        break;
       case UiVariableType.BOOLEAN:
         return <p>{value.value}</p>;
       case UiVariableType.NUMBER:
@@ -87,6 +88,6 @@ const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value }) 
         throw new Error(`Unknown variable ${value}`);
     }
   } else {
-    return <p>{value.name}</p>
+    return <div className="aliasPreview"><p>{value.name}</p></div>
   }
 }

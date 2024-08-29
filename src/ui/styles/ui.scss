@@ -1563,13 +1563,34 @@ pre {
 	margin: 0 -32px -24px -32px;
 }
 
+.rt-TableHeader {
+	background-color: #F8F8F8;
+	.rt-TableCell {
+		border-color: transparent;
+	}
+}
+
 .rt-TableColumnHeaderCell {
-	font-weight: 500;
+	font-weight: 500 !important;
 	color: #969696;
 	font-size: 12px;
 }
 
+.rt-TableRow {
+	transition: all 0.1s ease-in;
+	&:hover {
+		background-color: #f9f9f9;
+		transition: all 0.1s ease-in;
+	}
+}
+
 .rt-TableCell {
+	--table-cell-min-height: 40px;
+	--table-cell-padding: 10px 12px;
+	border-right: 1px solid #EBEBEB;
+	&:last-child {
+		border-right: none;
+	}
 	& > div {
 		display: flex;
 		align-items: center;
@@ -1577,5 +1598,21 @@ pre {
 	}
 	p {
 		color: #111414;
+	}
+	.colorPreview {
+		display: block;
+		width: 10px;
+		height: 10px;
+		border-radius: 2px;
+	}
+	.aliasPreview {
+		background-color: #f5f5f5;
+		border: 1px solid #e6e6e6;
+		border-radius: 4px;
+		padding: 0px 6px;
+		display: inline-block;
+		p {
+			font-size: 11px;
+		}
 	}
 }
