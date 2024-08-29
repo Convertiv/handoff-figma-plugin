@@ -88,11 +88,18 @@ export async function getUiVariableValues(variable: Variable): Promise<UiVariabl
 
 // Return CSS HEX (e.g. #AARRGGBB) value from RGBA object
 function getCssRGBAValue(value: RGBA): string {
-  return `#${Math.round(value.r * 255).toString(16).padStart(2, '0')}${Math.round(value.g * 255).toString(16).padStart(2, '0')}${Math.round(value.b * 255).toString(16).padStart(2, '0')}${Math.round(value.a * 255).toString(16).padStart(2, '0')}`;
+  const r = Math.round(value.r * 255).toString(16).padStart(2, '0');
+  const g = Math.round(value.g * 255).toString(16).padStart(2, '0');
+  const b = Math.round(value.b * 255).toString(16).padStart(2, '0');
+  const a = Math.round(value.a * 255).toString(16).padStart(2, '0');
+  return `#${r}${g}${b}${a}`;
 }
 
 function getCssRGBValue(value: RGB): string {
-  return `#${Math.round(value.r * 255).toString(16).padStart(2, '0')}${Math.round(value.g * 255).toString(16).padStart(2, '0')}${Math.round(value.b * 255).toString(16).padStart(2, '0')}`;
+  const r = Math.round(value.r * 255).toString(16).padStart(2, '0');
+  const g = Math.round(value.g * 255).toString(16).padStart(2, '0');
+  const b = Math.round(value.b * 255).toString(16).padStart(2, '0');
+  return `#${r}${g}${b}`;
 }
 
 export async function getVariableCollectionCss(id: string) {
