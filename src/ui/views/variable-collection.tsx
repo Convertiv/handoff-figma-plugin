@@ -1,16 +1,23 @@
 import React from "react";
-import { UiVariableCollection } from "../../common/types";
 import { Table, Tabs } from '@radix-ui/themes';
 import FoundationsTokenPreviewView from "./foundations-token-preview";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
+import useRpcCall from "../hooks/useRpcCall";
+import { getVariableCollectionFromMain } from "../../common/messages/definitions";
+import VariableTokenPreviewView from "./variable-token-preview";
 
 export type IVariableCollectionProps = {
-  collection: UiVariableCollection;
+  id: string;
 };
 
-export const VariableCollection: React.FunctionComponent<IVariableCollectionProps> = ({ collection }) => {
+export const VariableCollection: React.FunctionComponent<IVariableCollectionProps> = ({ id }) => {
+  const collection = useRpcCall(getVariableCollectionFromMain, { collectionId: id }, []);
+
+  if (!collection) {
+    return <p>Loading...</p>;
+  }
   
   return (
     <div>
@@ -47,7 +54,7 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
           <p>Options to be added here.</p>
         </Tabs.Content>
         <Tabs.Content value="code" className="code-preview-wrapper">
-          <FoundationsTokenPreviewView type="colors" />
+          <VariableTokenPreviewView id={id} />
         </Tabs.Content>
       </Tabs.Root>
     </div>

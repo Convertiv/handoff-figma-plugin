@@ -117,6 +117,8 @@ export type StartupLoadProgress = {
   message: string;
 }
 
+export type UiVariableCollectionsList = Pick<VariableCollection, "id" | "name">[];
+
 export type UiVariableCollection = Pick<VariableCollection, "id" | "name" | "modes"> & {
   variables: UiVariable[];
 }

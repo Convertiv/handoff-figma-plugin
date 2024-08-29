@@ -1,39 +1,42 @@
-import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UIVariableAlias, UiVariableCollection, UiVariableType } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UIVariableAlias, UiVariableCollection, UiVariableType, UiVariableCollectionsList } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
 
 const debug = setDebug("variables");
 
-export async function getVariableCollections(): Promise<UiVariableCollection[]> {
+export async function getVariableCollections(): Promise<UiVariableCollectionsList> {
   const collections = await figma.variables.getLocalVariableCollectionsAsync();
 
-  let result: UiVariableCollection[] = [];
-  
-  for (const collection of collections) {
-    const data = await figma.variables.getVariableCollectionByIdAsync(collection.id);
-    if (data) {
-      const variables: UiVariable[] = await Promise.all(data.variableIds.map(async (variable) => {
-        const variableData = await figma.variables.getVariableByIdAsync(variable);
-        try {
-          return await getUiVariableValues(variableData);
-        } catch (error) {
-          console.error(error);
-          throw error;
-        }
-      }));
+  return collections.map((collection) => {
+    return {
+      id: collection.id,
+      name: collection.name,
+    };
+  });
+}
 
-      result.push({
-        id: data.id,
-        name: data.name,
-        modes: data.modes,
-        variables,
-      });
+export async function getVariableCollection(id: string) {
+  const collection = await figma.variables.getVariableCollectionByIdAsync(id);
+  if (collection) {
+    const variables: UiVariable[] = await Promise.all(collection.variableIds.map(async (variable) => {
+      const variableData = await figma.variables.getVariableByIdAsync(variable);
+      try {
+        return await getUiVariableValues(variableData);
+      } catch (error) {
+        console.error(error);
+        throw error;
+      }
+    }));
 
-    } else {
-      throw new Error(`Failed to get variable collection with id: ${collection.id}`);
-    }
+    return {
+      id: collection.id,
+      name: collection.name,
+      modes: collection.modes,
+      variables,
+    };
+
+  } else {
+    throw new Error(`Failed to get variable collection with id: ${id}`);
   }
-
-  return result;
 }
 
 export async function getUiVariableValues(variable: Variable): Promise<UiVariable> {
@@ -90,4 +93,30 @@ function getCssRGBAValue(value: RGBA): string {
 
 function getCssRGBValue(value: RGB): string {
   return `#${Math.round(value.r * 255).toString(16).padStart(2, '0')}${Math.round(value.g * 255).toString(16).padStart(2, '0')}${Math.round(value.b * 255).toString(16).padStart(2, '0')}`;
+}
+
+export async function getVariableCollectionCss(id: string) {
+  const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  const allModes = new Map<string, string>();
+  for (const collection of collections) {
+    for (const mode of collection.modes) {
+      allModes.set(mode.modeId, mode.name);
+    }
+  }
+  let css: string = "";
+
+  const collection = await getVariableCollection(id);
+  for (const variable of collection.variables) {
+    for (const mode in variable.valuesByMode) {
+      // Convert spaces or slashes with dashes
+      const cssName = variable.name.split(/[\s/]/).join('-').toLowerCase();
+      const modeName = allModes.get(mode).toLowerCase();
+
+      css += `--${cssName}-${modeName}: ${variable.valuesByMode[mode]}; \n`;
+    }
+  };
+
+  return {
+    css,
+  };
 }

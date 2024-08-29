@@ -6,19 +6,19 @@ import { VariableCollection } from './variable-collection';
 import { UiVariableCollection } from '../../common/types';
 
 export const FoundationsView: React.FunctionComponent = () => {
-  const result = useRpcCall(getVariableCollectionsFromMain, null, []);
+  const variableCollections = useRpcCall(getVariableCollectionsFromMain, null, []);
 
-  if (!result) {
+  if (!variableCollections) {
     return <p>Loading...</p>;
   }
 
-  result.variableCollections.map((collection: any) => { console.log(collection); });
+  console.log(variableCollections);
 
   return (
     <Tabs.Root orientation="vertical" className="main-content" defaultValue="colors">
       <Tabs.List className="side-nav">
         <div className="side-nav__wrapper">
-          { result.variableCollections.map((collection: any) => (
+          { variableCollections.map((collection: any) => (
             <Tabs.Trigger key={collection.id} value={collection.id}>{collection.name}</Tabs.Trigger>
           ))}
         </div>
@@ -27,9 +27,9 @@ export const FoundationsView: React.FunctionComponent = () => {
         </div>
       </Tabs.List>
       <div>
-        { result.variableCollections.map((collection: UiVariableCollection) => (
+        { variableCollections.map((collection: UiVariableCollection) => (
           <Tabs.Content key={collection.id} value={collection.id}>
-            <VariableCollection collection={collection} />
+            <VariableCollection id={collection.id} />
           </Tabs.Content>
         ))}
       </div>
