@@ -92,6 +92,6 @@ const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value, ty
         throw new Error(`Unknown variable type: ${type}`);
     }
   } else {
-    return <p>{value.name}</p>
+    return <div className="aliasPreview"><p>{value.name}</p></div>
   }
 }
