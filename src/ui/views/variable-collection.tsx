@@ -77,7 +77,7 @@ const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value, ty
   if (!isUiVariableAlias(value)) {
     switch (type) {
       case UiVariableType.COLOR:
-        return <p>{value}</p>;
+        return <div><span className="colorPreview" style={{ backgroundColor: value }}></span><p>{value}</p></div>;
         break;
       case UiVariableType.BOOLEAN:
         return <p>{value}</p>;

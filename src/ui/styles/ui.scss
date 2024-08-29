@@ -1569,7 +1569,17 @@ pre {
 	font-size: 12px;
 }
 
+.rt-TableRow {
+	transition: all 0.1s ease-in;
+	&:hover {
+		background-color: #f9f9f9;
+		transition: all 0.1s ease-in;
+	}
+}
+
 .rt-TableCell {
+	--table-cell-min-height: 40px;
+	--table-cell-padding: 10px 12px;
 	& > div {
 		display: flex;
 		align-items: center;
@@ -1577,5 +1587,11 @@ pre {
 	}
 	p {
 		color: #111414;
+	}
+	.colorPreview {
+		display: block;
+		width: 10px;
+		height: 10px;
+		border-radius: 2px;
 	}
 }
