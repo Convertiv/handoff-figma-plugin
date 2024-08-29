@@ -1,4 +1,4 @@
-import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UIVariableAlias, UiVariableCollection, UiVariableType, UiVariableCollectionsList } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
 
 const debug = setDebug("variables");
@@ -41,10 +41,7 @@ export async function getVariableCollection(id: string) {
 
 export async function getUiVariableValues(variable: Variable): Promise<UiVariable> {
   let type: UiVariableType;
-  let alias: UIVariableAlias | undefined;
-  let valuesByMode: {
-    [modeId: string]: VariableValue
-  } = {};
+  let valuesByMode: UiVariableValuesByMode = {};
 
   for (const mode in variable.valuesByMode) {
     if (isRGBAVariableValue(variable.valuesByMode[mode])) {
@@ -56,21 +53,22 @@ export async function getUiVariableValues(variable: Variable): Promise<UiVariabl
     } else if (isVariableAlias(variable.valuesByMode[mode])) {
       const aliasedVariable = await figma.variables.getVariableByIdAsync(variable.valuesByMode[mode].id);
       const aliasedUiVariable = await getUiVariableValues(aliasedVariable);
-      alias = {
+      const alias = {
         id: aliasedUiVariable.id,
         name: aliasedUiVariable.name,
+        value: String(Object.values(aliasedUiVariable.valuesByMode)[0]),
       };
       // TODO: Figure out what the alias should default to when its from a collection with different modes
-      valuesByMode[mode] = Object.values(aliasedUiVariable.valuesByMode)[0];
+      valuesByMode[mode] = alias;
       type = UiVariableType.ALIAS;
     } else if (isStringVariableValue(variable.valuesByMode[mode])) {
-      valuesByMode[mode] = variable.valuesByMode[mode];
+      valuesByMode[mode] = String(variable.valuesByMode[mode]);
       type = UiVariableType.STRING;
     } else if (isNumberVariableValue(variable.valuesByMode[mode])) {
-      valuesByMode[mode] = variable.valuesByMode[mode];
+      valuesByMode[mode] = String(variable.valuesByMode[mode]);
       type = UiVariableType.NUMBER;
     } else if (isBooleanVariableValue(variable.valuesByMode[mode])) {
-      valuesByMode[mode] = variable.valuesByMode[mode];
+      valuesByMode[mode] = String(variable.valuesByMode[mode]);
       type = UiVariableType.BOOLEAN;
     }
   }
@@ -82,7 +80,6 @@ export async function getUiVariableValues(variable: Variable): Promise<UiVariabl
     hiddenFromPublishing: variable.hiddenFromPublishing,
     valuesByMode,
     type,
-    alias,
   }
 }
 

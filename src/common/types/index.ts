@@ -131,19 +131,23 @@ export enum UiVariableType {
   BOOLEAN = "boolean",
 }
 
-export type UIVariableAlias = {
+export type UiVariableAlias = {
   id: string;
   name: string;
+  value: string;
 }
 
 export type UiVariable = Pick<Variable, "id" | "name" | "name" | "description" | "hiddenFromPublishing"> & {
   type: UiVariableType;
   valuesByMode: UiVariableValuesByMode;
-  alias?: UIVariableAlias;
 };
 
 export type UiVariableValuesByMode = {
-  [modeId: string]: VariableValue | undefined;
+  [modeId: string]: string | UiVariableAlias;
+}
+
+export function isUiVariableAlias (value: string | UiVariableAlias): value is UiVariableAlias {
+  return typeof value === 'object' && 'id' in value && 'name' in value && 'value' in value;
 }
 
 export function isVariableAlias (value: VariableValue): value is VariableAlias {

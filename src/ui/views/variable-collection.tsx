@@ -7,6 +7,7 @@ import useRpcCall from "../hooks/useRpcCall";
 import { getVariableCollectionFromMain } from "../../common/messages/definitions";
 import VariableTokenPreviewView from "./variable-token-preview";
 import { ReactComponent as HashtagIcon } from '../assets/icons/hashtag.svg';
+import { isUiVariableAlias, UiVariableAlias, UiVariableType } from "../../common/types";
 
 export type IVariableCollectionProps = {
   id: string;
@@ -47,7 +48,9 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
                     </div>
                   </Table.Cell>
                   {collection.modes.map((mode) => (
-                    <Table.Cell key={mode.modeId}><p>{String(variable.valuesByMode[mode.modeId])}</p></Table.Cell>
+                    <Table.Cell key={mode.modeId}>
+                      <VariableValue type={variable.type} value={variable.valuesByMode[mode.modeId]} />
+                    </Table.Cell>
                   ))}
                 </Table.Row>
               ))}
@@ -63,4 +66,32 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
       </Tabs.Root>
     </div>
   );
+}
+
+type IVariableValueProps = {
+  value: string | UiVariableAlias;
+  type: UiVariableType;
+};
+
+const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value, type}) => {
+  if (!isUiVariableAlias(value)) {
+    switch (type) {
+      case UiVariableType.COLOR:
+        return <p>{value}</p>;
+        break;
+      case UiVariableType.BOOLEAN:
+        return <p>{value}</p>;
+        break;
+      case UiVariableType.NUMBER:
+        return <p>{value}</p>;
+        break
+      case UiVariableType.STRING:
+        return <p>{value}</p>;
+        break;
+      default:
+        throw new Error(`Unknown variable type: ${type}`);
+    }
+  } else {
+    return <p>{value.name}</p>
+  }
 }
