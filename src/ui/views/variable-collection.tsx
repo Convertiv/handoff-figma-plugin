@@ -1,12 +1,12 @@
 import React from "react";
 import { Table, Tabs } from '@radix-ui/themes';
-import FoundationsTokenPreviewView from "./foundations-token-preview";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
 import useRpcCall from "../hooks/useRpcCall";
 import { getVariableCollectionFromMain } from "../../common/messages/definitions";
 import VariableTokenPreviewView from "./variable-token-preview";
+import { ReactComponent as HashtagIcon } from '../assets/icons/hashtag.svg';
 
 export type IVariableCollectionProps = {
   id: string;
@@ -41,7 +41,11 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
             <Table.Body>
               {collection.variables.map((variable) => (
                 <Table.Row key={variable.name}>
-                  <Table.Cell><p>{variable.name}</p></Table.Cell>
+                  <Table.Cell>
+                    <div>
+                      <HashtagIcon /><p>{variable.name}</p>
+                    </div>
+                  </Table.Cell>
                   {collection.modes.map((mode) => (
                     <Table.Cell key={mode.modeId}><p>{String(variable.valuesByMode[mode.modeId])}</p></Table.Cell>
                   ))}
