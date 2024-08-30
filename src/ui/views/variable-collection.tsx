@@ -7,6 +7,8 @@ import useRpcCall from "../hooks/useRpcCall";
 import { getVariableCollectionFromMain } from "../../common/messages/definitions";
 import VariableTokenPreviewView from "./variable-token-preview";
 import { ReactComponent as HashtagIcon } from '../assets/icons/hashtag.svg';
+import { ReactComponent as ColorsIcon } from '../assets/icons/colors.svg';
+import { ReactComponent as TextIcon } from '../assets/icons/text.svg';
 import { isUiVariableAlias, UiVariableAlias, UiVariableType, UiVariableValue } from "../../common/types";
 
 export type IVariableCollectionProps = {
@@ -40,20 +42,56 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
               </Table.Row>
             </Table.Header>
             <Table.Body>
-              {collection.variables.map((variable) => (
-                <Table.Row key={variable.name}>
-                  <Table.Cell>
-                    <div>
-                      <HashtagIcon /><p>{variable.name}</p>
-                    </div>
-                  </Table.Cell>
-                  {collection.modes.map((mode) => (
-                    <Table.Cell key={mode.modeId}>
-                      <VariableValue value={variable.valuesByMode[mode.modeId]} />
-                    </Table.Cell>
-                  ))}
-                </Table.Row>
-              ))}
+              {(() => {
+                const categorizedVariables = collection.variables.reduce<Record<string, (typeof collection.variables[number] & { displayName: string })[]>>((acc, variable) => {
+                  const parts = variable.name.split('/');
+                  const category = parts.length > 1 ? parts.slice(0, -1).join('/') : 'Uncategorized';
+                  const name = parts[parts.length - 1];
+                  
+                  if (!acc[category]) {
+                    acc[category] = [];
+                  }
+                  acc[category].push({...variable, displayName: name});
+                  return acc;
+                }, {});
+
+                const sortedCategories = Object.entries(categorizedVariables).sort(([a], [b]) => {
+                  if (a === 'Uncategorized') return -1;
+                  if (b === 'Uncategorized') return 1;
+                  return a.localeCompare(b);
+                });
+
+                return sortedCategories.map(([category, variables]) => (
+                  <React.Fragment key={category}>
+                    {category !== 'Uncategorized' && (
+                      <Table.Row className="categoryName">
+                        <Table.Cell colSpan={collection.modes.length + 1}>
+                          <h3>{category.split('/').map((part, index) => (
+                            <span key={index}>{part}</span>
+                          )).reduce((prev, curr) => <>{prev} / {curr}</>)}</h3>
+                        </Table.Cell>
+                      </Table.Row>
+                    )}
+                    {variables.map((variable) => (
+                      <Table.Row key={variable.name}>
+                        <Table.Cell>
+                          <div>
+                            <VariableType value={variable.valuesByMode[collection.modes[0].modeId]} />
+                            <p>
+                              {variable.displayName}
+                            </p>
+                          </div>
+                        </Table.Cell>
+                        {collection.modes.map((mode) => (
+                          <Table.Cell key={mode.modeId}>
+                            <VariableValue value={variable.valuesByMode[mode.modeId]} />
+                          </Table.Cell>
+                        ))}
+                      </Table.Row>
+                    ))}
+                  </React.Fragment>
+                ));
+              })()}
             </Table.Body>
           </Table.Root>
         </Tabs.Content>
@@ -89,5 +127,24 @@ const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value }) 
     }
   } else {
     return <div className="aliasPreview"><p>{value.name}</p></div>
+  }
+}
+
+const VariableType: React.FunctionComponent<IVariableValueProps> = ({ value }) => {
+  if (isUiVariableAlias(value)) {
+    return <HashtagIcon />;
+  } else {
+    switch (value.type) {
+      case UiVariableType.COLOR:
+        return <ColorsIcon />;
+      case UiVariableType.BOOLEAN:
+        return <HashtagIcon />;
+      case UiVariableType.NUMBER:
+        return <HashtagIcon />;
+      case UiVariableType.STRING:
+        return <TextIcon />;
+      default:
+        throw new Error(`Unknown variable type.`);
+    }
   }
 }
