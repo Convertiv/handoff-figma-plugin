@@ -15,7 +15,7 @@ export const FoundationsView: React.FunctionComponent = () => {
   console.log(variableCollections);
 
   return (
-    <Tabs.Root orientation="vertical" className="main-content" defaultValue="colors">
+    <Tabs.Root orientation="vertical" className="main-content" defaultValue={variableCollections[0]?.id}>
       <Tabs.List className="side-nav">
         <div className="side-nav__wrapper">
           { variableCollections.map((collection: any) => (
