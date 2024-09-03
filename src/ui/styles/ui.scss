@@ -1648,3 +1648,29 @@ label .rt-SwitchRoot:where(.rt-r-size-2) {
 	font-size: 13px;
 	cursor: pointer;
 }
+
+.searchContainer {
+	position: absolute;
+	right: 0;
+	top: -53px;
+	display: flex;
+	justify-content: space-between;
+	width: 260px;
+	.searchInput {
+		background-color: transparent;
+		border: none;
+		font-size: 12px;
+		font-family: Inter, Arial, Helvetica, sans-serif;
+		&:focus {
+			outline: none;
+		}
+	}
+	.searchResults {
+		position: absolute;
+		right: 0;
+		text-align: right;
+		bottom: -36px;
+		font-size: 10px;
+		color: #757575;
+	}
+}

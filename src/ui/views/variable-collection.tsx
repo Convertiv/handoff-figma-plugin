@@ -24,9 +24,19 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
     return <p>Loading...</p>;
   }
   
-  const filteredVariables = collection.variables.filter(variable =>
-    variable.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Only apply filter if search is visible
+  const filteredVariables = searchVisible
+    ? collection.variables.filter(variable =>
+        variable.name.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    : collection.variables;
+
+  const toggleSearch = () => {
+    setSearchVisible(!searchVisible);
+    if (searchVisible) {
+      setSearchTerm(""); // Clear search term when hiding search
+    }
+  };
 
   return (
     <div>
@@ -37,21 +47,25 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
           <Tabs.Trigger value="code"><BracketsIcon/>Code</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="variables">
-          <div className="search-container">
-            <SearchIcon onClick={() => setSearchVisible(!searchVisible)} />
-            {searchVisible && (
-              <div>
-                <input
-                  type="text"
-                  placeholder="Search variables..."
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="search-input"
-                />
-                <p className="search-results">
-                  {filteredVariables.length} variable{filteredVariables.length !== 1 ? 's' : ''} found
-                </p>
-              </div>
-            )}
+          <div className="searchContainer">
+            <div>
+              {searchVisible && (
+                <div>
+                  <input
+                    type="text"
+                    placeholder="Search variables..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="searchInput"
+                    autoFocus
+                  />
+                  <p className="searchResults">
+                    {filteredVariables.length} variable{filteredVariables.length !== 1 ? 's' : ''} found
+                  </p>
+                </div>
+              )}
+            </div>
+            <SearchIcon onClick={toggleSearch} />
           </div>
           <Table.Root>
             <Table.Header>
