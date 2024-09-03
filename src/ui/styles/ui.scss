@@ -57,6 +57,7 @@ textarea {
 }
 
 .FormLabel {
+	display: block;
 	font-size: 11px;
 	font-weight: 300;
     color: #6f6f6f;
@@ -384,6 +385,22 @@ h2 {
 	font-size: 16px;
 	font-weight: 500;
 	margin: 0;
+	&.breadcrumbTitle {
+		color: #757575;
+		display: flex;
+		flex-direction: row;
+		gap: 12px;
+		font-weight: 400;
+		font-size: 14px;
+    	align-items: center;
+		span {
+			font-size: 16px;
+		}
+		span:last-child {
+			font-weight: 500;
+			color: #111414;
+		}
+	}
 }
 
 .previewTrigger {
@@ -570,6 +587,11 @@ button {
 	.rt-TabsTrigger {
 		padding: 4px 0;
 		width: 100%;
+		&.rt-TabsTriggerIndent {
+			.rt-TabsTriggerInner {
+				padding-left: 38px;
+			}
+		}
 	}
 
 	// Active state of the side nav item
@@ -593,6 +615,9 @@ button {
 		border-radius: 4px;
 		transition: all 0.05s ease-in-out;
 		justify-content: start;
+		display: flex;
+		flex-direction: row;
+		gap: 8px;
 	}
 
 	.side-nav__wrapper {
@@ -683,11 +708,25 @@ button {
 	}
 }
 
+.rt-TabsContent > hr {
+	margin: 20px -32px;
+	border: none;
+	border-top: 1px solid #EBEBEB;
+}
+
 .code-preview-wrapper {
 	margin-left: -32px;
 	margin-right: -32px;
 	margin-top: -24px;
 	max-height: 363px;
+	&.codePreviewVariables {
+		margin-bottom: -26px;
+		pre {
+			padding-left: 32px !important;
+			padding-top: 15px !important;
+			max-height: 230px;
+		}
+	}
 }
 
 //////////////////////////////
@@ -1287,88 +1326,6 @@ pre {
 	color: var(--violet-11);
 	cursor: default;
   }
-  
-//////////////////////////////
-// Tooltip
-//////////////////////////////
-
-.TooltipContent {
-	border-radius: 4px;
-	padding: 10px 15px;
-	font-size: 15px;
-	line-height: 1;
-	color: var(--violet-11);
-	background-color: white;
-	box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;
-	user-select: none;
-	animation-duration: 400ms;
-	animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-	will-change: transform, opacity;
-}
-
-.TooltipContent[data-state='delayed-open'][data-side='top'] {
-	animation-name: slideDownAndFade;
-}
-
-.TooltipContent[data-state='delayed-open'][data-side='right'] {
-	animation-name: slideLeftAndFade;
-}
-
-.TooltipContent[data-state='delayed-open'][data-side='bottom'] {
-	animation-name: slideUpAndFade;
-}
-
-.TooltipContent[data-state='delayed-open'][data-side='left'] {
-	animation-name: slideRightAndFade;
-}
-  
-.TooltipArrow {
-	fill: white;
-}
-  
-@keyframes slideUpAndFade {
-	from {
-		opacity: 0;
-		transform: translateY(2px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-  
-@keyframes slideRightAndFade {
-	from {
-		opacity: 0;
-		transform: translateX(-2px);
-	}
-	to {
-		opacity: 1;
-		transform: translateX(0);
-	}
-}
-  
-@keyframes slideDownAndFade {
-	from {
-		opacity: 0;
-		transform: translateY(-2px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-  
-@keyframes slideLeftAndFade {
-	from {
-		opacity: 0;
-		transform: translateX(2px);
-	}
-	to {
-		opacity: 1;
-		transform: translateX(0);
-	}
-}
 
 //////////////////////////////
 /// Progress
@@ -1510,19 +1467,19 @@ pre {
 	}
 }
   .rt-TooltipContent[data-side='right'] {
-	animation-name: slideUp;
+	animation-name: slideTooltipRight;
 	margin-top: -4px;
 	transform: translateX(10px);
   }
 
-  @keyframes slideUp {
+  @keyframes slideTooltipRight {
 	from {
-	  opacity: 0;
-	  transform: translateX(0px);
+		opacity: 0;
+		transform: translateX(0px);
 	}
 	to {
-	  opacity: 1;
-	  transform: translateX(10px);
+		opacity: 1;
+		transform: translateX(10px);
 	}
   }
   
@@ -1584,9 +1541,13 @@ pre {
 
 .rt-TableRow {
 	transition: all 0.1s ease-in;
-	&:not(.categoryName):hover {
+	&:not(.categoryName):hover,
+	&[data-state='open'] {
 		background-color: #f9f9f9;
 		transition: all 0.1s ease-in;
+	}
+	&[data-state='open'] {
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 	}
 	&.categoryName {
 		h3 {
@@ -1642,4 +1603,48 @@ pre {
 			font-size: 11px;
 		}
 	}
+}
+
+span.rt-SelectTriggerInner {
+	font-size: 12px;
+}
+
+button.rt-SelectTrigger {
+	width: 100%;
+	border: 1px solid #e7e7e7;
+	box-shadow: 0 2px 2px rgba(0, 0, 0, 0.03);
+	border-top: 1px solid #f1f1f1;
+	--select-trigger-height: 36px;
+}
+
+.rt-SelectIcon {
+	width: 7px;
+}
+
+.rt-SelectLabel {
+	font-size: 12px;
+	margin-bottom: 8px;
+}
+
+label .rt-SwitchRoot:where(.rt-r-size-2) {
+	--switch-height: 15px;
+}
+
+.rt-SwitchRoot:where(.rt-variant-surface)::before {
+	background-image: linear-gradient(to right, #3C3C3C 40%, transparent 60%) !important;
+}
+
+.rt-SwitchLabel {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex: 1 1 0;
+	background-color: #fff;
+	padding: 12px 16px;
+	border-radius: 6px;
+	border: 1px solid #e7e7e7;
+	box-shadow: 0 2px 2px rgba(0, 0, 0, 0.03);
+	border-top: 1px solid #f1f1f1;
+	font-size: 13px;
+	cursor: pointer;
 }
