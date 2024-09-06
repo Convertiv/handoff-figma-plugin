@@ -120,7 +120,7 @@ export const FoundationsView: React.FunctionComponent = () => {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', flex: '1 1 0' }}>
-                <label className="rt-SwitchLabel" htmlFor="add-variable-fallback" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: '1 1 0' }}>
+                <label className={`rt-SwitchLabel ${language === 'scss' || !useVariableAlias ? 'isDisabled' : ''}`} htmlFor="add-variable-fallback" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: '1 1 0' }}>
                   Add variable fallback
                   <Switch
                     checked={addVariableFallback}

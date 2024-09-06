@@ -1626,6 +1626,12 @@ button.rt-SelectTrigger {
 	margin-bottom: 8px;
 }
 
+.rt-SelectItem {
+	span {
+		font-size: 12px;
+	}
+}
+
 label .rt-SwitchRoot:where(.rt-r-size-2) {
 	--switch-height: 15px;
 }
@@ -1647,6 +1653,13 @@ label .rt-SwitchRoot:where(.rt-r-size-2) {
 	border-top: 1px solid #f1f1f1;
 	font-size: 13px;
 	cursor: pointer;
+	&.isDisabled {
+		color: #dcdcdc;
+		background-color: #fafafa;
+		.rt-SwitchRoot {
+			opacity: 0.3;
+		}
+	}
 }
 
 .searchContainer {
