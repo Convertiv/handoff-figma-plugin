@@ -72,21 +72,33 @@ export async function getUiVariableValues(variable: Variable, settings: Variable
       };
     } else if (isStringVariableValue(variable.valuesByMode[mode])) {
       valuesByMode[mode] = {
-        value: String(variable.valuesByMode[mode]),
+        value: `'${String(variable.valuesByMode[mode])}'`,
         type: UiVariableType.STRING,
       };
     } else if (isNumberVariableValue(variable.valuesByMode[mode])) {
       let value: string;
-      switch (settings.variablesUnit) {
-        case 'rem':
-          value = getCssVariableRemValue(variable.valuesByMode[mode], 16);
-          break;
-        case 'px':
-          value = getCssVariablePxValue(variable.valuesByMode[mode]);
-          break;
-        default:
-          value = String(variable.valuesByMode[mode]);
+
+      // Variable scopes array should not include any of these
+      const nonTransformableScopes= ['OPACITY', 'FONT_WEIGHT', 'LINE_HEIGHT'];
+      const shouldTransform = !nonTransformableScopes.some(scope => {
+        return variable.scopes[0].includes(scope);
+      });
+
+      if (!shouldTransform) {
+        value = String(variable.valuesByMode[mode]);
+      } else {
+        switch (settings.variablesUnit) {
+          case 'rem':
+            value = getCssVariableRemValue(variable.valuesByMode[mode], 16);
+            break;
+          case 'px':
+            value = getCssVariablePxValue(variable.valuesByMode[mode]);
+            break;
+          default:
+            value = String(variable.valuesByMode[mode]);
+        }
       }
+      
       valuesByMode[mode] = {
         value,
         type: UiVariableType.NUMBER,
