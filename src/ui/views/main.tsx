@@ -37,17 +37,12 @@ const MainView: React.FunctionComponent = () => {
                 <Tabs.Trigger value="components"><CubeIcon /><CubeFilledIcon className="icon-active" /></Tabs.Trigger>
               </span>
             </Tooltip>
-            <Tooltip content="Foundations" side="right" delayDuration={900} sideOffset={5}>
+            <Tooltip content="Styles" side="right" delayDuration={900} sideOffset={5}>
               <span>
                 <Tabs.Trigger value="foundations"><GridIcon /><GridFilledIcon className="icon-active" /></Tabs.Trigger>
               </span>
             </Tooltip>
-            <Tooltip content={
-              <div>
-                Variables
-                <strong className="keyboard">V</strong>
-              </div>
-            } side="right" delayDuration={900}>
+            <Tooltip content="Variables" side="right" delayDuration={900} sideOffset={5}>
               <span>
                 <Tabs.Trigger value="variables"><VariablesIcon /><VariablesFilledIcon className="icon-active" /></Tabs.Trigger>
               </span>

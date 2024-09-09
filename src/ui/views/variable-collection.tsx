@@ -1,6 +1,5 @@
-import React from "react";
-import { Table, Tabs } from '@radix-ui/themes';
-import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
+import React, { useState } from "react";
+import { Table, Tabs, ContextMenu } from '@radix-ui/themes';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
 import useRpcCall from "../hooks/useRpcCall";
@@ -9,6 +8,7 @@ import VariableTokenPreviewView from "./variable-token-preview";
 import { ReactComponent as HashtagIcon } from '../assets/icons/hashtag.svg';
 import { ReactComponent as ColorsIcon } from '../assets/icons/colors.svg';
 import { ReactComponent as TextIcon } from '../assets/icons/text.svg';
+import { ReactComponent as SearchIcon } from '../assets/icons/search.svg';
 import { isUiVariableAlias, UiVariableAlias, UiVariableType, UiVariableValue } from "../../common/types";
 
 export type IVariableCollectionProps = {
@@ -16,22 +16,57 @@ export type IVariableCollectionProps = {
 };
 
 export const VariableCollection: React.FunctionComponent<IVariableCollectionProps> = ({ id }) => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchVisible, setSearchVisible] = useState(false);
   const collection = useRpcCall(getVariableCollectionFromMain, { collectionId: id }, []);
 
   if (!collection) {
     return <p>Loading...</p>;
   }
   
+  // Only apply filter if search is visible
+  const filteredVariables = searchVisible
+    ? collection.variables.filter(variable =>
+        variable.name.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    : collection.variables;
+
+  const toggleSearch = () => {
+    setSearchVisible(!searchVisible);
+    if (searchVisible) {
+      setSearchTerm(""); // Clear search term when hiding search
+    }
+  };
+
   return (
     <div>
-      <h2><span>Variables</span> / {collection.name}</h2>
+      <h2 className="breadcrumbTitle"><span>Variables</span> / <span>{collection.name}</span></h2>
       <Tabs.Root orientation="horizontal" defaultValue="variables" className="tabs-content">
         <Tabs.List>
           <Tabs.Trigger value="variables"><LayersTwoIcon/>Variables</Tabs.Trigger>
-          <Tabs.Trigger value="options"><SettingsSliderThreeIcon/>Options</Tabs.Trigger>
           <Tabs.Trigger value="code"><BracketsIcon/>Code</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="variables">
+          <div className="searchContainer">
+            <div>
+              {searchVisible && (
+                <div>
+                  <input
+                    type="text"
+                    placeholder="Search variables..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="searchInput"
+                    autoFocus
+                  />
+                  <p className="searchResults">
+                    {filteredVariables.length} variable{filteredVariables.length !== 1 ? 's' : ''} found
+                  </p>
+                </div>
+              )}
+            </div>
+            <SearchIcon onClick={toggleSearch} />
+          </div>
           <Table.Root>
             <Table.Header>
               <Table.Row>
@@ -43,7 +78,7 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
             </Table.Header>
             <Table.Body>
               {(() => {
-                const categorizedVariables = collection.variables.reduce<Record<string, (typeof collection.variables[number] & { displayName: string })[]>>((acc, variable) => {
+                const categorizedVariables = filteredVariables.reduce<Record<string, (typeof filteredVariables[number] & { displayName: string })[]>>((acc, variable) => {
                   const parts = variable.name.split('/');
                   const category = parts.length > 1 ? parts.slice(0, -1).join('/') : 'Uncategorized';
                   const name = parts[parts.length - 1];
@@ -73,30 +108,43 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
                       </Table.Row>
                     )}
                     {variables.map((variable) => (
-                      <Table.Row key={variable.name}>
-                        <Table.Cell>
-                          <div>
-                            <VariableType value={variable.valuesByMode[collection.modes[0].modeId]} />
-                            <p>
-                              {variable.displayName}
-                            </p>
-                          </div>
-                        </Table.Cell>
-                        {collection.modes.map((mode) => (
-                          <Table.Cell key={mode.modeId}>
-                            <VariableValue value={variable.valuesByMode[mode.modeId]} />
-                          </Table.Cell>
-                        ))}
-                      </Table.Row>
+                      <ContextMenu.Root>
+                        <ContextMenu.Trigger>
+                          <Table.Row key={variable.name}>
+                            <Table.Cell>
+                              <div>
+                                <VariableType value={variable.valuesByMode[collection.modes[0].modeId]} />
+                                <p>
+                                  {variable.displayName}
+                                </p>
+                              </div>
+                            </Table.Cell>
+                            {collection.modes.map((mode) => (
+                              <Table.Cell key={mode.modeId}>
+                                <VariableValue value={variable.valuesByMode[mode.modeId]} />
+                              </Table.Cell>
+                            ))}
+                          </Table.Row>
+                        </ContextMenu.Trigger>
+                        <ContextMenu.Content>
+                          <ContextMenu.Item onSelect={() => navigator.clipboard.writeText(variable.name)}>
+                            Copy Variable Name
+                          </ContextMenu.Item>
+                          {collection.modes.map((mode) => (
+                            <ContextMenu.Item 
+                              key={mode.modeId} 
+                              onSelect={() => navigator.clipboard.writeText(JSON.stringify(variable.valuesByMode[mode.modeId]))}>
+                              Copy {mode.name} Value
+                            </ContextMenu.Item>
+                          ))}
+                        </ContextMenu.Content>
+                      </ContextMenu.Root>
                     ))}
                   </React.Fragment>
                 ));
               })()}
             </Table.Body>
           </Table.Root>
-        </Tabs.Content>
-        <Tabs.Content value="options">
-          <p>Options to be added here.</p>
         </Tabs.Content>
         <Tabs.Content value="code" className="code-preview-wrapper">
           <VariableTokenPreviewView id={id} />
