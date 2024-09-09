@@ -108,9 +108,9 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
                       </Table.Row>
                     )}
                     {variables.map((variable) => (
-                      <ContextMenu.Root>
+                      <ContextMenu.Root key={variable.id}>
                         <ContextMenu.Trigger>
-                          <Table.Row key={variable.name}>
+                          <Table.Row>
                             <Table.Cell>
                               <div>
                                 <VariableType value={variable.valuesByMode[collection.modes[0].modeId]} />
