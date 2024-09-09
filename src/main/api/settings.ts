@@ -6,6 +6,10 @@ const debug = setDebug("settings");
 export function defaultUserPluginSettings(): IUserPluginSettings {
   return {
     autoselectComponent: true,
+    useVariableAlias: true,
+    addVariableFallback: false,
+    variablesColorMode: "hex",
+    variablesUnit: "px",
   };
 }
 

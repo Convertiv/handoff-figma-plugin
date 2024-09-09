@@ -1,4 +1,4 @@
-import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias, UiVariableValue } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
 
 const debug = setDebug("variables");
@@ -22,7 +22,7 @@ export async function getVariableCollection(id: string) {
       try {
         return await getUiVariableValues(variableData);
       } catch (error) {
-        console.error(error);
+        debug.error(error);
         throw error;
       }
     }));

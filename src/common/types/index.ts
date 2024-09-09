@@ -62,6 +62,10 @@ export interface ISharedComponentVariant {
 
 export interface IUserPluginSettings {
   autoselectComponent: boolean;
+  useVariableAlias: boolean;
+  addVariableFallback: boolean;
+  variablesColorMode: "hex" | "rgba";
+  variablesUnit: "px" | "rem" | "none";
 }
 
 export interface UiEffectObject {

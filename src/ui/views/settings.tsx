@@ -12,7 +12,6 @@ export const SettingsView: React.FunctionComponent = () => {
   const { userPluginSettings } = usePluginContext();
 
   const settingChangeHandler = (settingKey: keyof IUserPluginSettings, value: string | boolean) => {
-    
     if (typeof value === 'boolean') {
       debug.log('Setting change:', settingKey, value);
       figmaMessages.publish(setUserPluginSettingsFromUi({
