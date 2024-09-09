@@ -79,7 +79,7 @@ export async function getUiVariableValues(variable: Variable, settings: Variable
       let value: string;
 
       // Variable scopes array should not include any of these
-      const nonTransformableScopes= ['OPACITY', 'FONT_WEIGHT', 'LINE_HEIGHT'];
+      const nonTransformableScopes= ['OPACITY', 'FONT_WEIGHT', 'LINE_HEIGHT', 'EFFECT_FLOAT'];
       const shouldTransform = !nonTransformableScopes.some(scope => {
         return variable.scopes[0].includes(scope);
       });
