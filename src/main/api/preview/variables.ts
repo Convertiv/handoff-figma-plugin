@@ -195,7 +195,7 @@ export async function getVariableCollectionCss(id: string) {
       } else {
         // Use value or alias depending on settings
         const alias = variable.valuesByMode[mode];
-        const value = !useVariableAlias ? alias.value : `var(--${cssVariableName(alias.name, 'TODO')})`;
+        const value = !useVariableAlias ? alias.value : `var(${cssVariableName(alias.name, 'TODO')})`;
 
         // TODO: figure out how to handle mixed-mode aliases
         css += `  ${cssVariableName(variable.name, allModes.get(mode))}: ${value};\n`;
