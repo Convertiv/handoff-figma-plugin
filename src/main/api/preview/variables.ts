@@ -222,8 +222,9 @@ export async function getAllVariableCollectionsCss() {
 }
 
 function cssVariableName(name: string, mode: string): string {
+  // Remove square brackets from name
+  name = name.replace(/\[|\]/g, '');
   // Convert spaces or slashes with dashes, lowercase everything
-
   name = name.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
   mode = mode.toLowerCase();
 
