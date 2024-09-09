@@ -147,7 +147,7 @@ export function registerRpcHandlers() {
   });
 
   FigmaRpc.handle(getVariableCollectionFromMain, async ({ collectionId }) => {
-    return await getVariableCollection(collectionId);
+    return await getVariableCollection(collectionId, await getUserPluginSettings());
   });
 
   FigmaRpc.handle(getVariableCollectionCssFromMain, async ({ collectionId }) => {

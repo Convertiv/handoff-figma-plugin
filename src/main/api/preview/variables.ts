@@ -1,5 +1,6 @@
-import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias, IUserPluginSettings } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
+import { getUserPluginSettings } from "../settings";
 
 const debug = setDebug("variables");
 
@@ -14,13 +15,14 @@ export async function getVariableCollections(): Promise<UiVariableCollectionsLis
   });
 }
 
-export async function getVariableCollection(id: string) {
+export async function getVariableCollection(id: string, settings: VariableSettings) {
+
   const collection = await figma.variables.getVariableCollectionByIdAsync(id);
   if (collection) {
     const variables: UiVariable[] = await Promise.all(collection.variableIds.map(async (variable) => {
       const variableData = await figma.variables.getVariableByIdAsync(variable);
       try {
-        return await getUiVariableValues(variableData);
+        return await getUiVariableValues(variableData, settings);
       } catch (error) {
         debug.error(error);
         throw error;
@@ -39,23 +41,25 @@ export async function getVariableCollection(id: string) {
   }
 }
 
-export async function getUiVariableValues(variable: Variable): Promise<UiVariable> {
+export type VariableSettings = Pick<IUserPluginSettings, 'useVariableAlias' | 'addVariableFallback' | 'variablesColorMode' | 'variablesUnit'>;
+
+export async function getUiVariableValues(variable: Variable, settings: VariableSettings): Promise<UiVariable> {
   let valuesByMode: UiVariableValuesByMode = {};
 
   for (const mode in variable.valuesByMode) {
     if (isRGBAVariableValue(variable.valuesByMode[mode])) {
       valuesByMode[mode] = {
-        value: getCssRGBAValue(variable.valuesByMode[mode]),
+        value: settings.variablesColorMode === 'hex' ? getCssRGBAHexValue(variable.valuesByMode[mode]) : getCssRGBAValue(variable.valuesByMode[mode]),
         type: UiVariableType.COLOR,
       };
     } else if (isRGBVariableValue(variable.valuesByMode[mode])) {
       valuesByMode[mode] = {
-        value: getCssRGBValue(variable.valuesByMode[mode]),
+        value: settings.variablesColorMode === 'hex' ? getCssRGBHexValue(variable.valuesByMode[mode]) : getCssRGBValue(variable.valuesByMode[mode]),
         type: UiVariableType.COLOR
       };
     } else if (isVariableAlias(variable.valuesByMode[mode])) {
       const aliasedVariable = await figma.variables.getVariableByIdAsync(variable.valuesByMode[mode].id);
-      const aliasedUiVariable = await getUiVariableValues(aliasedVariable);
+      const aliasedUiVariable = await getUiVariableValues(aliasedVariable, settings);
       const alias = {
         id: aliasedUiVariable.id,
         name: aliasedUiVariable.name,
@@ -72,8 +76,19 @@ export async function getUiVariableValues(variable: Variable): Promise<UiVariabl
         type: UiVariableType.STRING,
       };
     } else if (isNumberVariableValue(variable.valuesByMode[mode])) {
+      let value: string;
+      switch (settings.variablesUnit) {
+        case 'rem':
+          value = getCssVariableRemValue(variable.valuesByMode[mode], 16);
+          break;
+        case 'px':
+          value = getCssVariablePxValue(variable.valuesByMode[mode]);
+          break;
+        default:
+          value = String(variable.valuesByMode[mode]);
+      }
       valuesByMode[mode] = {
-        value: String(variable.valuesByMode[mode]),
+        value,
         type: UiVariableType.NUMBER,
       };
     } else if (isBooleanVariableValue(variable.valuesByMode[mode])) {
@@ -94,7 +109,7 @@ export async function getUiVariableValues(variable: Variable): Promise<UiVariabl
 }
 
 // Return CSS HEX (e.g. #AARRGGBB) value from RGBA object
-function getCssRGBAValue(value: RGBA): string {
+function getCssRGBAHexValue(value: RGBA): string {
   const r = Math.round(value.r * 255).toString(16).padStart(2, '0');
   const g = Math.round(value.g * 255).toString(16).padStart(2, '0');
   const b = Math.round(value.b * 255).toString(16).padStart(2, '0');
@@ -102,15 +117,48 @@ function getCssRGBAValue(value: RGBA): string {
   return `#${r}${g}${b}${a}`;
 }
 
-function getCssRGBValue(value: RGB): string {
+function getCssRGBAValue(value: RGBA): string {
+  // Round to two decimal places
+  const r = Math.round(value.r * 100) / 100;
+  const g = Math.round(value.g * 100) / 100;
+  const b = Math.round(value.b * 100) / 100;
+  const a = Math.round(value.a * 100) / 100;
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+}
+
+function getCssRGBHexValue(value: RGB): string {
   const r = Math.round(value.r * 255).toString(16).padStart(2, '0');
   const g = Math.round(value.g * 255).toString(16).padStart(2, '0');
   const b = Math.round(value.b * 255).toString(16).padStart(2, '0');
   return `#${r}${g}${b}`;
 }
 
+function getCssRGBValue(value: RGB): string {
+  // Round to two decimal places
+  const r = Math.round(value.r * 100) / 100;
+  const g = Math.round(value.g * 100) / 100;
+  const b = Math.round(value.b * 100) / 100;
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function getCssVariableRemValue(value: number, base: number): string {
+  // Round to two decimal places
+  const rem = Math.round(value / base * 100) / 100;
+  return `${rem}rem`;
+}
+
+function getCssVariablePxValue(value: number): string {
+  return `${value}px`;
+}
+
 export async function getVariableCollectionCss(id: string) {
   const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  const userSettings = await getUserPluginSettings();
+  const useVariableAlias = userSettings.useVariableAlias ?? true;
+  const addVariableFallback = userSettings.addVariableFallback ?? false;
+  const variablesColorMode = userSettings.variablesColorMode ?? 'hex';
+  const variablesUnit = userSettings.variablesUnit ?? 'px';
+
   const allModes = new Map<string, string>();
   for (const collection of collections) {
     for (const mode of collection.modes) {
@@ -120,15 +168,23 @@ export async function getVariableCollectionCss(id: string) {
   let css: string = '\n /* Variables */ \n';
   css += ':root { \n';
 
-  const collection = await getVariableCollection(id);
+  const collection = await getVariableCollection(id, {
+    useVariableAlias,
+    addVariableFallback,
+    variablesColorMode,
+    variablesUnit,
+  });
   for (const variable of collection.variables) {
     for (const mode in variable.valuesByMode) {
       if (!isUiVariableAlias(variable.valuesByMode[mode])) {
         css += `  ${cssVariableName(variable.name, allModes.get(mode))}: ${variable.valuesByMode[mode].value};\n`;
       } else {
+        // Use value or alias depending on settings
         const alias = variable.valuesByMode[mode];
+        const value = !useVariableAlias ? alias.value : `var(--${cssVariableName(alias.name, 'TODO')})`;
+
         // TODO: figure out how to handle mixed-mode aliases
-        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: var(${cssVariableName(alias.name, 'TODO')});\n`;
+        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: ${value};\n`;
       }
     }
   };
