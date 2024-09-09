@@ -177,8 +177,6 @@ export async function getVariableCollectionCss(id: string) {
       allModes.set(mode.modeId, mode.name);
     }
   }
-  let css: string = '\n /* Variables */ \n';
-  css += ':root { \n';
 
   const collection = await getVariableCollection(id, {
     useVariableAlias,
@@ -186,6 +184,10 @@ export async function getVariableCollectionCss(id: string) {
     variablesColorMode,
     variablesUnit,
   });
+
+  let css: string = `/* ${collection.name} Variables */ \n`;
+  css += ':root { \n';
+
   for (const variable of collection.variables) {
     for (const mode in variable.valuesByMode) {
       if (!isUiVariableAlias(variable.valuesByMode[mode])) {
@@ -201,7 +203,7 @@ export async function getVariableCollectionCss(id: string) {
     }
   };
 
-  css += '}\n';
+  css += '}';
 
   return {
     css,
