@@ -1,4 +1,4 @@
-import { GroupedStyles, IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, StartupLoadProgress, TokenNameSegments, UiBaseNode, UiColorObject, UiEffectObject, UiTypographyObject, UiVariable, UiVariableCollection, UiVariableCollectionsList, VariantGroupProperties } from "../types";
+import { GroupedStyles, IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, StartupLoadProgress, TokenNameSegments, UiBaseNode, UiColorObject, UiEffectObject, UiTypographyObject, UiVariableCollection, UiVariableCollectionsList, VariantGroupProperties } from "../types";
 import { createFigmaMessageDefinition } from "./bus";
 import { createFigmaRpcDefinition } from "./rpc";
 
