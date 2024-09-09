@@ -17,15 +17,13 @@ export const VariableSettingsView: React.FunctionComponent = () => {
   const addVariableFallback = userPluginSettings.addVariableFallback ?? false;
 
   const settingChangeHandler = (settingKey: keyof IUserPluginSettings, value: string | boolean) => {
-    if (typeof value === 'boolean') {
-      debug.log('Setting change:', settingKey, value);
-      figmaMessages.publish(setUserPluginSettingsFromUi({
-        ...userPluginSettings,
-        [settingKey]: value,
-      }));
-    }
+    debug.log('Setting change:', settingKey, value);
+    figmaMessages.publish(setUserPluginSettingsFromUi({
+      ...userPluginSettings,
+      [settingKey]: value,
+    }));
   }
-  
+
   const previewCode = `:root {
 /* Typography unit preview*/
 --heading-1-font-size: ${unit === 'rem' ? 24 / 16 : 24}${unit === 'none' ? '' : unit};
