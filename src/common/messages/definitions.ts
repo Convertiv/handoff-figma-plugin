@@ -38,3 +38,4 @@ export const getEffectsTokenPreviewFromMain = createFigmaRpcDefinition<null, { t
 export const getVariableCollectionsFromMain = createFigmaRpcDefinition<null, UiVariableCollectionsList>("GET_VARIABLE_COLLECTIONS");
 export const getVariableCollectionFromMain = createFigmaRpcDefinition<{ collectionId: string }, UiVariableCollection>("GET_VARIABLE_COLLECTION");
 export const getVariableCollectionCssFromMain = createFigmaRpcDefinition<{ collectionId: string }, { css: string }>("GET_VARIABLE_COLLECTION_CSS");
+export const getAllVariableCollectionsCssFromMain = createFigmaRpcDefinition<null, { css: string }>("GET_ALL_VARIABLE_COLLECTIONS_CSS");

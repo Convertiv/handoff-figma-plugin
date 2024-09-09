@@ -7,6 +7,7 @@ import { UiVariableCollection } from '../../common/types';
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as VariablesIcon } from '../assets/icons/variables.svg';
 import { VariableSettingsView } from './variable-settings';
+import { AllVariableCollections } from './all-variable-collections';
 
 export const FoundationsView: React.FunctionComponent = () => {
   const variableCollections = useRpcCall(getVariableCollectionsFromMain, null, []);
@@ -37,6 +38,9 @@ export const FoundationsView: React.FunctionComponent = () => {
         ))}
         <Tabs.Content value="options">
           <VariableSettingsView />
+        </Tabs.Content>
+        <Tabs.Content value="all">
+          <AllVariableCollections />
         </Tabs.Content>
       </div>
     </Tabs.Root>

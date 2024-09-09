@@ -210,6 +210,17 @@ export async function getVariableCollectionCss(id: string) {
   };
 }
 
+export async function getAllVariableCollectionsCss() {
+  const collections = await getVariableCollections();
+  const css = await Promise.all(collections.map(async (collection) => {
+    return await getVariableCollectionCss(collection.id);
+  }));
+
+  return {
+    css: css.map((c) => c.css).join('\n\n'),
+  };
+}
+
 function cssVariableName(name: string, mode: string): string {
   // Convert spaces or slashes with dashes, lowercase everything
 

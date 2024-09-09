@@ -1,15 +1,26 @@
 import React from "react";
 import useRpcCall from "../hooks/useRpcCall";
-import { getVariableCollectionCssFromMain } from "../../common/messages/definitions";
+import { getAllVariableCollectionsCssFromMain, getVariableCollectionCssFromMain } from "../../common/messages/definitions";
 import { ClipboardIcon } from '@radix-ui/react-icons';
 import { CodeBlock } from "../components/codeblock";
 
 export interface IVariableTokenPreviewViewProps {
-  id: string;
+  id?: string;
+  all?: boolean;
 };
+  
+export const VariableTokenPreviewView: React.FunctionComponent<IVariableTokenPreviewViewProps> = ({ id, all }) => {
+  let response: { css: string } | null = null;
 
-export const VariableTokenPreviewView: React.FunctionComponent<IVariableTokenPreviewViewProps> = ({ id }) => {
-  const response = useRpcCall(getVariableCollectionCssFromMain, { collectionId: id }, []);
+  if (!id && !all) {
+    throw new Error("Either id or all flag must be provided");
+  }
+
+  if (all) {
+    response = useRpcCall(getAllVariableCollectionsCssFromMain, null, []);
+  } else {
+    response = useRpcCall(getVariableCollectionCssFromMain, { collectionId: id }, []);
+  }
 
   return (
     <div>

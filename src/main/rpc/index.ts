@@ -19,6 +19,7 @@ import {
   getVariableCollectionsFromMain,
   getVariableCollectionFromMain,
   getVariableCollectionCssFromMain,
+  getAllVariableCollectionsCssFromMain,
 } from "../../common/messages/definitions";
 import { UiBaseNode } from "../../common/types";
 import { getHandoffMetadata, getVariantNames } from "../api/metadata";
@@ -30,7 +31,7 @@ import { isComponentSet } from "../../common/types/node-guards";
 import { getUserPluginSettings } from "../api/settings";
 import { getCurrentPageSelection } from "../api/figma";
 import { getColorFoundations, getEffectFoundations, getTypographyFoundations, groupStyles } from "../api/preview/foundations";
-import { getVariableCollection, getVariableCollectionCss, getVariableCollections } from "../api/preview/variables";
+import { getAllVariableCollectionsCss, getVariableCollection, getVariableCollectionCss, getVariableCollections } from "../api/preview/variables";
 
 const debug = setDebug("rpc");
 
@@ -152,5 +153,9 @@ export function registerRpcHandlers() {
 
   FigmaRpc.handle(getVariableCollectionCssFromMain, async ({ collectionId }) => {
     return await getVariableCollectionCss(collectionId);
+  });
+
+  FigmaRpc.handle(getAllVariableCollectionsCssFromMain, async () => {
+    return await getAllVariableCollectionsCss();
   });
 }
