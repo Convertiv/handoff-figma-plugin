@@ -1,12 +1,13 @@
 import React, { useState } from "react";
-import { Table, Tabs, ContextMenu } from '@radix-ui/themes';
+import { Table, Tabs, ContextMenu, Select, Tooltip } from '@radix-ui/themes';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
 import useRpcCall from "../hooks/useRpcCall";
 import { getVariableCollectionFromMain } from "../../common/messages/definitions";
 import VariableTokenPreviewView from "./variable-token-preview";
-import { ReactComponent as HashtagIcon } from '../assets/icons/hashtag.svg';
+import { ReactComponent as BooleanIcon } from '../assets/icons/boolean.svg';
 import { ReactComponent as ColorsIcon } from '../assets/icons/colors.svg';
+import { ReactComponent as HashtagIcon } from '../assets/icons/hashtag.svg';
 import { ReactComponent as TextIcon } from '../assets/icons/text.svg';
 import { ReactComponent as SearchIcon } from '../assets/icons/search.svg';
 import { isUiVariableAlias, UiVariableAlias, UiVariableType, UiVariableValue } from "../../common/types";
@@ -18,6 +19,7 @@ export type IVariableCollectionProps = {
 export const VariableCollection: React.FunctionComponent<IVariableCollectionProps> = ({ id }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchVisible, setSearchVisible] = useState(false);
+  const [selectedType, setSelectedType] = useState<UiVariableType | 'all'>('all');
   const collection = useRpcCall(getVariableCollectionFromMain, { collectionId: id }, []);
 
   if (!collection) {
@@ -25,9 +27,10 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
   }
   
   // Only apply filter if search is visible
-  const filteredVariables = searchVisible
+  const filteredVariables = searchVisible || selectedType !== 'all'
     ? collection.variables.filter(variable =>
-        variable.name.toLowerCase().includes(searchTerm.toLowerCase())
+        (searchVisible ? variable.name.toLowerCase().includes(searchTerm.toLowerCase()) : true) &&
+        (selectedType !== 'all' ? getVariableType(variable.valuesByMode[collection.modes[0].modeId]) === selectedType : true)
       )
     : collection.variables;
 
@@ -47,25 +50,39 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
           <Tabs.Trigger value="code"><BracketsIcon/>Code</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="variables">
-          <div className="searchContainer">
-            <div>
-              {searchVisible && (
-                <div>
-                  <input
-                    type="text"
-                    placeholder="Search variables..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="searchInput"
-                    autoFocus
-                  />
-                  <p className="searchResults">
-                    {filteredVariables.length} variable{filteredVariables.length !== 1 ? 's' : ''} found
-                  </p>
-                </div>
-              )}
+          <div className="filterContainer">
+            <div className="searchContainer">
+              <div>
+                {searchVisible && (
+                  <div>
+                    <input
+                      type="text"
+                      placeholder="Search variables..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="searchInput"
+                      autoFocus
+                    />
+                    <p className="searchResults">
+                      {filteredVariables.length} variable{filteredVariables.length !== 1 ? 's' : ''} found
+                    </p>
+                  </div>
+                )}
+              </div>
+              <a href="#" onClick={toggleSearch} className='searchTrigger'>
+                <SearchIcon />
+              </a>
             </div>
-            <SearchIcon onClick={toggleSearch} />
+            <Select.Root value={selectedType} onValueChange={(value) => setSelectedType(value as UiVariableType | 'all')}>
+              <Select.Trigger />
+              <Select.Content>
+                <Select.Item value="all">All Types</Select.Item>
+                <Select.Item value={UiVariableType.COLOR}>Color</Select.Item>
+                <Select.Item value={UiVariableType.BOOLEAN}>Boolean</Select.Item>
+                <Select.Item value={UiVariableType.NUMBER}>Number</Select.Item>
+                <Select.Item value={UiVariableType.STRING}>String</Select.Item>
+              </Select.Content>
+            </Select.Root>
           </div>
           <Table.Root>
             <Table.Header>
@@ -174,7 +191,13 @@ const VariableValue: React.FunctionComponent<IVariableValueProps> = ({ value }) 
         throw new Error(`Unknown variable ${value}`);
     }
   } else {
-    return <div className="aliasPreview"><p>{value.name}</p></div>
+    return (
+      <Tooltip content={value.value} side="bottom">
+        <div className="aliasPreview">
+          <p>{value.name}</p>
+        </div>
+      </Tooltip>
+    );
   }
 }
 
@@ -186,7 +209,7 @@ const VariableType: React.FunctionComponent<IVariableValueProps> = ({ value }) =
       case UiVariableType.COLOR:
         return <ColorsIcon />;
       case UiVariableType.BOOLEAN:
-        return <HashtagIcon />;
+        return <BooleanIcon />;
       case UiVariableType.NUMBER:
         return <HashtagIcon />;
       case UiVariableType.STRING:
@@ -195,4 +218,11 @@ const VariableType: React.FunctionComponent<IVariableValueProps> = ({ value }) =
         throw new Error(`Unknown variable type.`);
     }
   }
+}
+
+function getVariableType(value: UiVariableValue | UiVariableAlias): UiVariableType | 'alias' {
+  if (isUiVariableAlias(value)) {
+    return 'alias';
+  }
+  return value.type;
 }
