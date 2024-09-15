@@ -1,4 +1,4 @@
-import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias, IUserPluginSettings } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias, IUserPluginSettings, UiVariableAlias } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
 import { getUserPluginSettings } from "../settings";
 
@@ -186,24 +186,31 @@ export async function getVariableCollectionCss(id: string) {
   });
 
   let css: string = `/* ${collection.name} Variables */ \n`;
-  css += ':root { \n';
 
-  for (const variable of collection.variables) {
-    for (const mode in variable.valuesByMode) {
-      if (!isUiVariableAlias(variable.valuesByMode[mode])) {
-        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: ${variable.valuesByMode[mode].value};\n`;
+
+  for (const mode of collection.modes) {
+    if (collection.modes.length > 1) {
+      css += `[data-mode="${mode.name}"] { \n`;
+    } else {
+      css += `:root { \n`;
+    }
+
+    for (const variable of collection.variables) {
+      const modeValue = variable.valuesByMode[mode.modeId];
+      if (!isUiVariableAlias(modeValue)) {
+        css += `  ${cssVariableName(variable.name)}: ${modeValue.value};\n`;
       } else {
         // Use value or alias depending on settings
-        const alias = variable.valuesByMode[mode];
-        const value = !useVariableAlias ? alias.value : `var(${cssVariableName(alias.name, 'TODO')}${addVariableFallback ? `, ${alias.value}` : ''})`;
+        const value = !useVariableAlias ? modeValue.value : `var(${cssVariableName(modeValue.name)}${addVariableFallback ? `, ${modeValue.value}` : ''})`;
 
         // TODO: figure out how to handle mixed-mode aliases
-        css += `  ${cssVariableName(variable.name, allModes.get(mode))}: ${value};\n`;
+        css += `  ${cssVariableName(variable.name)}: ${value};\n`;
       }
     }
+
+    css += '}\n\n';
   };
 
-  css += '}';
 
   return {
     css,
@@ -221,12 +228,11 @@ export async function getAllVariableCollectionsCss() {
   };
 }
 
-function cssVariableName(name: string, mode: string): string {
+function cssVariableName(name: string): string {
   // Remove square brackets from name
   name = name.replace(/\[|\]/g, '');
   // Convert spaces or slashes with dashes, lowercase everything
   name = name.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-  mode = mode.toLowerCase();
 
-  return `--${name}-${mode}`;
+  return `--${name}`;
 }
