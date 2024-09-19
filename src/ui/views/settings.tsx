@@ -5,6 +5,7 @@ import { setDebug } from '../../common/utilities';
 import figmaMessages from '../../common/messages/bus';
 import { setUserPluginSettingsFromUi } from '../../common/messages/definitions';
 import { IUserPluginSettings } from '../../common/types';
+import { SettingsIntegration } from './settings-integration';
 
 const debug = setDebug('settings');
 
@@ -12,13 +13,14 @@ export const SettingsView: React.FunctionComponent = () => {
   const { userPluginSettings } = usePluginContext();
 
   const settingChangeHandler = (settingKey: keyof IUserPluginSettings, value: string | boolean) => {
-
-    if (typeof value === 'boolean') {
+    if (typeof value === 'boolean' || typeof value === 'string') {
       debug.log('Setting change:', settingKey, value);
-      figmaMessages.publish(setUserPluginSettingsFromUi({
-        ...userPluginSettings,
-        [settingKey]: value,
-      }));
+      figmaMessages.publish(
+        setUserPluginSettingsFromUi({
+          ...userPluginSettings,
+          [settingKey]: typeof value === 'boolean' ? value : value,
+        })
+      );
     }
   };
 
@@ -52,6 +54,18 @@ export const SettingsView: React.FunctionComponent = () => {
               </DataList.Value>
             </DataList.Item>
           </DataList.Root>
+        )}
+        {userPluginSettings && userPluginSettings.useExperimentalFeatures && (
+          <SettingsIntegration
+            value={userPluginSettings.integrations}
+            onSave={(value) => {
+              try {
+                settingChangeHandler('integrations', value);
+              } catch (error) {
+                console.error('Error processing base64 string:', error);
+              }
+            }}
+          />
         )}
       </div>
     </div>

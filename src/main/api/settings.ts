@@ -7,6 +7,7 @@ export function defaultUserPluginSettings(): IUserPluginSettings {
   return {
     autoselectComponent: true,
     useExperimentalFeatures: false,
+    integrations: '',
   };
 }
 

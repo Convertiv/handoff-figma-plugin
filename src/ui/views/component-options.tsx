@@ -7,11 +7,10 @@ import { IHandoffComponentNode, ISharedComponentVariant, VariantDefaults, Varian
 import useRpcCall from "../hooks/useRpcCall";
 import { getAllTokenNameSegmentsFromMain, getVariantNodes } from "../../common/messages/definitions";
 import { ButtonWithConfirmation } from "../components/button-with-confirmation";
-import { getKeyOfValue, valuesMatch, slugify } from "../utils";
+import { getKeyOfValue, valuesMatch } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
-import { ComponentDefaults } from "./component-defaults";
-import { ComponentReplaceRules } from "./component-replace-rules";
 import { ComponentSharedVariants } from "./component-shared-variants";
+import { ComponentIntegration } from "./component-integration";
 
 export interface IComponentOptionsViewProps {
   component: IHandoffComponentNode;
@@ -22,6 +21,7 @@ export interface IComponentOptionsViewProps {
   componentReplaceRulesUpdateHandler: (replacements: VariantReplacements) => void;
   componentSharedVariantsUpdateHandler: (sharedVariants: ISharedComponentVariant[]) => void;
   componentResetHandler: () => void;
+  componentIntegrationHandler: (recipeId: string) => { success: boolean; message?: string };
   componentRemoveHandler: () => void;
 };
 
@@ -31,9 +31,9 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   componentNameUpdateHandler,
   componentCssRootClassUpdateHandler,
   componentDefaultsUpdateHandler,
-  componentReplaceRulesUpdateHandler,
   componentSharedVariantsUpdateHandler,
   componentResetHandler,
+  componentIntegrationHandler,
   componentRemoveHandler,
 }) => {
   const availableTokenNames = useRpcCall(getAllTokenNameSegmentsFromMain, component.variantGroupProperties, [component]);
@@ -43,14 +43,8 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   const [defaults, setDefaults] = React.useState(component.metadata.defaults);
   const [replaceRules, setReplaceRules] = React.useState(component.metadata.replacements ?? []);
   const [sharedVariants, setSharedVariants] = React.useState(component.metadata.sharedVariants);
+  const [integration, setIntegration] = React.useState(component.metadata.integration);
   const { userPluginSettings } = usePluginContext();
-
-  const updateVariantPropertyDefaultValue = React.useCallback(
-    (variantProperty: string, defaultValue: string) => {
-      setDefaults({ ...defaults, [variantProperty]: defaultValue });
-    },
-    [component]
-  );
 
   const getAvailableVariantProperties = React.useCallback(() => {
     return component.variantGroupProperties;
@@ -96,10 +90,30 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
     !valuesMatch(metadata.defaults, defaults) && setDefaults(metadata.defaults);
     !valuesMatch(metadata.replacements, replaceRules) && setReplaceRules(metadata.replacements ?? []);
     !valuesMatch(metadata.sharedVariants, sharedVariants) && setSharedVariants(metadata.sharedVariants);
+    !valuesMatch(metadata.integration, integration) && setIntegration(metadata.integration);
   }, [component.metadata]);
+
+  const useExperimentalFeatures = React.useMemo(() => userPluginSettings.useExperimentalFeatures, [userPluginSettings]);
+  const useIntegrationRecipes = React.useMemo(
+    () => userPluginSettings.useExperimentalFeatures && !!userPluginSettings.integrations,
+    [userPluginSettings]
+  );
 
   return (
     <>
+      {useIntegrationRecipes && (
+        <div className="option-row">
+          <div>
+            <h5>
+              Integration <Badge.Lab />
+            </h5>
+            <p style={{ marginBottom: '14' }}>Easily prepare the component for integration by selecting any supported integration recipe.</p>
+          </div>
+          <div>
+            <ComponentIntegration value={integration} componentIntegrationHandler={componentIntegrationHandler} key={getKeyOfValue(integration)} />
+          </div>
+        </div>
+      )}
       {component.metadata.parts.length > 0 && availableTokenNames && (
         <TokenStructuresList
           tokensNameList={component.metadata.tokenNameSegments ?? []}
@@ -161,76 +175,8 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           </Form.Root>
         </div>
       </div>
-      {userPluginSettings.useExperimentalFeatures && (
+      {useExperimentalFeatures && (
         <>
-          <div className="option-row">
-            <div>
-              <h5>
-                Root CSS Selector <Badge.Lab />
-              </h5>
-              <p style={{ marginBottom: '14' }}>Class selector that contains the generated CSS variables.</p>
-            </div>
-            <div>
-              <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
-                <Form.Field className="FormField" name="cssRootClass" style={{ marginBottom: '12' }}>
-                  <Form.Label className="FormLabel">Value</Form.Label>
-                  <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$">
-                    <input
-                      className="Input"
-                      placeholder={slugify(componentName)}
-                      value={componentCssRootClass}
-                      required
-                      onChange={(e) => setComponentCssRootClass(e.target.value)}
-                    />
-                  </Form.Control>
-                  <Form.Message className="FormMessage" match="tooShort">
-                    Must be longer than 2 characters.
-                  </Form.Message>
-                  <Form.Message className="FormMessage" match="tooLong">
-                    Must be shorter than 24 characters.
-                  </Form.Message>
-                  <Form.Message className="FormMessage" match="patternMismatch">
-                    Must contain only alphanumeric characters.
-                  </Form.Message>
-                </Form.Field>
-              </Form.Root>
-            </div>
-          </div>
-          <div className="option-row">
-            <div>
-              <h5>
-                Defaults <Badge.Lab />
-              </h5>
-              <p style={{ marginBottom: '14' }}>Specify default values for Figma variant properties to omit them from generated token names.</p>
-            </div>
-            <div>
-              {getAvailableVariantProperties() && (
-                <ComponentDefaults
-                  defaults={defaults}
-                  availableVariantProperties={getAvailableVariantProperties()}
-                  onDefaultUpdate={(variantProperty, defaultValue) => {
-                    updateVariantPropertyDefaultValue(variantProperty, defaultValue);
-                  }}
-                />
-              )}
-            </div>
-          </div>
-          <div className="option-row">
-            <div>
-              <h5>
-                Replace rules <Badge.Lab />
-              </h5>
-              <p style={{ marginBottom: '14' }}>Replace variant property values with custom ones.</p>
-            </div>
-            <div>
-              <ComponentReplaceRules
-                key={getKeyOfValue(replaceRules)}
-                replaceRules={replaceRules}
-                availableVariantProperties={getAvailableVariantProperties()}
-                replaceRulesUpdateHandler={componentReplaceRulesUpdateHandler}
-              />
-            </div>
-          </div>
           {variantNodes && (
             <div className="option-row">
               <div>

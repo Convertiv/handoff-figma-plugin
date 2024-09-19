@@ -30,12 +30,13 @@ export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement>
   startRenamingPartHandler: (part: IComponentPart) => void;
   stopRenamingPartHandler: () => void;
   partNameValidator: (name: string) => boolean;
+  isExportItemAllowed?: (exportItem: string) => boolean;
 };
 
 export const PartListItem: React.FunctionComponent<IPartListItemProps> = forwardRef<
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
->(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler, stopRenamingPartHandler, partNameValidator, isRenaming, assignableDefinitions }, forwardedRef) => {
+>(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler, stopRenamingPartHandler, partNameValidator, isRenaming, assignableDefinitions, isExportItemAllowed }, forwardedRef) => {
   const { isReady, partNodes, definitions, partType, PartIcon } = usePart(part, componentId);
   const { selection, userPluginSettings } = usePluginContext();
 
@@ -83,10 +84,8 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   const hasMultipleDefinitions = definitions && definitions.length > 1;
 
   const assignable = React.useMemo(() => {
-    return userPluginSettings.useExperimentalFeatures && assignableDefinitions.length > 0
+    return assignableDefinitions.length > 0;
   }, [userPluginSettings, assignableDefinitions]);
-
-  // useEffect(() => {setUpdatedList(def), [definitions])
 
   return (
     <Accordion.Item
@@ -194,6 +193,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                       availableExports={availableExports}
                       partName={part.name}
                       partType={partType}
+                      isExportItemAllowed={isExportItemAllowed}
                       definitionItemUpdateHandler={itemUpdateHandler}
                     />
                   </Tabs.Content>

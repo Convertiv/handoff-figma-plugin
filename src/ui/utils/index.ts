@@ -1,4 +1,4 @@
-import { IHandoffComponentNode } from "../../common/types";
+import { ComponentIntegration, ComponentIntegrationRecipe, ComponentIntegrationRecipePart, IHandoffComponentNode } from "../../common/types";
 
 /**
  * Remove special characters and spaces from a string
@@ -78,6 +78,46 @@ export const removeItemAtIndex = <T>(list: T[], index: number): T[] => [...list.
  * @returns A dictionary (Record<string, string>) where each key-value pair is formed from the items in the list.
  */
 export const listToRecord = <T>(list: T[]): Record<string, T> => list.reduce((acc, item) => ({ ...acc, [item.toString()]: item }), {});
+
+/**
+ * Flattens a nested object of type Record<string, Record<string, string>> to an array of tuples [string, string, string].
+ * Each tuple contains the key of the main record, the key of the child record, and the value of the child record.
+ *
+ * @param input - The nested object to flatten.
+ * @returns An array of tuples where each tuple is [mainRecordKey, childRecordKey, childRecordValue].
+ */
+export const flattenNestedStringRecord = (input: Record<string, Record<string, string>>): [string, string, string][] => {
+  const result: [string, string, string][] = [];
+
+  // Iterate through each key in the main record
+  for (const mainKey in input) {
+      if (input.hasOwnProperty(mainKey)) {
+          const childRecord = input[mainKey];
+
+          // Iterate through each key in the child record
+          for (const childKey in childRecord) {
+              if (childRecord.hasOwnProperty(childKey)) {
+                  const value = childRecord[childKey];
+                  result.push([mainKey, childKey, value]);
+              }
+          }
+      }
+  }
+
+  return result;
+}
+
+/**
+ * Checks if the first array contains all items from the second array.
+ *
+ * @template T The type of elements in the arrays.
+ * @param {T[]} arr1 The array to be checked for containing all elements of `arr2`.
+ * @param {T[]} arr2 The array whose elements need to be checked against `arr1`.
+ * @returns {boolean} `true` if `arr1` contains all elements of `arr2`, otherwise `false`.
+ */
+export const arrayContainsArray = <T>(arr1: T[], arr2: T[]): boolean => {
+  return arr2.every(item => arr1.includes(item));
+};
 
 /**
  * Checks if two arrays contain the same elements (regardless of order).
@@ -243,3 +283,146 @@ export const getKeyOfValue = (value: any): number => {
 export const generateItemKey = () => {
   return Math.random().toString(36).substring(7);
 }
+
+/**
+ * Finds the first compatible recipe for a given component and integration.
+ *
+ * @param {IHandoffComponentNode | null} component - The Handoff Figma component node to check compatibility for.
+ * @param {ComponentIntegration} integration - The integration containing recipes to check against.
+ * @returns {{ recipe: ComponentIntegrationRecipe; errors: string[] }} The first compatible recipe and a list of compatibility errors.
+ */
+export const findFirstCompatibleRecipe = (
+  component: IHandoffComponentNode | null,
+  integration: ComponentIntegration | null
+): {
+  recipe: ComponentIntegrationRecipe;
+  errors: string[];
+} => {
+  if (!integration) {
+    return {
+      recipe: null,
+      errors: [`Integration was not provided.`],
+    };
+  }
+
+  if (!integration.recipes) {
+    return {
+      recipe: null,
+      errors: [`Selected integration does not contain any recipes.`],
+    };
+  }
+
+  let result: ComponentIntegrationRecipe = null;
+  let errors: string[] = [];
+
+  integration.recipes?.forEach((recipe) => {
+    if (result !== null) {
+      return;
+    }
+
+    const recipeRequiredVariantProps = recipe.require?.variantProps;
+    const recipeRequiredVariantValues = recipe.require?.variantValues;
+
+    const variantGroupProperties = Object.keys(component.variantGroupProperties).map((p) => p.toLowerCase());
+
+    const isCompatible =
+      recipeRequiredVariantProps?.every((prop) => variantGroupProperties.includes(prop.toLowerCase())) ?? true;
+
+    // Validate if variant properties are compatible
+    if (!isCompatible) {
+      errors.push(
+        `This Figma component is not compatible with the "${
+          integration.name
+        }" integration recipe. The following variant properties required by the recipe were not found: ${recipeRequiredVariantProps.join(
+          ', '
+        )}`
+      );
+      return;
+    }
+
+    // Validate if variant property values are compatible
+    if (recipeRequiredVariantValues) {
+      for (const prop in recipeRequiredVariantValues) {
+        const requiredVariantValues = recipeRequiredVariantValues[prop].map((v) => v.toLowerCase());
+
+        if (!requiredVariantValues) {
+          continue;
+        }
+
+        const componentVariantValues = (
+          component.variantGroupProperties[
+            Object.keys(component.variantGroupProperties).find((key) => key.toLowerCase() === prop.toLowerCase())
+          ]?.values ?? []
+        ).map((v) => v.toLowerCase());
+
+        console.log(requiredVariantValues, componentVariantValues);
+
+        if (!arrayContainsArray(componentVariantValues, requiredVariantValues)) {
+          errors.push(
+            `This Figma component is not compatible with the "${
+              integration.name
+            }" integration recipe. The '${prop}' variant property does not have one of the required values: ${requiredVariantValues.join(
+              ', '
+            )}`
+          );
+          return;
+        }
+      }
+    }
+
+    const recipeCssRootClass = recipe.cssRootClass || integration.common?.cssRootClass || '';
+    const recipeParts = recipe.parts || integration.common?.parts || [];
+    const recipeDefaults = recipe.defaults || {};
+    const recipeReplaceRules = recipe.replaceRules || {};
+    const recipeTokenNameSegments = recipe.tokenNameSegments || [];
+
+    result = {
+      ...recipe,
+      cssRootClass: recipeCssRootClass,
+      parts: recipeParts,
+      defaults: recipeDefaults,
+      replaceRules: recipeReplaceRules,
+      tokenNameSegments: recipeTokenNameSegments,
+    };
+  });
+
+  return {
+    recipe: result,
+    errors,
+  };
+};
+
+/**
+ * Finds the first recipe part by name within a given recipe.
+ *
+ * @param {string} name - The name of the recipe part to find.
+ * @param {ComponentIntegrationRecipe | null} recipe - The recipe containing parts to search through.
+ * @returns {ComponentIntegrationRecipePart | null} The first recipe part that matches the name, or null if not found.
+ */
+export const findFirstRecipePartByName = (
+  name: string,
+  recipe: ComponentIntegrationRecipe | null
+): ComponentIntegrationRecipePart => {
+  if (!recipe || !recipe.parts) {
+    return null;
+  }
+
+  const results = recipe.parts
+    ?.map((part: string | ComponentIntegrationRecipePart) => {
+      return typeof part === 'string'
+        ? {
+            name: part,
+            require: [],
+          }
+        : { name: part.name, require: part.require };
+    })
+    .filter((part) => {
+      return part.name === name;
+    });
+
+  if (!results || results.length === 0) {
+    return null;
+  }
+
+  return results[0];
+};
