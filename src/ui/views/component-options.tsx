@@ -7,7 +7,7 @@ import { IHandoffComponentNode, ISharedComponentVariant, VariantDefaults, Varian
 import useRpcCall from "../hooks/useRpcCall";
 import { getAllTokenNameSegmentsFromMain, getVariantNodes } from "../../common/messages/definitions";
 import { ButtonWithConfirmation } from "../components/button-with-confirmation";
-import { getKeyOfValue, valuesMatch } from "../utils";
+import { getKeyOfValue, slugify, valuesMatch } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
 import { ComponentSharedVariants } from "./component-shared-variants";
 import { ComponentIntegration } from "./component-integration";
@@ -107,10 +107,16 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
             <h5>
               Integration <Badge.Lab />
             </h5>
-            <p style={{ marginBottom: '14' }}>Easily prepare the component for integration by selecting any supported integration recipe.</p>
+            <p style={{ marginBottom: '14' }}>
+              Easily prepare the component for integration by selecting any supported integration recipe.
+            </p>
           </div>
           <div>
-            <ComponentIntegration value={integration} componentIntegrationHandler={componentIntegrationHandler} key={getKeyOfValue(integration)} />
+            <ComponentIntegration
+              value={integration}
+              componentIntegrationHandler={componentIntegrationHandler}
+              key={getKeyOfValue(integration)}
+            />
           </div>
         </div>
       )}
@@ -175,6 +181,39 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
           </Form.Root>
         </div>
       </div>
+      <div className="option-row">
+        <div>
+          <h5>
+            Root CSS Selector
+          </h5>
+          <p style={{ marginBottom: '14' }}>Class selector that contains the generated CSS variables.</p>
+        </div>
+        <div>
+          <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
+            <Form.Field className="FormField" name="cssRootClass" style={{ marginBottom: '12' }}>
+              <Form.Label className="FormLabel">Value</Form.Label>
+              <Form.Control asChild minLength={2} maxLength={24} pattern="^[a-zA-Z0-9\s]+$">
+                <input
+                  className="Input"
+                  placeholder={slugify(componentName)}
+                  value={componentCssRootClass}
+                  required
+                  onChange={(e) => setComponentCssRootClass(e.target.value)}
+                />
+              </Form.Control>
+              <Form.Message className="FormMessage" match="tooShort">
+                Must be longer than 2 characters.
+              </Form.Message>
+              <Form.Message className="FormMessage" match="tooLong">
+                Must be shorter than 24 characters.
+              </Form.Message>
+              <Form.Message className="FormMessage" match="patternMismatch">
+                Must contain only alphanumeric characters.
+              </Form.Message>
+            </Form.Field>
+          </Form.Root>
+        </div>
+      </div>
       {useExperimentalFeatures && (
         <>
           {variantNodes && (
@@ -183,7 +222,9 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
                 <h5>
                   Shared Variants <Badge.Lab />
                 </h5>
-                <p style={{ marginBottom: '14' }}>Select nodes representing variants that should be shared across other variant types.</p>
+                <p style={{ marginBottom: '14' }}>
+                  Select nodes representing variants where a common property should be applied across all variant types.
+                </p>
               </div>
               <div>
                 <ComponentSharedVariants
