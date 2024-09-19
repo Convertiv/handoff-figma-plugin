@@ -76,7 +76,7 @@ export const VariableSettingsView: React.FunctionComponent = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '28px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: '1 1 0' }}>
             <label className="rt-SwitchLabel" htmlFor="use-variable-alias" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: '1 1 0' }}>
               Use variable alias
