@@ -84,10 +84,8 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
   const hasMultipleDefinitions = definitions && definitions.length > 1;
 
   const assignable = React.useMemo(() => {
-    return userPluginSettings.useExperimentalFeatures && assignableDefinitions.length > 0
+    return assignableDefinitions.length > 0;
   }, [userPluginSettings, assignableDefinitions]);
-
-  // useEffect(() => {setUpdatedList(def), [definitions])
 
   return (
     <Accordion.Item
