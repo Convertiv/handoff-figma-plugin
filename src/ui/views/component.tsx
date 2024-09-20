@@ -3,14 +3,21 @@ import PartsList from "../components/lists/parts";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
-import { IComponentPart, IHandoffComponentNode } from "../../common/types";
+import {
+  IComponentPart,
+  IHandoffComponentNode,
+  ISharedComponentVariant,
+  ComponentIntegrations,
+} from '../../common/types';
 import { resetHandoffMetadataFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import figmaMessages from "../../common/messages/bus";
 import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 import { ComponentOptionsView } from "./component-options";
-import { generateItemKey, getComponentName } from "../utils";
+import { findFirstCompatibleRecipe, generateItemKey, getComponentName } from "../utils";
+import { usePluginContext } from "../contexts/plugin-context";
+import { isExportable } from "../../main/api/preview/handoff/exporters/utils";
 
 const debug = setDebug(false);
 
@@ -19,7 +26,8 @@ export interface IComponentViewProps {
 }
 
 export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ component }) => {
-  
+  const { userPluginSettings } = usePluginContext();
+
   const tokenNamesUpdateHandler = useCallback((tokenNames: string[]) => {
     debug.log('Token names updated', tokenNames);
     figmaMessages.publish(setHandoffMetadataFromMain({
@@ -32,11 +40,22 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
   }, [component]);
 
   const partsUpdateHandler = useCallback((parts: IComponentPart[]) => {
+    const normalizedParts = parts.map(part => {
+      let exported = [];
+
+      for (const definition of part.definitions) {
+        definition.export = definition.export.filter(e => !exported.includes(e) && isExportable(e));
+        exported = [...exported, ...definition.export];
+      }
+
+      return part;
+    });
+
     figmaMessages.publish(setHandoffMetadataFromMain({
       nodeId: component.id,
       metadata: {
         ...component.metadata,
-        parts,
+        parts: normalizedParts,
       },
     }));
   }, [component]);
@@ -51,11 +70,107 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
     }));
   }, [component]);
 
+  const componentCssRootClassUpdateHandler = useCallback(
+    (cssRootClass?: string) => {
+      figmaMessages.publish(
+        setHandoffMetadataFromMain({
+          nodeId: component.id,
+          metadata: {
+            ...component.metadata,
+            cssRootClass,
+          },
+        })
+      );
+    },
+    [component]
+  );
+
+  const componentSharedVariantsUpdateHandler = useCallback(
+    (sharedVariants: ISharedComponentVariant[]) => {
+      figmaMessages.publish(
+        setHandoffMetadataFromMain({
+          nodeId: component.id,
+          metadata: {
+            ...component.metadata,
+            sharedVariants,
+          },
+        })
+      );
+    },
+    [component]
+  );
+
   const componentResetHandler = useCallback(() => {
     figmaMessages.publish(resetHandoffMetadataFromMain({
       nodeId: component.id,
     }));
   }, [component]);
+
+  const componentIntegrationHandler = useCallback(
+    (integrationName: string): { success: boolean; message?: string } => {
+      try {
+        if (integrationName === '') {
+          figmaMessages.publish(
+            setHandoffMetadataFromMain({
+              nodeId: component.id,
+              metadata: {
+                ...component.metadata,
+                integration: integrationName,
+              },
+            })
+          );
+
+          return { success: true };
+        }
+
+        const integration = (JSON.parse(userPluginSettings.integrations) as ComponentIntegrations).components.filter(
+          (recipe) => recipe.name === integrationName
+        )[0];
+
+        if (!integration) {
+          return {
+            success: false,
+            message: `Unable to load selected component integration: ${integrationName}`,
+          };
+        }
+
+        const result = findFirstCompatibleRecipe(component, integration);
+
+        if (!result || !result.recipe) {
+          return {
+            success: false,
+            message: `Component ${component.id} is not compatible with any of the recipes for ${
+              integration.name
+            }. Details: ${result?.errors.join('; ')}`,
+          };
+        }
+
+        figmaMessages.publish(
+          setHandoffMetadataFromMain({
+            nodeId: component.id,
+            metadata: {
+              ...component.metadata,
+              name: integration.name,
+              cssRootClass: result.recipe.cssRootClass,
+              parts:
+                result.recipe.parts?.map((part) => ({
+                  key: generateItemKey(),
+                  name: typeof part === 'string' ? part : part.name,
+                  definitions: [],
+                })) ?? [],
+              tokenNameSegments: result.recipe.tokenNameSegments,
+              integration: integration.name,
+            },
+          })
+        );
+
+        return { success: true };
+      } catch (error) {
+        return { success: false, message: 'Error processing recipe configuration.' };
+      }
+    },
+    [component]
+  );
 
   const componentRemoveHandler = useCallback(() => {
     figmaMessages.publish(setHandoffMetadataFromMain({
@@ -102,7 +217,10 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
               component={component}
               tokenNamesUpdateHandler={tokenNamesUpdateHandler}
               componentNameUpdateHandler={componentNameUpdateHandler}
+              componentCssRootClassUpdateHandler={componentCssRootClassUpdateHandler}
+              componentSharedVariantsUpdateHandler={componentSharedVariantsUpdateHandler}
               componentResetHandler={componentResetHandler}
+              componentIntegrationHandler={componentIntegrationHandler}
               componentRemoveHandler={componentRemoveHandler}
             />
           </Tabs.Content>
@@ -110,7 +228,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
             <TokenPreviewView component={component} />
           </Tabs.Content>
         </Tabs.Root>
-    </>    
+    </>
   )
 };
 

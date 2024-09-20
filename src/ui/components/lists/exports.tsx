@@ -14,6 +14,7 @@ export interface IExportsListProps {
   partType: PartType;
   availableExports: (definitionIndex: number) => Exportable[];
   definitionItemUpdateHandler: (definition: IExportDefinition, index: number) => void;
+  isExportItemAllowed?: (exportItem: string) => boolean;
 }
 
 export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
@@ -22,6 +23,7 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
   definitionIndex,
   partName,
   partType,
+  isExportItemAllowed,
   definitionItemUpdateHandler,
 }) => {
 
@@ -30,7 +32,7 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
     definitionItemUpdateHandler({
       ...definition,
       export: exports,
-    }, definitionIndex);  
+    }, definitionIndex);
   }, [definition, definitionItemUpdateHandler]);
 
   const isUsed = useCallback((exportable: Exportable) => {
@@ -38,13 +40,20 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
   }, [definition.export]);
 
   const exports = useMemo(() => Exports.filter((value) => {
-    // Filter out the "TYPOGRAPHY" export for anything other than text parts
-    if (partType !== PartType.text) {
-      return value !== 'TYPOGRAPHY';
-    } else {
-      return true;
+    // Filter out all exports that shouldn't be displayed
+    if (!!isExportItemAllowed && !isExportItemAllowed(value)) {
+      return false;
     }
-  }), [partType]);
+
+    // Filter out the "TYPOGRAPHY" export for anything other than text parts
+    // if (partType !== PartType.text) {
+    //   return value !== 'TYPOGRAPHY';
+    // } else {
+    //   return true;
+    // }
+
+    return true;
+  }), [partType, isUsed]);
 
   const { itemToggleHandler, listIterator } = useListController(exports, updateHandler, isUsed);
 
@@ -57,7 +66,7 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
         {listIterator((exportItem, active, index) => (
           <div
             className={classNames([
-              "checkbox-wrapper", 
+              "checkbox-wrapper",
               { 'disabled': isDisabled(exportItem) }
             ])}
             key={index}

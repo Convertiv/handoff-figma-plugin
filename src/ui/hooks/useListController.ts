@@ -1,4 +1,5 @@
 import { ReactElement, useCallback, useMemo, useState } from "react";
+import { valuesMatch } from "../utils";
 
 type ItemState<T> = { item: T, checked: boolean };
 interface ListMap<T> extends Map<number, ItemState<T>> {}
@@ -22,7 +23,7 @@ const mapToList = <T>(map: ListMap<T>, all = false): T[] => {
  * Can be used to manage lists of items with drag and drop, item toggling, and item updating.
  * Uses a map internally to keep track of item ordering regardless of item removal from the output list.
  * All items on the initial list are considered checked by default, which can be overridden by providing a callback.
- * 
+ *
  * @param initialList Initial list of items.
  * @param listUpdateCallback Callback for handling updates using the filtered list.
  * @param isItemChecked Callback for determining weather the item is checked or not.
@@ -47,7 +48,7 @@ export function useListController<T = any>(
   })), [initialList]);
   const [listMap, setListMap] = useState<ListMap<T>>(initialListMap);
   const [list, setList] = useState<T[]>(mapToList(initialListMap));
-  
+
   const updateListFromMap = useCallback((listMap: ListMap<T>) => {
     const newList = mapToList(listMap);
     setList(newList);
@@ -66,13 +67,13 @@ export function useListController<T = any>(
       const index = Array.from(newListMap.values()).findIndex((itemData) => itemData.item === item);
       const itemData = newListMap.get(index);
       newListMap.set(index, { item, checked: !itemData.checked });
-      
+
       const updatedItem = newListMap.get(index);
       updateItem(updatedItem.item, updatedItem.checked, index);
       updateListFromMap(newListMap);
-      
+
       return newListMap;
-    
+
     });
   }, [initialList, updateItem, updateListFromMap]);
 
@@ -96,10 +97,10 @@ export function useListController<T = any>(
         newListMap.set(index, { item, checked: isItemChecked ? isItemChecked(item) : true });
         updatedItem = newListMap.get(index);
       }
-      
+
       updateItem(updatedItem.item, updatedItem.checked, index);
       updateListFromMap(newListMap);
-      
+
       return newListMap;
     });
   }, [initialList, updateItem, updateListFromMap]);
@@ -111,17 +112,17 @@ export function useListController<T = any>(
       let index = 0;
 
       prevListMap.forEach((itemData) => {
-        if (itemData.item !== item) {
+        if (!valuesMatch(itemData.item, item)) {
           newListMap.set(index, itemData);
           index++;
         } else {
           updatedItem = itemData;
         }
       });
-      
+
       updateItem(updatedItem.item, updatedItem.checked, index);
       updateListFromMap(newListMap);
-      
+
       return newListMap;
     });
   }, [initialList, updateItem, updateListFromMap]);
@@ -136,7 +137,7 @@ export function useListController<T = any>(
       const updatedItem = newListMap.get(hoverIndex);
       updateItem(updatedItem.item, updatedItem.checked, hoverIndex);
       updateListFromMap(newListMap);
-      
+
       return newListMap;
     });
   }, [initialList, updateItem, updateListFromMap]);
@@ -152,7 +153,7 @@ export function useListController<T = any>(
       const updatedItem = newListMap.get(index);
       updateItem(updatedItem.item, updatedItem.checked, index);
       updateListFromMap(newListMap);
-      
+
       return newListMap;
     });
   }, [initialList, updateItem, updateListFromMap]);

@@ -1,6 +1,7 @@
 import { FigmaRpc } from "../../common/messages/rpc";
 import {
   getAllTokenNameSegmentsFromMain,
+  getVariantNodes,
   getColorsFromMain,
   getColorsTokenPreviewFromMain,
   getComponentSetsFromMain,
@@ -33,7 +34,7 @@ const debug = setDebug("rpc");
 export function registerRpcHandlers() {
   FigmaRpc.handle(pingMain, (params) => {
     debug.log(params);
-  
+
     return {
       reply: "Pong"
     };
@@ -58,6 +59,20 @@ export function registerRpcHandlers() {
   FigmaRpc.handle(getNodeByPathFromMain, async ({ startNodeId, path }) => {
     const startNode = await getNodeById(startNodeId);
     return getNodeByPath(startNode, path);
+  });
+
+  FigmaRpc.handle(getVariantNodes, async ({ componentSetId }) => {
+    const componentSet = await getNodeById(componentSetId);
+
+    if (!isComponentSet(componentSet)) {
+      return {};
+    }
+
+    return componentSet.children
+      .filter((child) => child.type === 'COMPONENT')
+      .reduce((prev, current) => {
+        return { ...prev, [current.id]: current.name };
+      }, {});
   });
 
   FigmaRpc.handle(getPartNodesFromMain, async ({ componentSetId }) => {

@@ -12,9 +12,9 @@ const debug = setDebug('main.metadata');
 
 /**
  * Generate a namespaced key for plugin metadata on the node.
- * @param nodeId 
- * @param key 
- * @returns 
+ * @param nodeId
+ * @param key
+ * @returns
  */
 export function getMetadataKey(nodeId: string, key: string) {
   return `node_${nodeId}_${key}`;
@@ -23,26 +23,26 @@ export function getMetadataKey(nodeId: string, key: string) {
 export async function setMetadata(nodeId: string, key: string, metadata: object) {
   const metadataKey = getMetadataKey(nodeId, key);
   const node = await getNodeById(nodeId);
-  
+
   if (!node) {
     throw new Error(
       `Unable to set metadata for node ${nodeId} (reason: Node was not found).`
     );
   }
-  
+
   node.setSharedPluginData(config.pluginNamespace, metadataKey, JSON.stringify(metadata));
   debug.log(`Metadata "${key}" set for node ${nodeId}:`, metadata);
 }
 
 export async function getMetadata(node: BaseNode, key: string): Promise<IComponentSetMetadata> {
   const metadataKey = getMetadataKey(node.id, key);
-  
+
   if (!node || !isComponentSet(node)) {
     throw new Error(
       `Unable to get metadata for node ${node.id} (reason: Node was not found, or wasn't a component set).`
     );
   }
-  
+
   const value = node.getSharedPluginData(config.pluginNamespace, metadataKey);
   debug.log(`Metadata "${key}" retrieved for node ${node.id}:`, value);
 
@@ -67,8 +67,8 @@ export function getDefaultHandoffMetadata(): IComponentSetMetadata {
 
 /**
  * Wrapper for getting the variant property names from the variantGroupProperties.
- * @param variantGroupProperties 
- * @returns 
+ * @param variantGroupProperties
+ * @returns
  */
 export function getVariantNames(variantGroupProperties: VariantGroupProperties): VariantPropertyNames {
   return Object.keys(variantGroupProperties);
@@ -89,6 +89,7 @@ export async function getHandoffMetadata(node: ComponentSetNode): Promise<ICompo
 
 export function setHandoffMetadata(nodeId: string, metadata: IComponentSetMetadata): void {
   ComponentsCache.getInstance().updateComponentMetadata(nodeId, metadata);
+  console.log(ComponentsCache.getInstance())
   setMetadata(nodeId, "settings", metadata);
 }
 

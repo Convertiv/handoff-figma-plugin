@@ -92,7 +92,7 @@ const getComponentSetComponentDefinition =  async (componentSet: ComponentSetNod
         sharedComponentVariants: metadata.sharedVariants,
       },
       transformer: {
-        cssRootClass: name === 'button' ? 'btn' : name, // TODO
+        cssRootClass: metadata.cssRootClass || name,
         tokenNameSegments: metadata.tokenNameSegments,
         replace: groupReplaceRules(metadata.replacements),
       },
