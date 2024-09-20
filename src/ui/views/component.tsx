@@ -8,8 +8,6 @@ import {
   IHandoffComponentNode,
   ISharedComponentVariant,
   ComponentIntegrations,
-  VariantDefaults,
-  VariantReplacements,
 } from '../../common/types';
 import { resetHandoffMetadataFromMain, setHandoffMetadataFromMain } from "../../common/messages/definitions";
 import figmaMessages from "../../common/messages/bus";
@@ -17,7 +15,7 @@ import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 import { ComponentOptionsView } from "./component-options";
-import { findFirstCompatibleRecipe, flattenNestedStringRecord, generateItemKey, getComponentName } from "../utils";
+import { findFirstCompatibleRecipe, generateItemKey, getComponentName } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
 import { isExportable } from "../../main/api/preview/handoff/exporters/utils";
 
@@ -80,36 +78,6 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
           metadata: {
             ...component.metadata,
             cssRootClass,
-          },
-        })
-      );
-    },
-    [component]
-  );
-
-  const componentDefaultsUpdateHandler = useCallback(
-    (defaults: VariantDefaults) => {
-      figmaMessages.publish(
-        setHandoffMetadataFromMain({
-          nodeId: component.id,
-          metadata: {
-            ...component.metadata,
-            defaults,
-          },
-        })
-      );
-    },
-    [component]
-  );
-
-  const componentReplaceRulesUpdateHandler = useCallback(
-    (replacements: VariantReplacements) => {
-      figmaMessages.publish(
-        setHandoffMetadataFromMain({
-          nodeId: component.id,
-          metadata: {
-            ...component.metadata,
-            replacements,
           },
         })
       );
@@ -190,9 +158,7 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
                   name: typeof part === 'string' ? part : part.name,
                   definitions: [],
                 })) ?? [],
-              replacements: flattenNestedStringRecord(result.recipe.replaceRules ?? {}),
               tokenNameSegments: result.recipe.tokenNameSegments,
-              defaults: result.recipe.defaults,
               integration: integration.name,
             },
           })
@@ -252,8 +218,6 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
               tokenNamesUpdateHandler={tokenNamesUpdateHandler}
               componentNameUpdateHandler={componentNameUpdateHandler}
               componentCssRootClassUpdateHandler={componentCssRootClassUpdateHandler}
-              componentDefaultsUpdateHandler={componentDefaultsUpdateHandler}
-              componentReplaceRulesUpdateHandler={componentReplaceRulesUpdateHandler}
               componentSharedVariantsUpdateHandler={componentSharedVariantsUpdateHandler}
               componentResetHandler={componentResetHandler}
               componentIntegrationHandler={componentIntegrationHandler}

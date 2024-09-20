@@ -3,7 +3,7 @@ import { ReactComponent as SquareGridIcon } from '../assets/icons/square-grid.sv
 import * as Form from '@radix-ui/react-form';
 import * as Badge from './badges';
 import TokenStructuresList from "../components/lists/token-structures";
-import { IHandoffComponentNode, ISharedComponentVariant, VariantDefaults, VariantReplacements } from "../../common/types";
+import { IHandoffComponentNode, ISharedComponentVariant } from "../../common/types";
 import useRpcCall from "../hooks/useRpcCall";
 import { getAllTokenNameSegmentsFromMain, getVariantNodes } from "../../common/messages/definitions";
 import { ButtonWithConfirmation } from "../components/button-with-confirmation";
@@ -17,8 +17,6 @@ export interface IComponentOptionsViewProps {
   tokenNamesUpdateHandler: (tokenNames: string[]) => void;
   componentNameUpdateHandler: (name: string) => void;
   componentCssRootClassUpdateHandler: (cssRootClass: string) => void;
-  componentDefaultsUpdateHandler: (defaults: VariantDefaults) => void;
-  componentReplaceRulesUpdateHandler: (replacements: VariantReplacements) => void;
   componentSharedVariantsUpdateHandler: (sharedVariants: ISharedComponentVariant[]) => void;
   componentResetHandler: () => void;
   componentIntegrationHandler: (recipeId: string) => { success: boolean; message?: string };
@@ -30,7 +28,6 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   tokenNamesUpdateHandler,
   componentNameUpdateHandler,
   componentCssRootClassUpdateHandler,
-  componentDefaultsUpdateHandler,
   componentSharedVariantsUpdateHandler,
   componentResetHandler,
   componentIntegrationHandler,
@@ -40,8 +37,8 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   const variantNodes = useRpcCall(getVariantNodes, { componentSetId: component.id }, [component]);
   const [componentName, setComponentName] = React.useState<string>(component.metadata.name);
   const [componentCssRootClass, setComponentCssRootClass] = React.useState<string>(component.metadata.cssRootClass ?? '');
-  const [defaults, setDefaults] = React.useState(component.metadata.defaults);
-  const [replaceRules, setReplaceRules] = React.useState(component.metadata.replacements ?? []);
+  const [defaults] = React.useState(component.metadata.defaults);
+
   const [sharedVariants, setSharedVariants] = React.useState(component.metadata.sharedVariants);
   const [integration, setIntegration] = React.useState(component.metadata.integration);
   const { userPluginSettings } = usePluginContext();
@@ -81,14 +78,8 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
   }, [componentCssRootClass]);
 
   React.useEffect(() => {
-    componentDefaultsUpdateHandler(defaults);
-  }, [defaults]);
-
-  React.useEffect(() => {
     const metadata = component.metadata;
     !valuesMatch(metadata.cssRootClass, componentCssRootClass) && setComponentCssRootClass(metadata.cssRootClass ?? '');
-    !valuesMatch(metadata.defaults, defaults) && setDefaults(metadata.defaults);
-    !valuesMatch(metadata.replacements, replaceRules) && setReplaceRules(metadata.replacements ?? []);
     !valuesMatch(metadata.sharedVariants, sharedVariants) && setSharedVariants(metadata.sharedVariants);
     !valuesMatch(metadata.integration, integration) && setIntegration(metadata.integration);
   }, [component.metadata]);
@@ -184,7 +175,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
       <div className="option-row">
         <div>
           <h5>
-            Root CSS Selector
+            Root CSS Selector <Badge.Lab />
           </h5>
           <p style={{ marginBottom: '14' }}>Class selector that contains the generated CSS variables.</p>
         </div>
