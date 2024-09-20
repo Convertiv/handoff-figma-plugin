@@ -175,7 +175,7 @@ export const ComponentOptionsView: React.FunctionComponent<IComponentOptionsView
       <div className="option-row">
         <div>
           <h5>
-            Root CSS Selector <Badge.Lab />
+            Root CSS Selector
           </h5>
           <p style={{ marginBottom: '14' }}>Class selector that contains the generated CSS variables.</p>
         </div>
