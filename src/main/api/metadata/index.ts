@@ -91,7 +91,6 @@ export async function getHandoffMetadata(node: ComponentSetNode): Promise<ICompo
 
 export function setHandoffMetadata(nodeId: string, metadata: IComponentSetMetadata): void {
   ComponentsCache.getInstance().updateComponentMetadata(nodeId, metadata);
-  console.log(ComponentsCache.getInstance())
   setMetadata(nodeId, "settings", metadata);
 }
 
