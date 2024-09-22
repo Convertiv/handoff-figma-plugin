@@ -75,8 +75,18 @@ export function getVariantNames(variantGroupProperties: VariantGroupProperties):
 }
 
 export async function getHandoffMetadata(node: ComponentSetNode): Promise<IComponentSetMetadata> {
+  const defaultMetadata = getDefaultHandoffMetadata();
   const metadata = await getMetadata(node, "settings") || {};
-  return { ...getDefaultHandoffMetadata(), ...metadata, name: node.name };
+
+  // Normalize metadata: Use default values for any missing or undefined properties
+  return {
+    ...defaultMetadata,
+    ...Object.keys(defaultMetadata).reduce((normalized, key) => {
+      normalized[key] = metadata[key] !== undefined ? metadata[key] : defaultMetadata[key];
+      return normalized;
+    }, {} as Partial<IComponentSetMetadata>),
+    name: node.name,
+  };
 };
 
 export function setHandoffMetadata(nodeId: string, metadata: IComponentSetMetadata): void {
