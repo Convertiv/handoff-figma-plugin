@@ -123,9 +123,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                 {/* TODO: Button cannot appear as a descendant of button ;) */}
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger className="part-dropdown-trigger">
-                    {!!assignable && (
-                      <DotsHorizontalIcon />
-                    )}
+                    <DotsHorizontalIcon />
                   </DropdownMenu.Trigger>
                   <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
                     <DropdownMenu.Item
