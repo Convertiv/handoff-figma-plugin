@@ -8,12 +8,13 @@ import { ReactComponent as LayersStackIcon } from '../../assets/icons/layers-sta
 
 export function usePart(part: IComponentPart, componentId: string) {
   const [isReady, setIsReady] = useState(false);
+  const [hasUnresolvedDefinitions, setHasUnresolvedDefinitions] = useState(false);
   const [partNodes, setPartNodes] = useState<UiBaseNode[]>([]);
 
   const definitions = useMemo(() => {
     return part.definitions? part.definitions : [{
       from: '$',
-      export: [], 
+      export: [],
     }];
   }, [part]);
 
@@ -27,6 +28,9 @@ export function usePart(part: IComponentPart, componentId: string) {
       });
 
       const resolvedNodes = await Promise.all(nodes);
+      const hasMissingNodes = resolvedNodes.filter(resolvedNode => resolvedNode === null).length > 0;
+
+      setHasUnresolvedDefinitions(hasMissingNodes);
       setPartNodes(resolvedNodes);
       setIsReady(true);
     };
@@ -39,7 +43,7 @@ export function usePart(part: IComponentPart, componentId: string) {
 
     if (partNodes.length > 0) {
       definitions.forEach((_definition, index) => {
-        if (partNodes[index].type === 'TEXT') {
+        if (partNodes[index] && partNodes[index].type === 'TEXT') {
           type = PartType.text;
         }
       });
@@ -54,6 +58,7 @@ export function usePart(part: IComponentPart, componentId: string) {
 
   return {
     isReady,
+    hasUnresolvedDefinitions,
     partNodes,
     definitions,
     partType,
