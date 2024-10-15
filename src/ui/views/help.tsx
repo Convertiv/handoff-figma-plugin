@@ -58,6 +58,7 @@ export const HelpView: React.FunctionComponent = () => {
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
                   <p>The plugin helps you annotate your design system by marking components that are ready to be used along with which attributes should be extracted from which layer.</p>
+                  <p>You can also copy the tokens and variables to your clipboard straight from the plugin.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>
@@ -131,13 +132,13 @@ export const HelpView: React.FunctionComponent = () => {
                 <Accordion.Trigger className="AccordionTrigger">
                   <div>
                     <ChevronDownIcon className="AccordionChevron" aria-hidden />
-                    Why are Figma styles supported but not variables?
+                    Are Figma variables supported as well?
                   </div>
                 </Accordion.Trigger>
               </Accordion.Header>
               <Accordion.Content className="AccordionContent">
                 <div className="AccordionContentText">
-                  <p>While Figma variables are on our roadmap, we feel generating foundational tokens from styles is a good starting point for most teams and individuals looking to tokenize their designs. It’s a feature we’ve been relying on for a couple of years internally, before Figma variables were available and had complete support for things like typography.</p>
+                  <p>Yes! In the plugin under Variables tab you can find all the variables in the current file. To export via REST API Enterprise Figma license is needed.</p>
                 </div>
               </Accordion.Content>
             </Accordion.Item>

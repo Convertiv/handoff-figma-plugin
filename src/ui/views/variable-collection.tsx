@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Table, Tabs, ContextMenu, Select, Tooltip } from '@radix-ui/themes';
+import { Table, Tabs, Select, Tooltip } from '@radix-ui/themes';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
 import useRpcCall from "../hooks/useRpcCall";
@@ -73,16 +73,6 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
                 <SearchIcon />
               </a>
             </div>
-            <Select.Root value={selectedType} onValueChange={(value) => setSelectedType(value as UiVariableType | 'all')}>
-              <Select.Trigger />
-              <Select.Content>
-                <Select.Item value="all">All Types</Select.Item>
-                <Select.Item value={UiVariableType.COLOR}>Color</Select.Item>
-                <Select.Item value={UiVariableType.BOOLEAN}>Boolean</Select.Item>
-                <Select.Item value={UiVariableType.NUMBER}>Number</Select.Item>
-                <Select.Item value={UiVariableType.STRING}>String</Select.Item>
-              </Select.Content>
-            </Select.Root>
           </div>
           <Table.Root>
             <Table.Header>
@@ -125,37 +115,21 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
                       </Table.Row>
                     )}
                     {variables.map((variable) => (
-                      <ContextMenu.Root key={variable.id}>
-                        <ContextMenu.Trigger>
-                          <Table.Row>
-                            <Table.Cell>
-                              <div>
-                                <VariableType value={variable.valuesByMode[collection.modes[0].modeId]} />
-                                <p>
-                                  {variable.displayName}
-                                </p>
-                              </div>
-                            </Table.Cell>
-                            {collection.modes.map((mode) => (
-                              <Table.Cell key={mode.modeId}>
-                                <VariableValue value={variable.valuesByMode[mode.modeId]} />
-                              </Table.Cell>
-                            ))}
-                          </Table.Row>
-                        </ContextMenu.Trigger>
-                        <ContextMenu.Content>
-                          <ContextMenu.Item onSelect={() => navigator.clipboard.writeText(variable.name)}>
-                            Copy Variable Name
-                          </ContextMenu.Item>
-                          {collection.modes.map((mode) => (
-                            <ContextMenu.Item 
-                              key={mode.modeId} 
-                              onSelect={() => navigator.clipboard.writeText(JSON.stringify(variable.valuesByMode[mode.modeId]))}>
-                              Copy {mode.name} Value
-                            </ContextMenu.Item>
-                          ))}
-                        </ContextMenu.Content>
-                      </ContextMenu.Root>
+                      <Table.Row key={variable.id}>
+                        <Table.Cell>
+                          <div>
+                            <VariableType value={variable.valuesByMode[collection.modes[0].modeId]} />
+                            <p>
+                              {variable.displayName}
+                            </p>
+                          </div>
+                        </Table.Cell>
+                        {collection.modes.map((mode) => (
+                          <Table.Cell key={mode.modeId}>
+                            <VariableValue value={variable.valuesByMode[mode.modeId]} />
+                          </Table.Cell>
+                        ))}
+                      </Table.Row>
                     ))}
                   </React.Fragment>
                 ));
