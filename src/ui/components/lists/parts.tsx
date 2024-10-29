@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import PartListItem from '../items/part';
 import * as Accordion from '@radix-ui/react-accordion';
-import { IComponentPart, IHandoffComponentNode, UiBaseNode } from '../../../common/types';
+import { ComponentIntegrations, IComponentPart, IHandoffComponentNode, UiBaseNode } from '../../../common/types';
 import { useListController } from '../../hooks/useListController';
 import { usePluginContext } from '../../contexts/plugin-context';
 import { FigmaRpc } from '../../../common/messages/rpc';
@@ -11,7 +11,8 @@ import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
 import { motion } from "framer-motion";
 import figmaMessages from '../../../common/messages/bus';
-import { generateItemKey } from '../../utils';
+import { findFirstRecipePartByName, findFirstCompatibleRecipe, generateItemKey } from '../../utils';
+import { isExportable } from '../../../main/api/preview/handoff/exporters/utils';
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;
@@ -25,7 +26,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
   const [ addingPart, setAddingPart ] = React.useState(false);
   const [ renamingPart, setRenamingPart ] = React.useState<string | null>(null);
   const [ partsSelectedNode, setPartsSelectedNode ] = React.useState<UiBaseNode[] | null>(null);
-  const { selection } = usePluginContext();
+  const { selection, userPluginSettings } = usePluginContext();
   const { list, itemUpdateHandler, listIterator, itemAddHandler, itemRemoveHandler } = useListController(parts, partsUpdateHandler);
 
   // Part selection handling
@@ -35,7 +36,7 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       const nodes = await Promise.all(nodeIds.map(async (nodeId) => FigmaRpc.call(getNodeByIdFromMain, { nodeId })));
       const filteredNodes = nodes.filter((node) => node.type !== 'COMPONENT_SET');
       if (filteredNodes.length === 0) {
-        setPartsSelectedNode(null); 
+        setPartsSelectedNode(null);
       } else {
         setPartsSelectedNode(filteredNodes);
       }
@@ -64,6 +65,65 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       definitions,
     };
   }
+
+  const componentIntegration = React.useMemo(() => {
+    if (!component.metadata?.integration) {
+      return null;
+    }
+
+    try {
+      return (JSON.parse(userPluginSettings.integrations) as ComponentIntegrations).components.filter(
+        (recipe) => recipe.name === component.metadata.integration
+      )[0];
+    } catch (_) {
+      return null;
+    }
+  }, [component, userPluginSettings]);
+
+  const assignableDefinitions = React.useCallback(
+    (part: IComponentPart) => {
+      if (partsSelectedNode && !addingPart) {
+        const existingNodePathsForDefinitions = part.definitions.map((definition) => definition.from);
+        const firstCompatibleRecipeResult = findFirstCompatibleRecipe(component, componentIntegration);
+        const recipePart = findFirstRecipePartByName(part.name, firstCompatibleRecipeResult.recipe);
+        return partsSelectedNode
+          .filter((node) => !existingNodePathsForDefinitions.includes(node.path))
+          .map((node) => ({
+            from: node.path,
+            export: !!recipePart ? recipePart.require : [],
+          }));
+      }
+
+      return [];
+    },
+    [partsSelectedNode, componentIntegration]
+  );
+
+  const isExportItemAllowed = React.useCallback((part: IComponentPart, exportItem: string) => {
+    if (!isExportable(exportItem)) {
+      return false;
+    }
+
+    if (!componentIntegration) {
+      return true;
+    }
+
+    const firstCompatibleRecipeResult = findFirstCompatibleRecipe(component, componentIntegration);
+
+    if (!firstCompatibleRecipeResult) {
+      return true;
+    }
+
+    const recipePart = findFirstRecipePartByName(part.name, firstCompatibleRecipeResult.recipe);
+
+    if (!recipePart) {
+      return true;
+    }
+
+    return recipePart.require.length === 0 || recipePart.require?.includes(exportItem);
+  }, [component, componentIntegration]);
+
+  const componentIsUsingIntegration = React.useMemo(() => !!component.metadata.integration, [component]);
 
   const addPartClickHandler = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -106,10 +166,10 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
       return true;
     }
   };
-  
+
   return (
     <div>
-      {partsSelectedNode && !addingPart && (
+      {partsSelectedNode && !addingPart && !componentIsUsingIntegration && (
         <motion.a layout
           className="add-part" href="#" onClick={addPartClickHandler}
           initial={{ opacity: 0, scale: 0.9 }}
@@ -142,8 +202,12 @@ export const PartsList: React.FunctionComponent<IPartsListProps> = ({ parts, par
         {listIterator((part, _active, index) => (
           <PartListItem
             isRenaming={isRenaming(part)}
+            assignableDefinitions={assignableDefinitions(part)}
             componentId={component.id}
             index={index}
+            isExportItemAllowed={(value) => {
+              return isExportItemAllowed(part, value)
+            }}
             partItemUpdateHandler={itemUpdateHandler}
             startRenamingPartHandler={startRenamingPartHandler}
             partRemoveHandler={itemRemoveHandler}

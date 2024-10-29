@@ -10,6 +10,8 @@ export function defaultUserPluginSettings(): IUserPluginSettings {
     addVariableFallback: false,
     variablesColorMode: "hex",
     variablesUnit: "px",
+    useExperimentalFeatures: false,
+    integrations: '',
   };
 }
 

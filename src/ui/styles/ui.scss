@@ -64,6 +64,13 @@ textarea {
     margin-bottom: 4px;
 }
 
+.FormHelper {
+	font-size: 11px;
+	font-weight: 300;
+	color: #6f6f6f;
+	padding-top: 6px;
+}
+
 .FormMessage {
 	font-size: 11px;
 	color: #cd4d4d;
@@ -379,7 +386,7 @@ a.keyboard {
 	height: 100%;
 	width: 1px;
 }
-  
+
 
 h2 {
 	font-size: 16px;
@@ -544,7 +551,7 @@ button {
 	}
 
 	// .rt-TabsTrigger:where(:active) :where(.rt-TabsTriggerInner) {
-		
+
 	// }
 
 	// Active state of the main nav item
@@ -1179,7 +1186,7 @@ span.drag-handle {
 	}
 }
 
-pre {	
+pre {
 	background: #fff !important;
 	margin: 0 !important;
 	padding: 0 !important;
@@ -1239,32 +1246,36 @@ pre {
 .SelectTrigger {
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
+	justify-content: space-between;
+	border: 1px solid #dadada;
 	border-radius: 4px;
 	padding: 0 15px;
-	font-size: 13px;
+	font-size: 11px;
 	line-height: 1;
 	height: 35px;
 	gap: 5px;
 	background-color: white;
-	color: var(--violet-11);
-	box-shadow: 0 2px 10px var(--black-a7);
-  }
-  .SelectTrigger:hover {
-	background-color: var(--mauve-3);
-  }
-  .SelectTrigger:focus {
+	color: #333;
+	box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.05);
+}
+
+// .SelectTrigger:hover {
+// 	background-color: var(--mauve-3);
+// }
+
+.SelectTrigger:focus {
 	box-shadow: 0 0 0 2px black;
-  }
-  .SelectTrigger[data-placeholder] {
-	color: var(--violet-9);
-  }
-  
-  .SelectIcon {
-	color: Var(--violet-11);
-  }
-  
-  .SelectContent {
+}
+
+.SelectTrigger[data-placeholder] {
+	color: #333;
+}
+
+.SelectIcon {
+	color: #333;
+}
+
+.SelectContent {
 	overflow: hidden;
 	background-color: white;
 	border-radius: 6px;
@@ -1278,7 +1289,7 @@ pre {
   .SelectItem {
 	font-size: 13px;
 	line-height: 1;
-	color: var(--violet-11);
+	color: #333;
 	border-radius: 3px;
 	display: flex;
 	align-items: center;
@@ -1286,40 +1297,42 @@ pre {
 	padding: 0 35px 0 25px;
 	position: relative;
 	user-select: none;
-  }
-  .SelectItem[data-disabled] {
+}
+
+.SelectItem[data-disabled] {
 	color: var(--mauve-8);
 	pointer-events: none;
-  }
-  .SelectItem[data-highlighted] {
+}
+
+.SelectItem[data-highlighted] {
 	outline: none;
-	background-color: var(--violet-9);
-	color: var(--violet-1);
-  }
-  
-  .SelectLabel {
+	background-color: #dadada;
+	color: #333;
+}
+
+.SelectLabel {
 	padding: 0 25px;
-	font-size: 12px;
+	font-size: 11px;
 	line-height: 25px;
 	color: var(--mauve-11);
-  }
-  
-  .SelectSeparator {
+}
+
+.SelectSeparator {
 	height: 1px;
 	background-color: var(--violet-6);
 	margin: 5px;
-  }
-  
-  .SelectItemIndicator {
+}
+
+.SelectItemIndicator {
 	position: absolute;
 	left: 0;
 	width: 25px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-  }
-  
-  .SelectScrollButton {
+}
+
+.SelectScrollButton {
 	display: flex;
 	align-items: center;
 	justify-content: center;

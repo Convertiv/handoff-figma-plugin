@@ -9,7 +9,7 @@ import { ExportsList } from "../lists/exports";
 import { Tabs } from "@radix-ui/themes";
 import { TextField } from "@radix-ui/themes";
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { DotsHorizontalIcon } from '@radix-ui/react-icons';
+import { DotsHorizontalIcon, PlusIcon } from '@radix-ui/react-icons';
 import { usePart } from "../hooks/usePart";
 import { usePluginContext } from "../../contexts/plugin-context";
 import classNames from "classnames";
@@ -24,29 +24,31 @@ export interface IPartListItemProps extends React.HTMLAttributes<HTMLDivElement>
   part: IComponentPart;
   index: number;
   isRenaming: boolean;
+  assignableDefinitions: IExportDefinition[];
   partItemUpdateHandler: (part: IComponentPart, index: number) => void;
   partRemoveHandler: (part: IComponentPart) => void;
   startRenamingPartHandler: (part: IComponentPart) => void;
   stopRenamingPartHandler: () => void;
   partNameValidator: (name: string) => boolean;
+  isExportItemAllowed?: (exportItem: string) => boolean;
 };
 
 export const PartListItem: React.FunctionComponent<IPartListItemProps> = forwardRef<
   ElementRef<typeof Accordion.Item>,
   IPartListItemProps
->(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler, stopRenamingPartHandler, partNameValidator, isRenaming }, forwardedRef) => {
+>(({ part, index, partItemUpdateHandler, componentId, partRemoveHandler, startRenamingPartHandler, stopRenamingPartHandler, partNameValidator, isRenaming, assignableDefinitions, isExportItemAllowed }, forwardedRef) => {
   const { isReady, partNodes, definitions, partType, PartIcon } = usePart(part, componentId);
-  const { selection } = usePluginContext();
-  
+  const { selection, userPluginSettings } = usePluginContext();
+
   const definitionsUpdateHandler = useCallback((definitions: IExportDefinition[]) => {
     partItemUpdateHandler({
       ...part,
       definitions,
     }, index);
-  }, [part, partItemUpdateHandler]); 
+  }, [part, partItemUpdateHandler]);
 
-  const { itemUpdateHandler, listIterator } = useListController(definitions ?? [], definitionsUpdateHandler);
-  
+  const { itemUpdateHandler, listIterator, itemAddHandler } = useListController(definitions ?? [], definitionsUpdateHandler);
+
   const styleCount = () => {
     const count = part.definitions ? part.definitions.reduce((acc, definition) => acc + definition.export.length, 0) : 0;
     return count > 0 ? `Styles: ${count}` : 'No styles';
@@ -81,22 +83,26 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
 
   const hasMultipleDefinitions = definitions && definitions.length > 1;
 
+  const assignable = React.useMemo(() => {
+    return assignableDefinitions.length > 0;
+  }, [userPluginSettings, assignableDefinitions]);
+
   return (
-    <Accordion.Item 
+    <Accordion.Item
       value={`part-${index}`}
       ref={forwardedRef}
       className={classNames([
-        "AccordionItem",
+        'AccordionItem',
         {
-          'RenamePartItem': isRenaming,
-          'selected': isSelected(),
-          'unnamed': isUnnamed(),
-        }
-      ])} 
+          RenamePartItem: isRenaming,
+          selected: isSelected(),
+          unnamed: isUnnamed(),
+        },
+      ])}
     >
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger" disabled={isRenaming}>
-          {isRenaming? (
+          {isRenaming ? (
             <RenamePartItem
               part={part}
               index={index}
@@ -110,7 +116,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
               <div>
                 <ChevronDownIcon className="AccordionChevron" aria-hidden />
                 <PartIcon />
-                {isUnnamed()? '(unnamed)' : part.name}
+                {isUnnamed() ? '(unnamed)' : part.name}
               </div>
               <div>
                 <span className="mono">{styleCount()}</span>
@@ -120,20 +126,42 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                     <DotsHorizontalIcon />
                   </DropdownMenu.Trigger>
                   <DropdownMenu.Content className="DropdownMenuContent part-dropdown-menu" sideOffset={5}>
-                    <DropdownMenu.Item className="DropdownMenuItem" onClick={(event) => {
-                      event.preventDefault();
-                      startRenamingPartHandler(part);
-                    } }>
-                        <PencilIcon />
-                        Rename
+                    <DropdownMenu.Item
+                      className="DropdownMenuItem"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        startRenamingPartHandler(part);
+                      }}
+                    >
+                      <PencilIcon />
+                      Rename
                     </DropdownMenu.Item>
                     <DropdownMenu.Separator className="DropdownMenuSeparator" />
-                    <DropdownMenu.Item className="DropdownMenuItem" onClick={() => {
-                      partRemoveHandler(part);
-                    }}>
-                        <TrashCanIcon />
-                        Remove
+                    <DropdownMenu.Item
+                      className="DropdownMenuItem"
+                      onClick={() => {
+                        partRemoveHandler(part);
+                      }}
+                    >
+                      <TrashCanIcon />
+                      Remove
                     </DropdownMenu.Item>
+                    {!!assignable && (
+                      <>
+                        <DropdownMenu.Separator className="DropdownMenuSeparator" />
+                        <DropdownMenu.Item
+                          className="DropdownMenuItem"
+                          onClick={() => {
+                            assignableDefinitions.forEach((definition) => {
+                              itemAddHandler(definition);
+                            });
+                          }}
+                        >
+                          <PlusIcon />
+                          Assign
+                        </DropdownMenu.Item>
+                      </>
+                    )}
                   </DropdownMenu.Content>
                 </DropdownMenu.Root>
               </div>
@@ -149,7 +177,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                 <Tabs.List className="part-nodes">
                   {listIterator((_definition, _active, index) => (
                     <Tabs.Trigger key={index} value={`definition-${index}`}>
-                    { partNodes.length > 0 && partNodes[index].name}
+                      {partNodes.length > 0 && partNodes[index]?.name}
                     </Tabs.Trigger>
                   ))}
                 </Tabs.List>
@@ -163,10 +191,11 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                       availableExports={availableExports}
                       partName={part.name}
                       partType={partType}
+                      isExportItemAllowed={isExportItemAllowed}
                       definitionItemUpdateHandler={itemUpdateHandler}
                     />
                   </Tabs.Content>
-                  ))}
+                ))}
               </div>
             </div>
           </Tabs.Root>
@@ -194,13 +223,13 @@ const RenamePartItem: React.FunctionComponent<IRenamePartItemProps> = ({
   partNameValidator,
 }) => {
   const fieldRef = useRef<HTMLInputElement>(null);
-  
+
   useEffect(() => {
     if (fieldRef.current) {
       fieldRef.current.focus();
     }
   }, []);
-  
+
   return (
     <>
       <div>

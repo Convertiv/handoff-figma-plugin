@@ -12,9 +12,9 @@ const debug = setDebug('main.metadata');
 
 /**
  * Generate a namespaced key for plugin metadata on the node.
- * @param nodeId 
- * @param key 
- * @returns 
+ * @param nodeId
+ * @param key
+ * @returns
  */
 export function getMetadataKey(nodeId: string, key: string) {
   return `node_${nodeId}_${key}`;
@@ -23,26 +23,26 @@ export function getMetadataKey(nodeId: string, key: string) {
 export async function setMetadata(nodeId: string, key: string, metadata: object) {
   const metadataKey = getMetadataKey(nodeId, key);
   const node = await getNodeById(nodeId);
-  
+
   if (!node) {
     throw new Error(
       `Unable to set metadata for node ${nodeId} (reason: Node was not found).`
     );
   }
-  
+
   node.setSharedPluginData(config.pluginNamespace, metadataKey, JSON.stringify(metadata));
   debug.log(`Metadata "${key}" set for node ${nodeId}:`, metadata);
 }
 
 export async function getMetadata(node: BaseNode, key: string): Promise<IComponentSetMetadata> {
   const metadataKey = getMetadataKey(node.id, key);
-  
+
   if (!node || !isComponentSet(node)) {
     throw new Error(
       `Unable to get metadata for node ${node.id} (reason: Node was not found, or wasn't a component set).`
     );
   }
-  
+
   const value = node.getSharedPluginData(config.pluginNamespace, metadataKey);
   debug.log(`Metadata "${key}" retrieved for node ${node.id}:`, value);
 
@@ -67,24 +67,26 @@ export function getDefaultHandoffMetadata(): IComponentSetMetadata {
 
 /**
  * Wrapper for getting the variant property names from the variantGroupProperties.
- * @param variantGroupProperties 
- * @returns 
+ * @param variantGroupProperties
+ * @returns
  */
 export function getVariantNames(variantGroupProperties: VariantGroupProperties): VariantPropertyNames {
   return Object.keys(variantGroupProperties);
 }
 
 export async function getHandoffMetadata(node: ComponentSetNode): Promise<IComponentSetMetadata> {
-  const metadata = await getMetadata(node, "settings");
+  const defaultMetadata = getDefaultHandoffMetadata();
+  const metadata = await getMetadata(node, "settings") || {};
 
-  if (!metadata) {
-    return {
-      ...getDefaultHandoffMetadata(),
-      name: node.name,
-    };
-  }
-
-  return metadata;
+  // Normalize metadata: Use default values for any missing or undefined properties
+  return {
+    ...defaultMetadata,
+    ...Object.keys(defaultMetadata).reduce((normalized, key) => {
+      normalized[key] = metadata[key] !== undefined ? metadata[key] : defaultMetadata[key];
+      return normalized;
+    }, {} as Partial<IComponentSetMetadata>),
+    name: node.name,
+  };
 };
 
 export function setHandoffMetadata(nodeId: string, metadata: IComponentSetMetadata): void {

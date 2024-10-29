@@ -12,7 +12,7 @@ const debug = setDebug('cache');
  * Singleton object that keeps a cache of IHandoffComponentNode objects as a map, indexed by their id.
  * A full parse on large documents takes seconds and creates lag on interactive updates
  * We update the cache on document change events.
- * 
+ *
  * Details https://www.figma.com/plugin-docs/accessing-document/#full-document-traversal
  */
 export class ComponentsCache {
@@ -63,12 +63,12 @@ export class ComponentsCache {
       this.publishUpdate();
     }
   }
-    
+
   public static getInstance(): ComponentsCache {
     if (!ComponentsCache.instance) {
       ComponentsCache.instance = new ComponentsCache();
     }
-    
+
     return ComponentsCache.instance;
   }
 
@@ -76,22 +76,22 @@ export class ComponentsCache {
     debug.log('Components cache updated');
     figmaMessages.publish(componentsChanged(null));
   }
-  
+
   public getComponent(id: string): IHandoffComponentNode | undefined {
     this.checkInitialized();
     return this.components.get(id);
   }
-  
+
   public getComponents(): IHandoffComponentNode[] {
     this.checkInitialized();
     return Array.from(this.components.values());
   }
-  
+
   public addComponent(component: IHandoffComponentNode): void {
     this.checkInitialized();
     this.components.set(component.id, component);
   }
-  
+
   public updateComponent(component: IHandoffComponentNode): void {
     this.checkInitialized();
     this.components.set(component.id, component);
@@ -108,15 +108,15 @@ export class ComponentsCache {
       });
       this.lastUpdateId = id;
     }
-    
+
     this.publishUpdate();
   }
-  
+
   public removeComponent(id: string): void {
     this.checkInitialized();
     this.components.delete(id);
   }
-  
+
   public hasComponent(id: string): boolean {
     this.checkInitialized();
     return this.components.has(id);
@@ -125,7 +125,7 @@ export class ComponentsCache {
   public clear() {
     this.components.clear();
   }
-  
+
   public async refreshAll() {
     const components = await getComponents()
     components.forEach((component) => {
