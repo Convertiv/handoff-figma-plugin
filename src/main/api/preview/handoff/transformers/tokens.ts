@@ -26,25 +26,25 @@ export const getTokenSetTokens = (tokenSet: TokenSet): TokenDict | undefined => 
 };
 
 const getBackgroundTokenSetTokens = (tokenSet: BackgroundTokenSet): TokenDict => ({
-  'background': transformFigmaFillsToCssColor(tokenSet.background).color
+  'background': extractPropertyValue(transformFigmaFillsToCssColor(tokenSet.background), "color")
 });
 
 const getSpacingTokenSetTokens = (tokenSet: SpacingTokenSet): TokenDict => ({
-  'padding-y': [`${(tokenSet.padding.TOP + tokenSet.padding.BOTTOM) / 2}px`, false],
-  'padding-x': [`${(tokenSet.padding.LEFT + tokenSet.padding.RIGHT) / 2}px`, false],
+  'padding-y': { value: `${(tokenSet.padding.TOP + tokenSet.padding.BOTTOM) / 2}px`, isSupportedCssProperty: false },
+  'padding-x': { value: `${(tokenSet.padding.LEFT + tokenSet.padding.RIGHT) / 2}px`, isSupportedCssProperty: false },
   'padding-top': `${tokenSet.padding.TOP}px`,
   'padding-right': `${tokenSet.padding.RIGHT}px`,
   'padding-bottom': `${tokenSet.padding.BOTTOM}px`,
-  'padding-left': [`${tokenSet.padding.LEFT}px`, false],
-  'padding-start': [`${tokenSet.padding.LEFT}px`, false],
+  'padding-left': { value: `${tokenSet.padding.LEFT}px`, isSupportedCssProperty: false },
+  'padding-start': { value: `${tokenSet.padding.LEFT}px`, isSupportedCssProperty: false },
   'padding-end': `${tokenSet.padding.RIGHT}px`,
-  'spacing': [`${tokenSet.spacing}px`, false],
+  'spacing': { value: `${tokenSet.spacing}px`, isSupportedCssProperty: false },
 });
 
 const getBorderTokenSetTokens = (tokenSet: BorderTokenSet): TokenDict => ({
   'border-width': `${tokenSet.weight}px`,
   'border-radius': `${tokenSet.radius}px`,
-  'border-color': transformFigmaFillsToCssColor(tokenSet.strokes, true).color,
+  'border-color': extractPropertyValue(transformFigmaFillsToCssColor(tokenSet.strokes, true), "color"),
   'border-style': (tokenSet.dashes[0] ?? 0) === 0 ? 'solid' : 'dashed',
 });
 
@@ -60,7 +60,7 @@ const getTypographyTokenSetTokens = (tokenSet: TypographyTokenSet): TokenDict =>
 });
 
 const getFillTokenSetTokens = (tokenSet: FillTokenSet): TokenDict => ({
-  'color': transformFigmaFillsToCssColor(tokenSet.color, true).color,
+  'color': extractPropertyValue(transformFigmaFillsToCssColor(tokenSet.color, true), "color"),
 });
 
 const getEffectTokenSetTokens = (tokenSet: EffectTokenSet): TokenDict => ({
@@ -73,7 +73,9 @@ const getOpacityTokenSetTokens = (tokenSet: OpacityTokenSet): TokenDict => ({
 
 const getSizeTokenSetTokens = (tokenSet: SizeTokenSet): TokenDict => ({
   'width': `${tokenSet.width ?? '0'}px`,
-  'width-raw': [`${tokenSet.width ?? '0'}`, false],
+  'width-raw': { value: `${tokenSet.width ?? '0'}`, isSupportedCssProperty: false },
   'height': `${tokenSet.height ?? '0'}px`,
-  'height-raw': [`${tokenSet.height ?? '0'}`, false],
+  'height-raw': { value: `${tokenSet.height ?? '0'}`, isSupportedCssProperty: false },
 });
+
+const extractPropertyValue = <T>(value: T | Error, property: keyof T) => (value instanceof Error ? value : value[property]);

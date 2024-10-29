@@ -1,6 +1,15 @@
 export type FoundationType = 'colors' | 'typography' | 'effects';
 export type TokenType = 'css' | 'scss' | 'sd' | 'map';
-export type TokenDict = { [property: string]: string | [value: string, isSupportedCssProperty: boolean] }
+export type TokenDict = {
+  [property: string]:
+    | string
+    | Error
+    | {
+        value: string | Error;
+        isSupportedCssProperty?: boolean;
+        comment?: string;
+      };
+};
 
 export interface TransformerOutput {
   components: Record<string, string>;
@@ -16,5 +25,6 @@ export interface Token {
     cssProperty: string,
     isSupportedCssProperty: boolean,
     nameSegments: string[],
+    comment?: string,
   },
 }
