@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Table, Tabs, Select, Tooltip } from '@radix-ui/themes';
+import { Table, Tabs, Tooltip } from '@radix-ui/themes';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
 import useRpcCall from "../hooks/useRpcCall";
@@ -19,7 +19,6 @@ export type IVariableCollectionProps = {
 export const VariableCollection: React.FunctionComponent<IVariableCollectionProps> = ({ id }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchVisible, setSearchVisible] = useState(false);
-  const [selectedType, setSelectedType] = useState<UiVariableType | 'all'>('all');
   const collection = useRpcCall(getVariableCollectionFromMain, { collectionId: id }, []);
 
   if (!collection) {
@@ -27,10 +26,9 @@ export const VariableCollection: React.FunctionComponent<IVariableCollectionProp
   }
   
   // Only apply filter if search is visible
-  const filteredVariables = searchVisible || selectedType !== 'all'
+  const filteredVariables = searchVisible
     ? collection.variables.filter(variable =>
-        (searchVisible ? variable.name.toLowerCase().includes(searchTerm.toLowerCase()) : true) &&
-        (selectedType !== 'all' ? getVariableType(variable.valuesByMode[collection.modes[0].modeId]) === selectedType : true)
+        variable.name.toLowerCase().includes(searchTerm.toLowerCase())
       )
     : collection.variables;
 
@@ -192,11 +190,4 @@ const VariableType: React.FunctionComponent<IVariableValueProps> = ({ value }) =
         throw new Error(`Unknown variable type.`);
     }
   }
-}
-
-function getVariableType(value: UiVariableValue | UiVariableAlias): UiVariableType | 'alias' {
-  if (isUiVariableAlias(value)) {
-    return 'alias';
-  }
-  return value.type;
 }

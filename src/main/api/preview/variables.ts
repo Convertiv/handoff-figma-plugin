@@ -1,4 +1,4 @@
-import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias, IUserPluginSettings, UiVariableAlias } from "../../../common/types";
+import { isBooleanVariableValue, isNumberVariableValue, isRGBAVariableValue, isRGBVariableValue, isStringVariableValue, isVariableAlias, UiVariable, UiVariableType, UiVariableCollectionsList, UiVariableValuesByMode, isUiVariableAlias, IUserPluginSettings } from "../../../common/types";
 import { setDebug } from "../../../common/utilities";
 import { getUserPluginSettings } from "../settings";
 
@@ -48,17 +48,20 @@ export async function getUiVariableValues(variable: Variable, settings: Variable
 
   for (const mode in variable.valuesByMode) {
     if (isRGBAVariableValue(variable.valuesByMode[mode])) {
+      const rgbaValue = variable.valuesByMode[mode] as RGBA;
       valuesByMode[mode] = {
-        value: settings.variablesColorMode === 'hex' ? getCssRGBAHexValue(variable.valuesByMode[mode]) : getCssRGBAValue(variable.valuesByMode[mode]),
+        value: settings.variablesColorMode === 'hex' ? getCssRGBAHexValue(rgbaValue) : getCssRGBAValue(rgbaValue),
         type: UiVariableType.COLOR,
       };
     } else if (isRGBVariableValue(variable.valuesByMode[mode])) {
+      const rgbValue = variable.valuesByMode[mode] as RGB;
       valuesByMode[mode] = {
-        value: settings.variablesColorMode === 'hex' ? getCssRGBHexValue(variable.valuesByMode[mode]) : getCssRGBValue(variable.valuesByMode[mode]),
+        value: settings.variablesColorMode === 'hex' ? getCssRGBHexValue(rgbValue) : getCssRGBValue(rgbValue),
         type: UiVariableType.COLOR
       };
     } else if (isVariableAlias(variable.valuesByMode[mode])) {
-      const aliasedVariable = await figma.variables.getVariableByIdAsync(variable.valuesByMode[mode].id);
+      const aliasValue = variable.valuesByMode[mode] as VariableAlias;
+      const aliasedVariable = await figma.variables.getVariableByIdAsync(aliasValue.id);
       const aliasedUiVariable = await getUiVariableValues(aliasedVariable, settings);
       const alias = {
         id: aliasedUiVariable.id,
@@ -77,25 +80,26 @@ export async function getUiVariableValues(variable: Variable, settings: Variable
       };
     } else if (isNumberVariableValue(variable.valuesByMode[mode])) {
       let value: string;
+      const variableNumericValue = variable.valuesByMode[mode] as number;
 
       // Variable scopes array should not include any of these
-      const nonTransformableScopes= ['OPACITY', 'FONT_WEIGHT', 'LINE_HEIGHT', 'EFFECT_FLOAT'];
+      const nonTransformableScopes = ['OPACITY', 'FONT_WEIGHT', 'LINE_HEIGHT', 'EFFECT_FLOAT'];
       const shouldTransform = !nonTransformableScopes.some(scope => {
         return variable.scopes[0].includes(scope);
       });
 
       if (!shouldTransform) {
-        value = String(variable.valuesByMode[mode]);
+        value = String(variableNumericValue);
       } else {
         switch (settings.variablesUnit) {
           case 'rem':
-            value = getCssVariableRemValue(variable.valuesByMode[mode], 16);
+            value = getCssVariableRemValue(variableNumericValue, 16);
             break;
           case 'px':
-            value = getCssVariablePxValue(variable.valuesByMode[mode]);
+            value = getCssVariablePxValue(variableNumericValue);
             break;
           default:
-            value = String(variable.valuesByMode[mode]);
+            value = String(variableNumericValue);
         }
       }
       
