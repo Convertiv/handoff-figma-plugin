@@ -47,20 +47,21 @@ export async function getUiVariableValues(variable: Variable, settings: Variable
   let valuesByMode: UiVariableValuesByMode = {};
 
   for (const mode in variable.valuesByMode) {
-    if (isRGBAVariableValue(variable.valuesByMode[mode])) {
-      const rgbaValue = variable.valuesByMode[mode] as RGBA;
+    const modeValue: VariableValue = variable.valuesByMode[mode];
+    if (isRGBAVariableValue(modeValue)) {
+      const rgbaValue = modeValue;
       valuesByMode[mode] = {
         value: settings.variablesColorMode === 'hex' ? getCssRGBAHexValue(rgbaValue) : getCssRGBAValue(rgbaValue),
         type: UiVariableType.COLOR,
       };
-    } else if (isRGBVariableValue(variable.valuesByMode[mode])) {
-      const rgbValue = variable.valuesByMode[mode] as RGB;
+    } else if (isRGBVariableValue(modeValue)) {
+      const rgbValue = modeValue;
       valuesByMode[mode] = {
         value: settings.variablesColorMode === 'hex' ? getCssRGBHexValue(rgbValue) : getCssRGBValue(rgbValue),
         type: UiVariableType.COLOR
       };
-    } else if (isVariableAlias(variable.valuesByMode[mode])) {
-      const aliasValue = variable.valuesByMode[mode] as VariableAlias;
+    } else if (isVariableAlias(modeValue)) {
+      const aliasValue = modeValue;
       const aliasedVariable = await figma.variables.getVariableByIdAsync(aliasValue.id);
       const aliasedUiVariable = await getUiVariableValues(aliasedVariable, settings);
       const alias = {
