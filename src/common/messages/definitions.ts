@@ -1,4 +1,4 @@
-import { GroupedStyles, IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, StartupLoadProgress, TokenNameSegments, UiBaseNode, UiColorObject, UiEffectObject, UiTypographyObject, VariantGroupProperties } from "../types";
+import { GroupedStyles, IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, StartupLoadProgress, TokenNameSegments, UiBaseNode, UiColorObject, UiEffectObject, UiTypographyObject, UiVariableCollection, UiVariableCollectionsList, VariantGroupProperties } from "../types";
 import { createFigmaMessageDefinition } from "./bus";
 import { createFigmaRpcDefinition } from "./rpc";
 
@@ -35,3 +35,8 @@ export const getEffectsFromMain = createFigmaRpcDefinition<null, GroupedStyles<U
 export const getColorsTokenPreviewFromMain = createFigmaRpcDefinition<null, { tokenPreview: string }>("GET_COLORS_TOKEN_PREVIEW_FROM_MAIN");
 export const getTypographyTokenPreviewFromMain = createFigmaRpcDefinition<null, { tokenPreview: string }>("GET_TYPOGRAPHY_TOKEN_PREVIEW_FROM_MAIN");
 export const getEffectsTokenPreviewFromMain = createFigmaRpcDefinition<null, { tokenPreview: string }>("GET_EFFECTS_TOKEN_PREVIEW_FROM_MAIN");
+
+export const getVariableCollectionsFromMain = createFigmaRpcDefinition<null, UiVariableCollectionsList>("GET_VARIABLE_COLLECTIONS");
+export const getVariableCollectionFromMain = createFigmaRpcDefinition<{ collectionId: string }, UiVariableCollection>("GET_VARIABLE_COLLECTION");
+export const getVariableCollectionCssFromMain = createFigmaRpcDefinition<{ collectionId: string }, { css: string }>("GET_VARIABLE_COLLECTION_CSS");
+export const getAllVariableCollectionsCssFromMain = createFigmaRpcDefinition<null, { css: string }>("GET_ALL_VARIABLE_COLLECTIONS_CSS");

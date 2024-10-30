@@ -67,6 +67,10 @@ export interface IUserPluginSettings {
   autoselectComponent: boolean;
   useExperimentalFeatures: boolean;
   integrations: string;
+  useVariableAlias: boolean;
+  addVariableFallback: boolean;
+  variablesColorMode: "hex" | "rgba";
+  variablesUnit: "px" | "rem" | "none";
 }
 
 export interface UiEffectObject {
@@ -154,3 +158,65 @@ export type ComponentIntegration = {
 };
 
 export type ComponentIntegrations = { components: ComponentIntegration[] };
+
+export type UiVariableCollectionsList = Pick<VariableCollection, "id" | "name">[];
+
+export type UiVariableCollection = Pick<VariableCollection, "id" | "name" | "modes"> & {
+  variables: UiVariable[];
+}
+
+export enum UiVariableType {
+  COLOR = "color",
+  ALIAS = "alias",
+  NUMBER = "number",
+  STRING = "string",
+  BOOLEAN = "boolean",
+}
+
+export type UiVariableValue = {
+  value: string;
+  type: Exclude<UiVariableType, UiVariableType.ALIAS>;
+};
+
+export type UiVariableAlias = {
+  id: string;
+  name: string;
+  value: string;
+  type: UiVariableType.ALIAS;
+}
+
+export type UiVariable = Pick<Variable, "id" | "name" | "name" | "description" | "hiddenFromPublishing"> & {
+  valuesByMode: UiVariableValuesByMode;
+};
+
+export type UiVariableValuesByMode = {
+  [modeId: string]: UiVariableAlias | UiVariableValue;
+}
+
+export function isUiVariableAlias (value: UiVariableValue | UiVariableAlias): value is UiVariableAlias {
+  return typeof value === 'object' && 'type' in value && value.type === UiVariableType.ALIAS;
+}
+
+export function isVariableAlias (value: VariableValue): value is VariableAlias {
+  return typeof value === 'object' && 'type' in value && value.type === "VARIABLE_ALIAS";
+}
+
+export function isRGBAVariableValue (value: VariableValue): value is RGBA {
+  return typeof value === 'object' && 'r' in value && 'g' in value && 'b' in value && 'a' in value;
+}
+
+export function isRGBVariableValue (value: VariableValue): value is RGB {
+  return typeof value === 'object' && 'r' in value && 'g' in value && 'b' in value;
+}
+
+export function isStringVariableValue (value: VariableValue): value is string {
+  return typeof value === 'string';
+}
+
+export function isNumberVariableValue (value: VariableValue): value is number {
+  return typeof value === 'number';
+}
+
+export function isBooleanVariableValue (value: VariableValue): value is boolean {
+  return typeof value === 'boolean';
+}
