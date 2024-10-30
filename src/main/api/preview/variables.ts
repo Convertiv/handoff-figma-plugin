@@ -71,14 +71,14 @@ export async function getUiVariableValues(variable: Variable, settings: Variable
         ...alias,
         type: UiVariableType.ALIAS,
       };
-    } else if (isStringVariableValue(variable.valuesByMode[mode])) {
+    } else if (isStringVariableValue(modeValue)) {
       valuesByMode[mode] = {
-        value: `'${String(variable.valuesByMode[mode])}'`,
+        value: modeValue,
         type: UiVariableType.STRING,
       };
-    } else if (isNumberVariableValue(variable.valuesByMode[mode])) {
+    } else if (isNumberVariableValue(modeValue)) {
       let value: string;
-      const variableNumericValue = variable.valuesByMode[mode] as number;
+      const variableNumericValue = modeValue;
 
       // Variable scopes array should not include any of these
       const nonTransformableScopes = ['OPACITY', 'FONT_WEIGHT', 'LINE_HEIGHT', 'EFFECT_FLOAT'];
