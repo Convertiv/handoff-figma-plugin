@@ -49,20 +49,17 @@ export async function getUiVariableValues(variable: Variable, settings: Variable
   for (const mode in variable.valuesByMode) {
     const modeValue: VariableValue = variable.valuesByMode[mode];
     if (isRGBAVariableValue(modeValue)) {
-      const rgbaValue = modeValue;
       valuesByMode[mode] = {
-        value: settings.variablesColorMode === 'hex' ? getCssRGBAHexValue(rgbaValue) : getCssRGBAValue(rgbaValue),
+        value: settings.variablesColorMode === 'hex' ? getCssRGBAHexValue(modeValue) : getCssRGBAValue(modeValue),
         type: UiVariableType.COLOR,
       };
     } else if (isRGBVariableValue(modeValue)) {
-      const rgbValue = modeValue;
       valuesByMode[mode] = {
-        value: settings.variablesColorMode === 'hex' ? getCssRGBHexValue(rgbValue) : getCssRGBValue(rgbValue),
+        value: settings.variablesColorMode === 'hex' ? getCssRGBHexValue(modeValue) : getCssRGBValue(modeValue),
         type: UiVariableType.COLOR
       };
     } else if (isVariableAlias(modeValue)) {
-      const aliasValue = modeValue;
-      const aliasedVariable = await figma.variables.getVariableByIdAsync(aliasValue.id);
+      const aliasedVariable = await figma.variables.getVariableByIdAsync(modeValue.id);
       const aliasedUiVariable = await getUiVariableValues(aliasedVariable, settings);
       const alias = {
         id: aliasedUiVariable.id,
