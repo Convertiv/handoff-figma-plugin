@@ -62,6 +62,7 @@ export function getDefaultHandoffMetadata(): IComponentSetMetadata {
     defaults: {},
     replacements: [],
     sharedVariants: [],
+    cssRootClass: undefined,
   };
 }
 
