@@ -11,8 +11,7 @@ import classNames from 'classnames';
 import EmptyStateImg from '../../assets/empty-state.png';
 import { motion } from "framer-motion";
 import figmaMessages from '../../../common/messages/bus';
-import { findFirstRecipePartByName, findFirstCompatibleRecipe, generateItemKey } from '../../utils';
-import { isExportable } from '../../../main/api/preview/handoff/exporters/utils';
+import { findFirstRecipePartByName, findFirstCompatibleRecipe, generateItemKey, isExportable } from '../../utils';
 
 export type IPartsListProps = {
   component: IHandoffComponentNode;

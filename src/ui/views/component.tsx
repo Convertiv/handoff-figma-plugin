@@ -15,9 +15,8 @@ import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 import { ComponentOptionsView } from "./component-options";
-import { findFirstCompatibleRecipe, generateItemKey, getComponentName } from "../utils";
+import { findFirstCompatibleRecipe, generateItemKey, getComponentName, isExportable } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
-import { isExportable } from "../../main/api/preview/handoff/exporters/utils";
 
 const debug = setDebug(false);
 

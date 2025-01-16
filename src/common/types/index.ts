@@ -49,12 +49,12 @@ export interface IComponentSetMetadata {
 export interface IComponentPart {
   name: string;
   key?: string;
-  definitions?: IExportDefinition[];
+  definitions: IExportDefinition[];
 }
 
 export interface IExportDefinition {
   from: string;
-  export?: Exportable[];
+  export: Exportable[];
 }
 
 export interface ISharedComponentVariant {
@@ -74,14 +74,17 @@ export interface IUserPluginSettings {
 }
 
 export interface UiEffectObject {
+  id: string;
   name: string;
   machineName: string;
   group: string;
   groupLabel: string;
   effects: UiEffectParametersObject[];
+  reference: string;
 }
 
 export interface UiColorObject {
+  id: string;
   name: string;
   machineName: string;
   value: string | null;
@@ -89,14 +92,17 @@ export interface UiColorObject {
   group: string;
   groupLabel: string;
   sass: string;
+  reference: string;
 }
 
 export interface UiTypographyObject {
+  id: string;
   name: string;
   machine_name: string;
   group: string;
   groupLabel: string;
   values: UiTypographyValues;
+  reference: string;
 }
 
 export interface UiTypographyValues {

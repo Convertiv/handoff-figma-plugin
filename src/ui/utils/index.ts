@@ -1,4 +1,4 @@
-import { ComponentIntegration, ComponentIntegrationRecipe, ComponentIntegrationRecipePart, IHandoffComponentNode } from "../../common/types";
+import { ComponentIntegration, ComponentIntegrationRecipe, ComponentIntegrationRecipePart, Exportable, IHandoffComponentNode } from "../../common/types";
 
 /**
  * Remove special characters and spaces from a string
@@ -425,4 +425,8 @@ export const findFirstRecipePartByName = (
   }
 
   return results[0];
+};
+
+export const isExportable = (exportable: string): exportable is Exportable => {
+  return ['BACKGROUND', 'BORDER', 'SPACING', 'TYPOGRAPHY', 'FILL', 'EFFECT', 'OPACITY', 'SIZE'].includes(exportable);
 };
