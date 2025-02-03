@@ -3300,7 +3300,7 @@ gzip-size@^6.0.0:
 "handoff-core@file:../handoff-core/handoff-core-1.0.0.tgz":
   version "1.0.0"
   resolved "file:../handoff-core/handoff-core-1.0.0.tgz"
-  integrity sha512-4sE/DiuGS9MwTz0WUUckOm3rQBKoUTxlFTH7plQjOF5l0SdJ0A+HtZEh3/zcPWcujgQDVM1QP09fEcoVTUGpBw==
+  integrity sha512-SM2y6AdbCnHdSURAV5qRN5SZEr4NM7Jf0bChTlJ8lAv2Sklz0G64UNuDqif5rwJszHZY/LM1r8VWz8fS0wwzVA==
   dependencies:
     axios "^0.27.2"
     ts-matrix "^1.3.2"

@@ -5,6 +5,7 @@ export async function getTokenPreview(node: ComponentSetNode) {
   const metadata = await getHandoffMetadata(node);
 
   const handoff = Handoff(
+    Providers.PluginProvider(),
     Integration.init({
       name: 'Handoff Figma Plugin Tokens Preview',
       options: {
@@ -18,30 +19,30 @@ export async function getTokenPreview(node: ComponentSetNode) {
     })
   );
 
-  const data = await handoff.extract(Providers.PluginProvider(node, await getHandoffMetadata(node)));
+  const data = await handoff.extractComponents();
 
-  return Object.keys(data.components).reduce((acc, key) => {
+  return Object.keys(data).reduce((acc, key) => {
     return acc + handoff.transform(Transformers.CssTransformer(), data).components[key];
   }, '');
 }
 
 export async function getColorsTokenPreview() {
-  const handoff = Handoff();
-  const data = await handoff.extract(Providers.PluginProvider());
-  const tokens = handoff.transform(Transformers.CssTransformer(), data).design.colors;
+  const handoff = Handoff(Providers.PluginProvider());
+  const localStyles = await handoff.extractLocalStyles();
+  const tokens = handoff.transform(Transformers.CssTransformer(), { localStyles }).design.colors;
   return tokens;
 }
 
 export async function getTypographyTokenPreview() {
-  const handoff = Handoff();
-  const data = await handoff.extract(Providers.PluginProvider());
-  const tokens = handoff.transform(Transformers.CssTransformer(), data).design.typography;
+  const handoff = Handoff(Providers.PluginProvider());
+  const localStyles = await handoff.extractLocalStyles();
+  const tokens = handoff.transform(Transformers.CssTransformer(), { localStyles }).design.typography;
   return tokens;
 }
 
 export async function getEffectTokenPreview() {
-  const handoff = Handoff();
-  const data = await handoff.extract(Providers.PluginProvider());
-  const tokens = handoff.transform(Transformers.CssTransformer(), data).design.effects;
+  const handoff = Handoff(Providers.PluginProvider());
+  const localStyles = await handoff.extractLocalStyles();
+  const tokens = handoff.transform(Transformers.CssTransformer(), { localStyles }).design.effects;
   return tokens;
 }

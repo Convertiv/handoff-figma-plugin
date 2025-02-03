@@ -20,16 +20,16 @@ export async function groupStyles<S extends UiEffectObject | UiColorObject | UiT
 }
 
 export async function getEffectFoundations() {
-  const data = await Handoff().extract(Providers.PluginProvider());
-  return data.design.effect;
+  const localStyles = await Handoff(Providers.PluginProvider()).extractLocalStyles();
+  return localStyles.effect;
 }
 
 export async function getColorFoundations() {
-  const data = await Handoff().extract(Providers.PluginProvider());
-  return data.design.color;
+  const localStyles = await Handoff(Providers.PluginProvider()).extractLocalStyles();
+  return localStyles.color;
 }
 
 export async function getTypographyFoundations() {
-  const data = await Handoff().extract(Providers.PluginProvider());
-  return data.design.typography;
+  const localStyles = await Handoff(Providers.PluginProvider()).extractLocalStyles();
+  return localStyles.typography;
 }
