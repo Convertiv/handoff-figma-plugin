@@ -177,7 +177,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                 <Tabs.List className="part-nodes">
                   {listIterator((_definition, _active, index) => (
                     <Tabs.Trigger key={index} value={`definition-${index}`}>
-                      {partNodes.length > 0 && partNodes[index]?.name}
+                      {partNodes.length > 0 && (partNodes[index]?.name ?? "N/A")}
                     </Tabs.Trigger>
                   ))}
                 </Tabs.List>
@@ -191,6 +191,7 @@ export const PartListItem: React.FunctionComponent<IPartListItemProps> = forward
                       availableExports={availableExports}
                       partName={part.name}
                       partType={partType}
+                      partNodeExists={!!partNodes[index]}
                       isExportItemAllowed={isExportItemAllowed}
                       definitionItemUpdateHandler={itemUpdateHandler}
                     />

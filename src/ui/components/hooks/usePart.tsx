@@ -13,7 +13,7 @@ export function usePart(part: IComponentPart, componentId: string) {
   const definitions = useMemo(() => {
     return part.definitions? part.definitions : [{
       from: '$',
-      export: [], 
+      export: [],
     }];
   }, [part]);
 
@@ -39,7 +39,7 @@ export function usePart(part: IComponentPart, componentId: string) {
 
     if (partNodes.length > 0) {
       definitions.forEach((_definition, index) => {
-        if (partNodes[index].type === 'TEXT') {
+        if (partNodes[index]?.type === 'TEXT') {
           type = PartType.text;
         }
       });

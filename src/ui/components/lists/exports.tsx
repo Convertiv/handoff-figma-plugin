@@ -12,6 +12,7 @@ export interface IExportsListProps {
   definitionIndex: number;
   partName: string;
   partType: PartType;
+  partNodeExists: boolean;
   availableExports: (definitionIndex: number) => Exportable[];
   definitionItemUpdateHandler: (definition: IExportDefinition, index: number) => void;
   isExportItemAllowed?: (exportItem: string) => boolean;
@@ -23,6 +24,7 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
   definitionIndex,
   partName,
   partType,
+  partNodeExists,
   isExportItemAllowed,
   definitionItemUpdateHandler,
 }) => {
@@ -62,32 +64,37 @@ export const ExportsList: React.FunctionComponent<IExportsListProps> = ({
   };
 
   return (
-    <div className="checkbox-grid">
-        {listIterator((exportItem, active, index) => (
-          <div
-            className={classNames([
-              "checkbox-wrapper",
-              { 'disabled': isDisabled(exportItem) }
-            ])}
-            key={index}
-          >
-            <Checkbox.Root
-              className="CheckboxRoot"
-              checked={active}
-              value={exportItem}
-              disabled={isDisabled(exportItem)}
-              id={`${slugify(partName)}-${exportItem}-${index}`}
-              onCheckedChange={() => itemToggleHandler(exportItem)}
+    <>
+      {!partNodeExists && (
+        <p>Uh oh. It seems like related Figma node no longer exists. Resolve this issue by removing this export definition. (TODO: Add button that resolves the issue by removing the export definition from the part?)</p>
+      )}
+      <div className="checkbox-grid">
+          {listIterator((exportItem, active, index) => (
+            <div
+              className={classNames([
+                "checkbox-wrapper",
+                { 'disabled': isDisabled(exportItem) }
+              ])}
+              key={index}
             >
-              <Checkbox.Indicator className="CheckboxIndicator">
-                <CheckIcon />
-              </Checkbox.Indicator>
-            </Checkbox.Root>
-            <label className="Label" htmlFor={`${slugify(partName)}-${exportItem}-${index}`}>
-              {capitalize(exportItem)}
-            </label>
-          </div>
-        ))}
-    </div>
+              <Checkbox.Root
+                className="CheckboxRoot"
+                checked={active}
+                value={exportItem}
+                disabled={isDisabled(exportItem)}
+                id={`${slugify(partName)}-${exportItem}-${index}`}
+                onCheckedChange={() => itemToggleHandler(exportItem)}
+              >
+                <Checkbox.Indicator className="CheckboxIndicator">
+                  <CheckIcon />
+                </Checkbox.Indicator>
+              </Checkbox.Root>
+              <label className="Label" htmlFor={`${slugify(partName)}-${exportItem}-${index}`}>
+                {capitalize(exportItem)}
+              </label>
+            </div>
+          ))}
+      </div>
+    </>
   );
 };
