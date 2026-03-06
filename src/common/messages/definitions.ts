@@ -1,4 +1,4 @@
-import { GroupedStyles, IComponentSetMetadata, IHandoffComponentNode, ISelection, IUserPluginSettings, StartupLoadProgress, TokenNameSegments, UiBaseNode, UiColorObject, UiEffectObject, UiTypographyObject, UiVariableCollection, UiVariableCollectionsList, VariantGroupProperties } from "../types";
+import { GroupedStyles, IComponentSetMetadata, IDetectedProperty, IFrameInstanceInfo, IHandoffComponentNode, ISelection, IUserPluginSettings, StartupLoadProgress, TokenNameSegments, UiBaseNode, UiColorObject, UiEffectObject, UiTypographyObject, UiVariableCollection, UiVariableCollectionsList, VariantGroupProperties } from "../types";
 import { createFigmaMessageDefinition } from "./bus";
 import { createFigmaRpcDefinition } from "./rpc";
 
@@ -40,3 +40,15 @@ export const getVariableCollectionsFromMain = createFigmaRpcDefinition<null, UiV
 export const getVariableCollectionFromMain = createFigmaRpcDefinition<{ collectionId: string }, UiVariableCollection>("GET_VARIABLE_COLLECTION");
 export const getVariableCollectionCssFromMain = createFigmaRpcDefinition<{ collectionId: string }, { css: string }>("GET_VARIABLE_COLLECTION_CSS");
 export const getAllVariableCollectionsCssFromMain = createFigmaRpcDefinition<null, { css: string }>("GET_ALL_VARIABLE_COLLECTIONS_CSS");
+
+export const navigateToComponentProperties = createFigmaMessageDefinition<{
+  componentSetId: string;
+}>("NAVIGATE_TO_COMPONENT_PROPERTIES");
+
+export const getComponentPropertiesFromMain = createFigmaRpcDefinition<{ componentSetId: string }, IDetectedProperty[]>("GET_COMPONENT_PROPERTIES_FROM_MAIN");
+export const getFrameInstancesFromMain = createFigmaRpcDefinition<{ frameNodeId: string }, IFrameInstanceInfo[]>("GET_FRAME_INSTANCES_FROM_MAIN");
+
+export const exportImageFromMain = createFigmaRpcDefinition<
+  { nodeId: string; format?: 'PNG' | 'JPG'; scale?: number },
+  { bytes: number[]; filename: string; mimeType: string }
+>("EXPORT_IMAGE_FROM_MAIN");

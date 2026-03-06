@@ -1,8 +1,9 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import PartsList from "../components/lists/parts";
 import { ReactComponent as SettingsSliderThreeIcon } from '../assets/icons/settings-slider-three.svg';
 import { ReactComponent as BracketsIcon } from '../assets/icons/brackets.svg';
 import { ReactComponent as LayersTwoIcon } from '../assets/icons/layers-two.svg';
+import { ReactComponent as CodeBracketsIcon } from '../assets/icons/code-brackets.svg';
 import {
   IComponentPart,
   IHandoffComponentNode,
@@ -15,6 +16,7 @@ import { Tabs } from '@radix-ui/themes';
 import TokenPreviewView from "./token-preview";
 import { setDebug } from "../../common/utilities";
 import { ComponentOptionsView } from "./component-options";
+import PropertiesView from "./properties";
 import { findFirstCompatibleRecipe, generateItemKey, getComponentName } from "../utils";
 import { usePluginContext } from "../contexts/plugin-context";
 import { isExportable } from "../../main/api/preview/handoff/exporters/utils";
@@ -23,9 +25,19 @@ const debug = setDebug(false);
 
 export interface IComponentViewProps {
   component: IHandoffComponentNode;
+  forceSubTab?: string | null;
+  onSubTabConsumed?: () => void;
 }
 
-export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ component }) => {
+export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ component, forceSubTab, onSubTabConsumed }) => {
+  const [activeSubTab, setActiveSubTab] = useState("parts");
+
+  useEffect(() => {
+    if (forceSubTab) {
+      setActiveSubTab(forceSubTab);
+      onSubTabConsumed?.();
+    }
+  }, [forceSubTab, onSubTabConsumed]);
   const { userPluginSettings } = usePluginContext();
 
   const tokenNamesUpdateHandler = useCallback((tokenNames: string[]) => {
@@ -199,9 +211,10 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
         {getComponentName(component)}
       </h2>
       <p>{component.description}</p>
-      <Tabs.Root orientation="horizontal" defaultValue="parts" className="tabs-content">
+      <Tabs.Root orientation="horizontal" value={activeSubTab} onValueChange={setActiveSubTab} className="tabs-content">
         <Tabs.List>
           <Tabs.Trigger value="parts"><LayersTwoIcon/>Parts</Tabs.Trigger>
+          <Tabs.Trigger value="properties"><CodeBracketsIcon/>Properties</Tabs.Trigger>
           <Tabs.Trigger value="options"><SettingsSliderThreeIcon/>Options</Tabs.Trigger>
           <Tabs.Trigger value="tokens" disabled={!(component.metadata.tokenNameSegments?.length > 0)}><BracketsIcon/>Tokens</Tabs.Trigger>
         </Tabs.List>
@@ -211,6 +224,9 @@ export const ComponentView: React.FunctionComponent<IComponentViewProps> = ({ co
               parts={parts}
               partsUpdateHandler={partsUpdateHandler}
             />
+          </Tabs.Content>
+          <Tabs.Content value="properties">
+            <PropertiesView component={component} />
           </Tabs.Content>
           <Tabs.Content value="options">
             <ComponentOptionsView

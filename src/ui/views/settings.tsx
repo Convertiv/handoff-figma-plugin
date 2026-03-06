@@ -68,6 +68,44 @@ export const SettingsView: React.FunctionComponent = () => {
           />
         )}
       </div>
+
+      <h2 style={{ marginBottom: '16', marginTop: '24' }}>Handoff Service</h2>
+      <div className="option-row">
+        {userPluginSettings && (
+          <DataList.Root>
+            <DataList.Item>
+              <DataList.Label>Service URL</DataList.Label>
+              <DataList.Value>
+                <input
+                  className="Input"
+                  type="url"
+                  placeholder="https://your-handoff-service.com"
+                  value={userPluginSettings.handoffServiceUrl || ''}
+                  onChange={(e) => settingChangeHandler('handoffServiceUrl', e.target.value)}
+                  style={{ width: '100%', minWidth: '200px' }}
+                />
+              </DataList.Value>
+            </DataList.Item>
+            <DataList.Item>
+              <DataList.Label>API Key</DataList.Label>
+              <DataList.Value>
+                <input
+                  className="Input"
+                  type="password"
+                  placeholder="Enter API key"
+                  value={userPluginSettings.handoffApiKey || ''}
+                  onChange={(e) => settingChangeHandler('handoffApiKey', e.target.value)}
+                  style={{ width: '100%', minWidth: '200px' }}
+                />
+              </DataList.Value>
+            </DataList.Item>
+          </DataList.Root>
+        )}
+        <p style={{ fontSize: '11px', color: '#999', marginTop: '8px' }}>
+          Configure the Handoff service to enable image uploads during page generation.
+          When configured, images will be uploaded to the service and URLs inserted into the exported page.
+        </p>
+      </div>
     </div>
   );
 };

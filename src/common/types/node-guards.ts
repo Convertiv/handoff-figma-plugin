@@ -32,6 +32,10 @@ export function isTextNode(node: BaseNode): node is TextNode {
   return node.type === "TEXT";
 }
 
+export function isInstance(node: BaseNode): node is InstanceNode {
+  return node.type === "INSTANCE";
+}
+
 export function hasChildren<T extends BaseNode>(node: T): node is T & ChildrenMixin {
   return "children" in node;
 }

@@ -44,6 +44,99 @@ export interface IComponentSetMetadata {
   sharedVariants: ISharedComponentVariant[];
   cssRootClass?: string;
   integration?: string;
+  handoffProperties?: IHandoffProperty[];
+  handoffComponentMeta?: IHandoffComponentMeta;
+}
+
+export type HandoffPropertyType = 'text' | 'richtext' | 'image' | 'button' | 'link' | 'object' | 'array' | 'string' | 'boolean';
+
+export const HandoffPropertyTypes: HandoffPropertyType[] = [
+  'text', 'richtext', 'image', 'button', 'link', 'object', 'array', 'string', 'boolean',
+];
+
+export interface IHandoffPropertyRules {
+  required?: boolean;
+  dimensions?: {
+    min?: { width: number; height: number };
+    max?: { width: number; height: number };
+  };
+}
+
+export interface IHandoffProperty {
+  key: string;
+  name: string;
+  type: HandoffPropertyType;
+  description?: string;
+  linkedNodePath?: string;
+  linkedPropertyName?: string;
+  rules?: IHandoffPropertyRules;
+  default?: any;
+  properties?: IHandoffProperty[];
+  items?: IHandoffProperty;
+}
+
+export interface IHandoffComponentMeta {
+  id: string;
+  version: string;
+  title: string;
+  description: string;
+  type: string;
+  group: string;
+  tags: string[];
+  should_do: string[];
+  should_not_do: string[];
+  figma?: string;
+  image?: string;
+}
+
+export interface IDetectedProperty {
+  key: string;
+  name: string;
+  suggestedType: HandoffPropertyType;
+  nodePath?: string;
+  figmaPropertyName?: string;
+  figmaPropertyType?: string;
+  defaultValue?: any;
+  width?: number;
+  height?: number;
+}
+
+export interface IDetectedImage {
+  nodeId: string;
+  nodeName: string;
+  imageHash: string;
+  width: number;
+  height: number;
+  propertyKey: string | null;
+}
+
+export interface IFrameInstanceInfo {
+  instanceNodeId: string;
+  instanceName: string;
+  componentSetId: string | null;
+  componentSetName: string | null;
+  handoffComponentId: string | null;
+  propertiesDefined: boolean;
+  propertyValues: Record<string, any>;
+  images: IDetectedImage[];
+}
+
+export interface IHandoffPageMeta {
+  title: string;
+  description: string;
+  group: string;
+  image?: string;
+}
+
+export interface IHandoffPagePreview {
+  title: string;
+  values: any[];
+}
+
+export interface IHandoffPage {
+  meta: IHandoffPageMeta;
+  components: string[];
+  previews: { [key: string]: IHandoffPagePreview };
 }
 
 export interface IComponentPart {
@@ -71,6 +164,8 @@ export interface IUserPluginSettings {
   addVariableFallback: boolean;
   variablesColorMode: "hex" | "rgba";
   variablesUnit: "px" | "rem" | "none";
+  handoffServiceUrl: string;
+  handoffApiKey: string;
 }
 
 export interface UiEffectObject {

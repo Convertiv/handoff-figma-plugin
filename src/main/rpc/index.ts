@@ -21,6 +21,9 @@ import {
   getVariableCollectionFromMain,
   getVariableCollectionCssFromMain,
   getAllVariableCollectionsCssFromMain,
+  getComponentPropertiesFromMain,
+  getFrameInstancesFromMain,
+  exportImageFromMain,
 } from "../../common/messages/definitions";
 import { UiBaseNode } from "../../common/types";
 import { getHandoffMetadata, getVariantNames } from "../api/metadata";
@@ -33,6 +36,8 @@ import { getUserPluginSettings } from "../api/settings";
 import { getCurrentPageSelection } from "../api/figma";
 import { getColorFoundations, getEffectFoundations, getTypographyFoundations, groupStyles } from "../api/preview/foundations";
 import { getAllVariableCollectionsCss, getVariableCollection, getVariableCollectionCss, getVariableCollections } from "../api/preview/variables";
+import { scanComponentProperties } from "../api/property-scanner";
+import { scanFrameInstances } from "../api/instance-reader";
 
 const debug = setDebug("rpc");
 
@@ -172,5 +177,46 @@ export function registerRpcHandlers() {
 
   FigmaRpc.handle(getAllVariableCollectionsCssFromMain, async () => {
     return await getAllVariableCollectionsCss();
+  });
+
+  FigmaRpc.handle(getComponentPropertiesFromMain, async ({ componentSetId }) => {
+    const node = await getNodeById(componentSetId);
+    if (!isComponentSet(node)) {
+      throw new Error(`${componentSetId} is not a component set`);
+    }
+    return scanComponentProperties(node);
+  });
+
+  FigmaRpc.handle(getFrameInstancesFromMain, async ({ frameNodeId }) => {
+    const node = await getNodeById(frameNodeId);
+    if (!node) {
+      throw new Error(`Node ${frameNodeId} not found`);
+    }
+    return scanFrameInstances(node);
+  });
+
+  FigmaRpc.handle(exportImageFromMain, async ({ nodeId, format, scale }) => {
+    const node = await getNodeById(nodeId);
+    if (!node) {
+      throw new Error(`Node ${nodeId} not found`);
+    }
+
+    const exportFormat = format || 'PNG';
+    const exportScale = scale || 2;
+
+    const bytes = await (node as SceneNode).exportAsync({
+      format: exportFormat,
+      constraint: { type: 'SCALE', value: exportScale },
+    });
+
+    const mimeType = exportFormat === 'JPG' ? 'image/jpeg' : 'image/png';
+    const ext = exportFormat === 'JPG' ? '.jpg' : '.png';
+    const safeName = node.name.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+
+    return {
+      bytes: Array.from(bytes),
+      filename: `${safeName}${ext}`,
+      mimeType,
+    };
   });
 }

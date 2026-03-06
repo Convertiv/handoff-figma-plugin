@@ -10,16 +10,32 @@ import { changeSelection } from '../../common/messages/definitions';
 import { ReactComponent as LogoIcon } from '../assets/icons/logo.svg';
 
 export interface ComponentsViewProps {
+  navigateToComponentId?: string | null;
+  onNavigateConsumed?: () => void;
 }
 
-export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () => {
+export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = ({
+  navigateToComponentId,
+  onNavigateConsumed,
+}) => {
   const [addingComponent, setAddingComponent] = React.useState(false);
   const [tabValue, setTabValue] = React.useState('');
+  const [forceSubTab, setForceSubTab] = React.useState<string | null>(null);
   const { components, selection, hasLoaded, userPluginSettings } = usePluginContext();
-  //const MotionTabsTrigger = motion(Tabs.Trigger);
 
-  // Initialize views on mount
-  // Open first component if there are any, otherwise open add component view
+  useEffect(() => {
+    if (navigateToComponentId && components.length > 0) {
+      const target = components.find(c => c.id === navigateToComponentId);
+      if (target) {
+        setTabValue(target.id);
+        setAddingComponent(false);
+        setForceSubTab('properties');
+        figmaMessages.publish(changeSelection({ nodeId: target.id }));
+      }
+      onNavigateConsumed?.();
+    }
+  }, [navigateToComponentId, components, onNavigateConsumed]);
+
   useEffect(() => {
     if (!hasLoaded) return;
 
@@ -117,7 +133,11 @@ export const ComponentsView: React.FunctionComponent<ComponentsViewProps> = () =
         <div>
           {components.map((component) => (
             <Tabs.Content value={component.id} key={component.id}>
-              <ComponentView component={component} />
+              <ComponentView
+                component={component}
+                forceSubTab={tabValue === component.id ? forceSubTab : null}
+                onSubTabConsumed={() => setForceSubTab(null)}
+              />
             </Tabs.Content>
           ))}
         </div>
