@@ -24,9 +24,14 @@ import {
   getComponentPropertiesFromMain,
   getFrameInstancesFromMain,
   exportImageFromMain,
+  getHandoffLinkFromMain,
+  setHandoffLinkFromMain,
+  clearHandoffLinkFromMain,
+  getFileKeyFromMain,
 } from "../../common/messages/definitions";
 import { UiBaseNode } from "../../common/types";
 import { getHandoffMetadata, getVariantNames } from "../api/metadata";
+import { getHandoffNodeLink, setHandoffNodeLink, clearHandoffNodeLink } from "../api/handoff-link";
 import { getAllTokenNameSegments } from "../api/metadata/token-name-segments";
 import { getComponents, getExposedComponents, getNodeById, getNodeByPath, getUiBaseNodeById } from "../api/nodes";
 import { setDebug } from "../../common/utilities";
@@ -218,5 +223,37 @@ export function registerRpcHandlers() {
       filename: `${safeName}${ext}`,
       mimeType,
     };
+  });
+
+  // ─── Handoff Platform — node link helpers ──────────────────────────────────
+
+  FigmaRpc.handle(getHandoffLinkFromMain, async ({ nodeId }) => {
+    const node = await getNodeById(nodeId);
+    if (!node) {
+      return { componentId: null, projectId: null };
+    }
+    return getHandoffNodeLink(node);
+  });
+
+  FigmaRpc.handle(setHandoffLinkFromMain, async ({ nodeId, projectId, componentId }) => {
+    const node = await getNodeById(nodeId);
+    if (!node) {
+      throw new Error(`Node ${nodeId} not found`);
+    }
+    setHandoffNodeLink(node, projectId, componentId);
+    return { success: true };
+  });
+
+  FigmaRpc.handle(clearHandoffLinkFromMain, async ({ nodeId }) => {
+    const node = await getNodeById(nodeId);
+    if (!node) {
+      return { success: false };
+    }
+    clearHandoffNodeLink(node);
+    return { success: true };
+  });
+
+  FigmaRpc.handle(getFileKeyFromMain, () => {
+    return { fileKey: figma.fileKey ?? '' };
   });
 }

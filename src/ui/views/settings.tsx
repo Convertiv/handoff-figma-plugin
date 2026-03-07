@@ -1,15 +1,106 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Badge, Checkbox, DataList } from '@radix-ui/themes';
 import { usePluginContext } from '../contexts/plugin-context';
 import { setDebug } from '../../common/utilities';
 import figmaMessages from '../../common/messages/bus';
 import { setUserPluginSettingsFromUi } from '../../common/messages/definitions';
-import { IUserPluginSettings } from '../../common/types';
+import { IUserPluginSettings, HandoffProjectGrant } from '../../common/types';
 import { SettingsIntegration } from './settings-integration';
+import { revokeToken } from '../services/handoff-api';
 
 const debug = setDebug('settings');
 
-export const SettingsView: React.FunctionComponent = () => {
+interface ConnectedProjectsProps {
+  settings: IUserPluginSettings;
+  onUpdate: (updated: IUserPluginSettings) => void;
+  onAddProject: () => void;
+}
+
+const ConnectedProjects: React.FC<ConnectedProjectsProps> = ({ settings, onUpdate, onAddProject }) => {
+  const [disconnecting, setDisconnecting] = useState<string | null>(null);
+
+  const projects = Object.entries(settings.handoffConnectedProjects ?? {});
+
+  const handleDisconnect = async (projectId: string, grant: HandoffProjectGrant) => {
+    setDisconnecting(projectId);
+    try {
+      await revokeToken(grant.token);
+    } catch {
+      // Revoke on server is best-effort — remove locally regardless
+    }
+    const updated = { ...settings.handoffConnectedProjects };
+    delete updated[projectId];
+    onUpdate({ ...settings, handoffConnectedProjects: updated });
+    setDisconnecting(null);
+  };
+
+  return (
+    <div style={{ marginTop: '8px' }}>
+      {projects.length === 0 ? (
+        <p style={{ fontSize: '11px', color: '#999', margin: '0 0 12px' }}>
+          No projects connected. Connect a project to enable pushing components and
+          pages to the Handoff platform.
+        </p>
+      ) : (
+        <div style={{ marginBottom: '12px' }}>
+          {projects.map(([projectId, grant]) => (
+            <div
+              key={projectId}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '6px 0',
+                borderBottom: '1px solid #eee',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '12px', fontWeight: 500 }}>{grant.projectName}</div>
+                <div style={{ fontSize: '10px', color: '#999', fontFamily: 'monospace' }}>
+                  {projectId.slice(0, 8)}...
+                </div>
+              </div>
+              <button
+                style={{
+                  fontSize: '11px',
+                  color: '#cc0000',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '2px 6px',
+                }}
+                disabled={disconnecting === projectId}
+                onClick={() => handleDisconnect(projectId, grant)}
+              >
+                {disconnecting === projectId ? 'Disconnecting…' : 'Disconnect'}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <button
+        style={{
+          fontSize: '12px',
+          padding: '6px 12px',
+          background: '#000',
+          color: '#fff',
+          border: 'none',
+          borderRadius: '4px',
+          cursor: 'pointer',
+        }}
+        onClick={onAddProject}
+      >
+        + Connect a project
+      </button>
+    </div>
+  );
+};
+
+export interface SettingsViewProps {
+  onConnectProject?: () => void;
+}
+
+export const SettingsView: React.FunctionComponent<SettingsViewProps> = ({ onConnectProject }) => {
   const { userPluginSettings } = usePluginContext();
 
   const settingChangeHandler = (settingKey: keyof IUserPluginSettings, value: string | boolean) => {
@@ -18,10 +109,14 @@ export const SettingsView: React.FunctionComponent = () => {
       figmaMessages.publish(
         setUserPluginSettingsFromUi({
           ...userPluginSettings,
-          [settingKey]: typeof value === 'boolean' ? value : value,
+          [settingKey]: value,
         })
       );
     }
+  };
+
+  const handleSettingsUpdate = (updated: IUserPluginSettings) => {
+    figmaMessages.publish(setUserPluginSettingsFromUi(updated));
   };
 
   return (
@@ -69,42 +164,20 @@ export const SettingsView: React.FunctionComponent = () => {
         )}
       </div>
 
-      <h2 style={{ marginBottom: '16', marginTop: '24' }}>Handoff Service</h2>
+      <h2 style={{ marginBottom: '8', marginTop: '24' }}>Handoff Platform</h2>
+      <p style={{ fontSize: '11px', color: '#666', marginTop: '0', marginBottom: '8px' }}>
+        Connect this plugin to your Handoff projects at{' '}
+        <strong>platform.handoff.com</strong> to push components and page templates
+        directly from Figma.
+      </p>
       <div className="option-row">
         {userPluginSettings && (
-          <DataList.Root>
-            <DataList.Item>
-              <DataList.Label>Service URL</DataList.Label>
-              <DataList.Value>
-                <input
-                  className="Input"
-                  type="url"
-                  placeholder="https://your-handoff-service.com"
-                  value={userPluginSettings.handoffServiceUrl || ''}
-                  onChange={(e) => settingChangeHandler('handoffServiceUrl', e.target.value)}
-                  style={{ width: '100%', minWidth: '200px' }}
-                />
-              </DataList.Value>
-            </DataList.Item>
-            <DataList.Item>
-              <DataList.Label>API Key</DataList.Label>
-              <DataList.Value>
-                <input
-                  className="Input"
-                  type="password"
-                  placeholder="Enter API key"
-                  value={userPluginSettings.handoffApiKey || ''}
-                  onChange={(e) => settingChangeHandler('handoffApiKey', e.target.value)}
-                  style={{ width: '100%', minWidth: '200px' }}
-                />
-              </DataList.Value>
-            </DataList.Item>
-          </DataList.Root>
+          <ConnectedProjects
+            settings={userPluginSettings}
+            onUpdate={handleSettingsUpdate}
+            onAddProject={onConnectProject ?? (() => {})}
+          />
         )}
-        <p style={{ fontSize: '11px', color: '#999', marginTop: '8px' }}>
-          Configure the Handoff service to enable image uploads during page generation.
-          When configured, images will be uploaded to the service and URLs inserted into the exported page.
-        </p>
       </div>
     </div>
   );

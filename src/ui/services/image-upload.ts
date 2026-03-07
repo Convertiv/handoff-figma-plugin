@@ -1,42 +1,49 @@
+import { uploadAsset, AssetUploadResult } from './handoff-api';
+import { HandoffProjectGrant } from '../../common/types';
+
 export interface ImageUploadResult {
   url: string;
   filename: string;
 }
 
+/**
+ * Upload an image to the Handoff platform using a project-scoped fp_ token.
+ * Delegates to the new /api/figma-plugin/projects/{projectId}/assets/upload endpoint.
+ */
 export async function uploadImage(
-  serviceUrl: string,
-  apiKey: string,
+  projectId: string,
+  grant: HandoffProjectGrant,
   imageBytes: Uint8Array,
   filename: string,
   mimeType: string
 ): Promise<ImageUploadResult> {
-  const blob = new Blob([imageBytes], { type: mimeType });
-  const formData = new FormData();
-  formData.append('file', blob, filename);
-
-  const endpoint = serviceUrl.replace(/\/+$/, '') + '/api/v1/assets/upload';
-
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-    },
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => 'Unknown error');
-    throw new Error(`Image upload failed (${response.status}): ${errorText}`);
-  }
-
-  const data = await response.json();
-
-  return {
-    url: data.url || data.src || data.asset_url,
+  const result: AssetUploadResult = await uploadAsset(
+    projectId,
+    grant.token,
+    imageBytes,
     filename,
-  };
+    mimeType
+  );
+  return { url: result.url, filename };
 }
 
-export function isServiceConfigured(serviceUrl: string, apiKey: string): boolean {
-  return Boolean(serviceUrl && serviceUrl.trim() && apiKey && apiKey.trim());
+/**
+ * Returns true if at least one connected project grant exists.
+ */
+export function isServiceConfigured(
+  connectedProjects: Record<string, HandoffProjectGrant>
+): boolean {
+  return Object.keys(connectedProjects ?? {}).length > 0;
+}
+
+/**
+ * Pick the first available project grant (for single-project workflows).
+ */
+export function getDefaultGrant(
+  connectedProjects: Record<string, HandoffProjectGrant>
+): { projectId: string; grant: HandoffProjectGrant } | null {
+  const entries = Object.entries(connectedProjects ?? {});
+  if (entries.length === 0) return null;
+  const [projectId, grant] = entries[0];
+  return { projectId, grant };
 }

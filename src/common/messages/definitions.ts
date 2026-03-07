@@ -52,3 +52,25 @@ export const exportImageFromMain = createFigmaRpcDefinition<
   { nodeId: string; format?: 'PNG' | 'JPG'; scale?: number },
   { bytes: number[]; filename: string; mimeType: string }
 >("EXPORT_IMAGE_FROM_MAIN");
+
+// ─── Handoff Platform — node linking ─────────────────────────────────────────
+
+export const getHandoffLinkFromMain = createFigmaRpcDefinition<
+  { nodeId: string },
+  { componentId: string | null; projectId: string | null }
+>("GET_HANDOFF_LINK_FROM_MAIN");
+
+export const setHandoffLinkFromMain = createFigmaRpcDefinition<
+  { nodeId: string; projectId: string; componentId: string },
+  { success: boolean }
+>("SET_HANDOFF_LINK_FROM_MAIN");
+
+export const clearHandoffLinkFromMain = createFigmaRpcDefinition<
+  { nodeId: string },
+  { success: boolean }
+>("CLEAR_HANDOFF_LINK_FROM_MAIN");
+
+export const getFileKeyFromMain = createFigmaRpcDefinition<
+  null,
+  { fileKey: string }
+>("GET_FILE_KEY_FROM_MAIN");

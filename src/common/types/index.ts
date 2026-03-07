@@ -126,6 +126,7 @@ export interface IHandoffPageMeta {
   description: string;
   group: string;
   image?: string;
+  figma?: string;
 }
 
 export interface IHandoffPagePreview {
@@ -156,6 +157,14 @@ export interface ISharedComponentVariant {
   distinctiveVariantProperties?: string[];
 }
 
+export interface HandoffProjectGrant {
+  /** fp_... bearer token */
+  token: string;
+  projectName: string;
+  connectedAt: string; // ISO timestamp
+  siteUrl?: string;
+}
+
 export interface IUserPluginSettings {
   autoselectComponent: boolean;
   useExperimentalFeatures: boolean;
@@ -164,8 +173,8 @@ export interface IUserPluginSettings {
   addVariableFallback: boolean;
   variablesColorMode: "hex" | "rgba";
   variablesUnit: "px" | "rem" | "none";
-  handoffServiceUrl: string;
-  handoffApiKey: string;
+  /** Map of projectId → grant. Replaces the old handoffServiceUrl + handoffApiKey fields. */
+  handoffConnectedProjects: Record<string, HandoffProjectGrant>;
 }
 
 export interface UiEffectObject {

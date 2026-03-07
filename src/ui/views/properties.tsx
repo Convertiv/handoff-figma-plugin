@@ -10,12 +10,29 @@ import {
   HandoffPropertyTypes,
   IDetectedProperty,
 } from "../../common/types";
-import { setHandoffMetadataFromMain, getComponentPropertiesFromMain } from "../../common/messages/definitions";
+import {
+  setHandoffMetadataFromMain,
+  getComponentPropertiesFromMain,
+  getHandoffLinkFromMain,
+  setHandoffLinkFromMain,
+  exportImageFromMain,
+  getFileKeyFromMain,
+} from "../../common/messages/definitions";
 import figmaMessages from "../../common/messages/bus";
+import { FigmaRpc } from "../../common/messages/rpc";
 import useRpcCall from "../hooks/useRpcCall";
 import { generateComponentJs } from "../generators/component-js";
 import { CodeExport } from "../components/code-export";
 import { slugify } from "../utils";
+import { usePluginContext } from "../contexts/plugin-context";
+import {
+  pushComponent,
+  updateComponent,
+  listComponents,
+  linkFigmaComponent,
+  uploadAsset,
+  type HandoffComponent,
+} from "../services/handoff-api";
 
 interface IPropertiesViewProps {
   component: IHandoffComponentNode;
@@ -51,6 +68,7 @@ const defaultMeta: IHandoffComponentMeta = {
 };
 
 export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ component }) => {
+  const { userPluginSettings } = usePluginContext();
   const [properties, setProperties] = useState<IHandoffProperty[]>(
     component.metadata.handoffProperties || []
   );
@@ -66,6 +84,18 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
   const [tagsInput, setTagsInput] = useState((meta.tags || []).join(', '));
   const [shouldDoInput, setShouldDoInput] = useState('');
   const [shouldNotDoInput, setShouldNotDoInput] = useState('');
+
+  // Push to Handoff state
+  const [pushing, setPushing] = useState(false);
+  const [pushStatus, setPushStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [pushMessage, setPushMessage] = useState('');
+  const [pushProgress, setPushProgress] = useState('');
+
+  // Handoff component linking state
+  const [handoffComponents, setHandoffComponents] = useState<HandoffComponent[]>([]);
+  const [linkedComponentId, setLinkedComponentId] = useState<string | null>(null);
+  const [linkedProjectId, setLinkedProjectId] = useState<string | null>(null);
+  const [linkingInProgress, setLinkingInProgress] = useState(false);
 
   const detectedProperties = useRpcCall(
     getComponentPropertiesFromMain,
@@ -170,6 +200,140 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
     updated.splice(index, 1);
     saveMeta({ ...meta, should_not_do: updated });
   }, [meta, saveMeta]);
+
+  const connectedProjects = Object.entries(userPluginSettings?.handoffConnectedProjects ?? {});
+  const hasConnectedProject = connectedProjects.length > 0;
+
+  // Fetch Handoff components and check existing link when connected
+  useEffect(() => {
+    if (!hasConnectedProject) return;
+    const [projectId, grant] = connectedProjects[0];
+
+    listComponents(projectId, grant.token)
+      .then(setHandoffComponents)
+      .catch((err) => console.error('Failed to load components:', err));
+
+    FigmaRpc.call(getHandoffLinkFromMain, { nodeId: component.id })
+      .then((link) => {
+        if (link.componentId && link.projectId === projectId) {
+          setLinkedComponentId(link.componentId);
+          setLinkedProjectId(link.projectId);
+        } else {
+          setLinkedComponentId(null);
+          setLinkedProjectId(null);
+        }
+      })
+      .catch(() => {
+        setLinkedComponentId(null);
+        setLinkedProjectId(null);
+      });
+  }, [hasConnectedProject, connectedProjects, component.id]);
+
+  const handleLinkComponent = useCallback(async (handoffComponentId: string) => {
+    if (connectedProjects.length === 0 || !handoffComponentId) return;
+    const [projectId, grant] = connectedProjects[0];
+
+    setLinkingInProgress(true);
+    try {
+      await FigmaRpc.call(setHandoffLinkFromMain, {
+        nodeId: component.id,
+        projectId,
+        componentId: handoffComponentId,
+      });
+
+      await linkFigmaComponent(projectId, grant.token, {
+        figmaNodeId: component.id,
+        componentId: handoffComponentId,
+        name: component.metadata.name || component.name,
+      });
+
+      setLinkedComponentId(handoffComponentId);
+      setLinkedProjectId(projectId);
+    } catch (err) {
+      console.error('Failed to link component:', err);
+    } finally {
+      setLinkingInProgress(false);
+    }
+  }, [connectedProjects, component]);
+
+  const handlePushToHandoff = useCallback(async () => {
+    if (connectedProjects.length === 0) return;
+    const [projectId, grant] = connectedProjects[0];
+
+    setPushing(true);
+    setPushStatus('idle');
+    setPushMessage('');
+    setPushProgress('');
+
+    try {
+      const pushMeta = { ...meta };
+
+      // Capture a thumbnail of the component
+      setPushProgress('Capturing thumbnail…');
+      try {
+        const thumbExport = await FigmaRpc.call(exportImageFromMain, {
+          nodeId: component.id,
+          format: 'PNG',
+          scale: 1,
+        });
+        const thumbBytes = new Uint8Array(thumbExport.bytes);
+        const thumbFilename = `${slugify(meta.id || meta.title || 'component')}-thumbnail.png`;
+        const thumbResult = await uploadAsset(projectId, grant.token, thumbBytes, thumbFilename, 'image/png');
+        pushMeta.image = thumbResult.url;
+      } catch (err) {
+        console.error('Failed to upload component thumbnail:', err);
+      }
+
+      // Build the Figma URL for this component
+      try {
+        const { fileKey } = await FigmaRpc.call(getFileKeyFromMain, null);
+        if (fileKey) {
+          const encodedNodeId = encodeURIComponent(component.id);
+          pushMeta.figma = `https://www.figma.com/design/${fileKey}?node-id=${encodedNodeId}`;
+        }
+      } catch (err) {
+        console.error('Failed to get Figma URL:', err);
+      }
+
+      setPushProgress('Pushing component…');
+      const configJs = generateComponentJs(pushMeta, properties);
+
+      let result: { id: string; name: string };
+
+      if (linkedComponentId && linkedProjectId === projectId) {
+        result = await updateComponent(projectId, linkedComponentId, grant.token, {
+          name: pushMeta.title || pushMeta.id,
+          configJs,
+        });
+        setPushMessage(`Updated "${result.name}" in Handoff.`);
+      } else {
+        result = await pushComponent(projectId, grant.token, {
+          name: pushMeta.title || pushMeta.id,
+          configJs,
+          figmaNodeId: component.id,
+        });
+
+        await FigmaRpc.call(setHandoffLinkFromMain, {
+          nodeId: component.id,
+          projectId,
+          componentId: result.id,
+        });
+
+        setLinkedComponentId(result.id);
+        setLinkedProjectId(projectId);
+        setPushMessage(`Created "${result.name}" in Handoff.`);
+      }
+
+      setPushStatus('success');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Push failed';
+      setPushMessage(msg);
+      setPushStatus('error');
+    } finally {
+      setPushProgress('');
+      setPushing(false);
+    }
+  }, [connectedProjects, meta, properties, component.id]);
 
   return (
     <div className="properties-view">
@@ -394,6 +558,74 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
       {showExport && exportedCode && (
         <div className="code-preview-wrapper" style={{ marginTop: '8px' }}>
           <CodeExport code={exportedCode} filename={`${meta.id || 'component'}.js`} />
+        </div>
+      )}
+
+      {hasConnectedProject && (
+        <div className="option-row" style={{ paddingTop: '12px' }}>
+          <div>
+            <h5>Handoff Component</h5>
+            <p style={{ fontSize: '11px', color: '#666', marginBottom: '8px' }}>
+              Link this Figma component to an existing Handoff component.
+            </p>
+          </div>
+          <div>
+            <select
+              className="Input"
+              value={linkedComponentId ?? ''}
+              disabled={linkingInProgress || !!linkedComponentId}
+              onChange={(e) => {
+                if (e.target.value) handleLinkComponent(e.target.value);
+              }}
+            >
+              <option value="">— Select a component —</option>
+              {handoffComponents.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            {linkedComponentId && (
+              <p style={{ fontSize: '10px', color: '#007700', marginTop: '4px' }}>
+                Linked to {handoffComponents.find(c => c.id === linkedComponentId)?.name ?? linkedComponentId}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {hasConnectedProject && (
+        <div className="option-row" style={{ paddingTop: '12px' }}>
+          <div>
+            <h5>Push to Handoff</h5>
+            <p style={{ fontSize: '11px', color: '#666' }}>
+              {linkedComponentId ? 'Update' : 'Send'} this component to the Handoff platform project{' '}
+              <strong>{connectedProjects[0][1].projectName}</strong>.
+            </p>
+            {pushing && pushProgress && (
+              <p style={{ fontSize: '11px', color: '#0969da', marginTop: '4px' }}>
+                {pushProgress}
+              </p>
+            )}
+          </div>
+          <div>
+            <button
+              className="btn-primary"
+              disabled={pushing}
+              onClick={handlePushToHandoff}
+              style={{ opacity: pushing ? 0.6 : 1 }}
+            >
+              {pushing ? 'Pushing…' : 'Push to Handoff'}
+            </button>
+            {pushStatus === 'success' && (
+              <p style={{ fontSize: '11px', color: '#007700', marginTop: '6px' }}>
+                ✓ {pushMessage}
+              </p>
+            )}
+            {pushStatus === 'error' && (
+              <p style={{ fontSize: '11px', color: '#cc0000', marginTop: '6px' }}>
+                ✗ {pushMessage}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>

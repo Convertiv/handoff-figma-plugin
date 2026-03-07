@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ReactComponent as CircleQuestionmarkIcon } from '../assets/icons/circle-questionmark.svg';
 import { ReactComponent as CircleQuestionmarkFilledIcon } from '../assets/icons/circle-questionmark-filled.svg';
 import { ReactComponent as CubeIcon } from '../assets/icons/cube.svg';
@@ -17,15 +17,61 @@ import FoundationsView from './foundations';
 import ComponentsView from './components';
 import VariablesView from './variables';
 import PagesView from './pages';
+import ProjectConnectView from './project-connect';
 import { usePluginContext } from "../contexts/plugin-context";
 import StartupView from "./startup";
 import figmaMessages from "../../common/messages/bus";
 import { navigateToComponentProperties } from "../../common/messages/definitions";
 
+// ─── Platform Status Bar ─────────────────────────────────────────────────────
+
+interface PlatformStatusBarProps {
+  onConnect: () => void;
+}
+
+const PlatformStatusBar: React.FunctionComponent<PlatformStatusBarProps> = ({ onConnect }) => {
+  const { userPluginSettings } = usePluginContext();
+  const connectedProjects = useMemo(
+    () => Object.entries(userPluginSettings?.handoffConnectedProjects ?? {}),
+    [userPluginSettings]
+  );
+  const isConnected = connectedProjects.length > 0;
+
+  if (isConnected) {
+    const [, firstGrant] = connectedProjects[0];
+    return (
+      <div className="platform-status-bar platform-status-bar--connected">
+        <span className="platform-status-bar__dot" />
+        <span className="platform-status-bar__label">{firstGrant.projectName}</span>
+        {firstGrant.siteUrl && (
+          <a
+            href={firstGrant.siteUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="platform-status-bar__site-link"
+            title="Open Handoff site"
+          >
+            View Site
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="platform-status-bar">
+      <button className="platform-status-bar__connect-btn" onClick={onConnect}>
+        Connect to Platform
+      </button>
+    </div>
+  );
+};
+
 const MainView: React.FunctionComponent = () => {
   const { hasLoaded } = usePluginContext();
   const [activeTab, setActiveTab] = useState("components");
   const [pendingComponentNavId, setPendingComponentNavId] = useState<string | null>(null);
+  const [showConnectProject, setShowConnectProject] = useState(false);
 
   useEffect(() => {
     const handler = ({ componentSetId }: { componentSetId: string }) => {
@@ -51,60 +97,79 @@ const MainView: React.FunctionComponent = () => {
 
   return (
     <Theme>
-      <Tabs.Root value={activeTab} onValueChange={setActiveTab} className="main-wrapper">
-        <Tabs.List className="main-nav">
-          <div>
-            <Tooltip content="Components" side="right" delayDuration={900}>
-              <span>
-                <Tabs.Trigger value="components"><CubeIcon /><CubeFilledIcon className="icon-active" /></Tabs.Trigger>
-              </span>
-            </Tooltip>
-            <Tooltip content="Styles" side="right" delayDuration={900} sideOffset={5}>
-              <span>
-                <Tabs.Trigger value="foundations"><GridIcon /><GridFilledIcon className="icon-active" /></Tabs.Trigger>
-              </span>
-            </Tooltip>
-            <Tooltip content="Variables" side="right" delayDuration={900} sideOffset={5}>
-              <span>
-                <Tabs.Trigger value="variables"><VariablesIcon /><VariablesFilledIcon className="icon-active" /></Tabs.Trigger>
-              </span>
-            </Tooltip>
-            <Tooltip content="Pages" side="right" delayDuration={900} sideOffset={5}>
-              <span>
-                <Tabs.Trigger value="pages"><LayersStackIcon /><LayersStackIcon className="icon-active" /></Tabs.Trigger>
-              </span>
-            </Tooltip>
-          </div>
-          <div>
-            <Tabs.Trigger value="help"><CircleQuestionmarkIcon /><CircleQuestionmarkFilledIcon className="icon-active" /></Tabs.Trigger>
-            <Tabs.Trigger value="settings"><SettingsGearIcon /><SettingsGearFilledIcon className="icon-active" /></Tabs.Trigger>
-          </div>
-        </Tabs.List>
+      {showConnectProject && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: '#fff',
+            zIndex: 1000,
+            overflow: 'auto',
+          }}
+        >
+          <ProjectConnectView
+            onDone={() => setShowConnectProject(false)}
+            onCancel={() => setShowConnectProject(false)}
+          />
+        </div>
+      )}
+      <div className="plugin-shell">
+        <Tabs.Root value={activeTab} onValueChange={setActiveTab} className="main-wrapper">
+          <Tabs.List className="main-nav">
+            <div>
+              <Tooltip content="Components" side="right" delayDuration={900}>
+                <span>
+                  <Tabs.Trigger value="components"><CubeIcon /><CubeFilledIcon className="icon-active" /></Tabs.Trigger>
+                </span>
+              </Tooltip>
+              <Tooltip content="Styles" side="right" delayDuration={900} sideOffset={5}>
+                <span>
+                  <Tabs.Trigger value="foundations"><GridIcon /><GridFilledIcon className="icon-active" /></Tabs.Trigger>
+                </span>
+              </Tooltip>
+              <Tooltip content="Variables" side="right" delayDuration={900} sideOffset={5}>
+                <span>
+                  <Tabs.Trigger value="variables"><VariablesIcon /><VariablesFilledIcon className="icon-active" /></Tabs.Trigger>
+                </span>
+              </Tooltip>
+              <Tooltip content="Patterns" side="right" delayDuration={900} sideOffset={5}>
+                <span>
+                  <Tabs.Trigger value="pages"><LayersStackIcon /><LayersStackIcon className="icon-active" /></Tabs.Trigger>
+                </span>
+              </Tooltip>
+            </div>
+            <div>
+              <Tabs.Trigger value="help"><CircleQuestionmarkIcon /><CircleQuestionmarkFilledIcon className="icon-active" /></Tabs.Trigger>
+              <Tabs.Trigger value="settings"><SettingsGearIcon /><SettingsGearFilledIcon className="icon-active" /></Tabs.Trigger>
+            </div>
+          </Tabs.List>
 
-        <Box>
-          <Tabs.Content value="components">
-            <ComponentsView
-              navigateToComponentId={pendingComponentNavId}
-              onNavigateConsumed={handleComponentNavConsumed}
-            />
-          </Tabs.Content>
-          <Tabs.Content value="foundations">
-            <FoundationsView />
-          </Tabs.Content>
-          <Tabs.Content value="variables">
-            <VariablesView />
-          </Tabs.Content>
-          <Tabs.Content value="pages">
-            <PagesView />
-          </Tabs.Content>
-          <Tabs.Content value="help">
-            <HelpView />
-          </Tabs.Content>
-          <Tabs.Content value="settings">
-            <SettingsView />
-          </Tabs.Content>
-        </Box>
-      </Tabs.Root>
+          <Box>
+            <Tabs.Content value="components">
+              <ComponentsView
+                navigateToComponentId={pendingComponentNavId}
+                onNavigateConsumed={handleComponentNavConsumed}
+              />
+            </Tabs.Content>
+            <Tabs.Content value="foundations">
+              <FoundationsView />
+            </Tabs.Content>
+            <Tabs.Content value="variables">
+              <VariablesView />
+            </Tabs.Content>
+            <Tabs.Content value="pages">
+              <PagesView />
+            </Tabs.Content>
+            <Tabs.Content value="help">
+              <HelpView />
+            </Tabs.Content>
+            <Tabs.Content value="settings">
+              <SettingsView onConnectProject={() => setShowConnectProject(true)} />
+            </Tabs.Content>
+          </Box>
+        </Tabs.Root>
+        <PlatformStatusBar onConnect={() => setShowConnectProject(true)} />
+      </div>
     </Theme>
   );
 };

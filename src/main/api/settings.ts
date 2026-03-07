@@ -12,8 +12,7 @@ export function defaultUserPluginSettings(): IUserPluginSettings {
     variablesUnit: "px",
     useExperimentalFeatures: false,
     integrations: '',
-    handoffServiceUrl: '',
-    handoffApiKey: '',
+    handoffConnectedProjects: {},
   };
 }
 

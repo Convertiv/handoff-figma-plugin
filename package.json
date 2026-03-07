@@ -7,6 +7,7 @@
     "analyze-bundle": "webpack --mode=production --env transpileOnly=true --profile --json > stats.json && webpack-bundle-analyzer stats.json ./dist",
     "build": "webpack --mode=production",
     "build:watch": "webpack --mode=development --watch",
+    "build:watch:local": "HANDOFF_BASE_URL=http://localhost:3000 webpack --mode=development --watch",
     "prettier:format": "prettier --write '**/*.{js,jsx,ts,tsx,css,json}' "
   },
   "dependencies": {

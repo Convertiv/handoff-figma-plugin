@@ -71,6 +71,9 @@ export function generatePageJs(page: IHandoffPage): string {
   if (page.meta.image) {
     lines.push(`  image: ${JSON.stringify(page.meta.image)},`);
   }
+  if (page.meta.figma) {
+    lines.push(`  figma: ${JSON.stringify(page.meta.figma)},`);
+  }
 
   const componentsList = page.components.map(c => JSON.stringify(c)).join(', ');
   lines.push(`  components: [${componentsList}],`);

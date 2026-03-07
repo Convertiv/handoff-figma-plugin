@@ -121,6 +121,9 @@ module.exports = (env, argv) => ({
     new InlineChunkHtmlPlugin(HtmlWebpackPlugin, [/ui/]),
     new DefinePlugin({
       __HANDOFF_PLUGIN_VERSION__: JSON.stringify(require('./package.json').version),
+      __HANDOFF_BASE_URL__: JSON.stringify(
+        process.env.HANDOFF_BASE_URL || 'https://platform.handoff.com'
+      ),
     }),
   ],
 });
