@@ -31,6 +31,7 @@ import {
   listComponents,
   linkFigmaComponent,
   uploadAsset,
+  getComponent,
   type HandoffComponent,
 } from "../services/handoff-api";
 
@@ -67,52 +68,152 @@ const defaultMeta: IHandoffComponentMeta = {
   should_not_do: [],
 };
 
+function hydrateMetaFromConfig(
+  config: Record<string, unknown>,
+  fallback: { slug: string; name: string }
+): IHandoffComponentMeta {
+  return {
+    id: (config.id as string) ?? fallback.slug,
+    version: (config.version as string) ?? '1.0.0',
+    title: (config.title as string) ?? fallback.name,
+    description: (config.description as string) ?? '',
+    type: (config.type as string) ?? 'block',
+    group: (config.group as string) ?? 'Content',
+    tags: (config.tags as string[]) ?? [],
+    should_do: (config.should_do as string[]) ?? [],
+    should_not_do: (config.should_not_do as string[]) ?? [],
+    image: config.image as string | undefined,
+    figma: config.figma as string | undefined,
+  };
+}
+
+function hydratePropertiesFromConfig(config: Record<string, unknown>): IHandoffProperty[] {
+  const propsObj = (config.properties ?? {}) as Record<string, any>;
+  return Object.entries(propsObj).map(([key, val]) => ({
+    key,
+    name: val.name ?? key,
+    type: (val.type ?? 'text') as HandoffPropertyType,
+    description: val.description,
+    linkedNodePath: val.linkedNodePath,
+    linkedPropertyName: val.linkedPropertyName,
+    rules: val.rules,
+    default: val.default,
+    properties: val.properties,
+    items: val.items,
+  }));
+}
+
 export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ component }) => {
-  const { userPluginSettings } = usePluginContext();
-  const [properties, setProperties] = useState<IHandoffProperty[]>(
-    component.metadata.handoffProperties || []
+  const { activeProject } = usePluginContext();
+  const hasConnectedProject = !!activeProject;
+
+  // ── View state ──
+  const [viewMode, setViewMode] = useState<'loading' | 'gate' | 'edit'>(
+    hasConnectedProject ? 'loading' : 'edit'
   );
-  const [meta, setMeta] = useState<IHandoffComponentMeta>(
-    component.metadata.handoffComponentMeta || {
-      ...defaultMeta,
-      id: slugify(component.metadata.name || component.name),
-      title: component.metadata.name || component.name,
-      description: component.description || '',
-    }
-  );
+  const [editMode, setEditMode] = useState<'create' | 'update'>('create');
+
+  // ── Form state ──
+  const [properties, setProperties] = useState<IHandoffProperty[]>([]);
+  const [meta, setMeta] = useState<IHandoffComponentMeta>(defaultMeta);
   const [showExport, setShowExport] = useState(false);
-  const [tagsInput, setTagsInput] = useState((meta.tags || []).join(', '));
+  const [tagsInput, setTagsInput] = useState('');
   const [shouldDoInput, setShouldDoInput] = useState('');
   const [shouldNotDoInput, setShouldNotDoInput] = useState('');
 
-  // Push to Handoff state
+  // ── Push state ──
   const [pushing, setPushing] = useState(false);
   const [pushStatus, setPushStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [pushMessage, setPushMessage] = useState('');
   const [pushProgress, setPushProgress] = useState('');
 
-  // Handoff component linking state
+  // ── Platform state ──
   const [handoffComponents, setHandoffComponents] = useState<HandoffComponent[]>([]);
   const [linkedComponentId, setLinkedComponentId] = useState<string | null>(null);
   const [linkedProjectId, setLinkedProjectId] = useState<string | null>(null);
-  const [linkingInProgress, setLinkingInProgress] = useState(false);
+  const [platformComponent, setPlatformComponent] = useState<HandoffComponent | null>(null);
+  const [loadingComponent, setLoadingComponent] = useState(false);
 
+  // ── Detected properties ──
   const detectedProperties = useRpcCall(
     getComponentPropertiesFromMain,
     { componentSetId: component.id },
     [component.id]
   );
 
+  // ── Initialization: check link + load components ──
   useEffect(() => {
-    setProperties(component.metadata.handoffProperties || []);
-    setMeta(component.metadata.handoffComponentMeta || {
-      ...defaultMeta,
-      id: slugify(component.metadata.name || component.name),
-      title: component.metadata.name || component.name,
-      description: component.description || '',
-    });
-  }, [component.metadata]);
+    setShowExport(false);
+    setPushStatus('idle');
+    setPushMessage('');
+    setPlatformComponent(null);
 
+    if (!hasConnectedProject) {
+      const localMeta = component.metadata.handoffComponentMeta || {
+        ...defaultMeta,
+        id: slugify(component.metadata.name || component.name),
+        title: component.metadata.name || component.name,
+        description: component.description || '',
+      };
+      setMeta(localMeta);
+      setTagsInput((localMeta.tags || []).join(', '));
+      setProperties(component.metadata.handoffProperties || []);
+      setLinkedComponentId(null);
+      setLinkedProjectId(null);
+      setEditMode('create');
+      setViewMode('edit');
+      return;
+    }
+
+    setViewMode('loading');
+    const { projectId, grant } = activeProject!;
+
+    listComponents(projectId, grant.token)
+      .then(setHandoffComponents)
+      .catch((err) => console.error('Failed to load components:', err));
+
+    FigmaRpc.call(getHandoffLinkFromMain, { nodeId: component.id })
+      .then(async (link) => {
+        if (link.componentId && link.projectId === projectId) {
+          setLinkedComponentId(link.componentId);
+          setLinkedProjectId(link.projectId);
+          try {
+            const comp = await getComponent(projectId, link.componentId, grant.token);
+            setPlatformComponent(comp);
+            const config = comp.configJson ?? {};
+            const hydrated = hydrateMetaFromConfig(config, { slug: comp.slug, name: comp.name });
+            const hydratedProps = hydratePropertiesFromConfig(config);
+            setMeta(hydrated);
+            setTagsInput((hydrated.tags || []).join(', '));
+            setProperties(hydratedProps);
+            setEditMode('update');
+          } catch (err) {
+            console.error('Failed to fetch linked component:', err);
+            const localMeta = component.metadata.handoffComponentMeta || {
+              ...defaultMeta,
+              id: slugify(component.metadata.name || component.name),
+              title: component.metadata.name || component.name,
+            };
+            setMeta(localMeta);
+            setTagsInput((localMeta.tags || []).join(', '));
+            setProperties(component.metadata.handoffProperties || []);
+            setEditMode('update');
+          }
+          setViewMode('edit');
+        } else {
+          setLinkedComponentId(null);
+          setLinkedProjectId(null);
+          setViewMode('gate');
+        }
+      })
+      .catch(() => {
+        setLinkedComponentId(null);
+        setLinkedProjectId(null);
+        setViewMode('gate');
+      });
+  }, [hasConnectedProject, component.id]);
+
+  // ── Persistence helpers ──
   const saveProperties = useCallback((updated: IHandoffProperty[]) => {
     setProperties(updated);
     figmaMessages.publish(setHandoffMetadataFromMain({
@@ -135,6 +236,7 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
     }));
   }, [component]);
 
+  // ── Property CRUD ──
   const addProperty = useCallback(() => {
     const newProp: IHandoffProperty = {
       key: `property${properties.length + 1}`,
@@ -167,11 +269,40 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
     }
   }, [detectedProperties, properties, saveProperties]);
 
+  const autoMapProperties = useCallback(() => {
+    if (!detectedProperties || detectedProperties.length === 0) return;
+
+    const updated = properties.map(prop => {
+      if (prop.linkedPropertyName) return prop;
+
+      let match = detectedProperties.find(d => d.key === prop.key);
+      if (!match) {
+        match = detectedProperties.find(d =>
+          d.name.toLowerCase() === prop.name.toLowerCase() ||
+          slugify(d.name) === slugify(prop.name)
+        );
+      }
+      if (match) {
+        return {
+          ...prop,
+          linkedNodePath: match.nodePath,
+          linkedPropertyName: match.figmaPropertyName || match.key,
+          default: match.defaultValue ?? prop.default,
+        };
+      }
+      return prop;
+    });
+
+    saveProperties(updated);
+  }, [detectedProperties, properties, saveProperties]);
+
+  // ── Export ──
   const exportedCode = useMemo(() => {
     if (!showExport) return '';
     return generateComponentJs(meta, properties);
   }, [showExport, meta, properties]);
 
+  // ── Tag / guideline helpers ──
   const handleTagsBlur = useCallback(() => {
     const tags = tagsInput.split(',').map(t => t.trim()).filter(Boolean);
     saveMeta({ ...meta, tags });
@@ -201,39 +332,12 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
     saveMeta({ ...meta, should_not_do: updated });
   }, [meta, saveMeta]);
 
-  const connectedProjects = Object.entries(userPluginSettings?.handoffConnectedProjects ?? {});
-  const hasConnectedProject = connectedProjects.length > 0;
-
-  // Fetch Handoff components and check existing link when connected
-  useEffect(() => {
-    if (!hasConnectedProject) return;
-    const [projectId, grant] = connectedProjects[0];
-
-    listComponents(projectId, grant.token)
-      .then(setHandoffComponents)
-      .catch((err) => console.error('Failed to load components:', err));
-
-    FigmaRpc.call(getHandoffLinkFromMain, { nodeId: component.id })
-      .then((link) => {
-        if (link.componentId && link.projectId === projectId) {
-          setLinkedComponentId(link.componentId);
-          setLinkedProjectId(link.projectId);
-        } else {
-          setLinkedComponentId(null);
-          setLinkedProjectId(null);
-        }
-      })
-      .catch(() => {
-        setLinkedComponentId(null);
-        setLinkedProjectId(null);
-      });
-  }, [hasConnectedProject, connectedProjects, component.id]);
-
+  // ── Gate handlers ──
   const handleLinkComponent = useCallback(async (handoffComponentId: string) => {
-    if (connectedProjects.length === 0 || !handoffComponentId) return;
-    const [projectId, grant] = connectedProjects[0];
+    if (!activeProject || !handoffComponentId) return;
+    const { projectId, grant } = activeProject;
 
-    setLinkingInProgress(true);
+    setLoadingComponent(true);
     try {
       await FigmaRpc.call(setHandoffLinkFromMain, {
         nodeId: component.id,
@@ -249,16 +353,41 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
 
       setLinkedComponentId(handoffComponentId);
       setLinkedProjectId(projectId);
+
+      const comp = await getComponent(projectId, handoffComponentId, grant.token);
+      setPlatformComponent(comp);
+      const config = comp.configJson ?? {};
+      const hydrated = hydrateMetaFromConfig(config, { slug: comp.slug, name: comp.name });
+      const hydratedProps = hydratePropertiesFromConfig(config);
+      setMeta(hydrated);
+      setTagsInput((hydrated.tags || []).join(', '));
+      setProperties(hydratedProps);
+      setEditMode('update');
+      setViewMode('edit');
     } catch (err) {
       console.error('Failed to link component:', err);
     } finally {
-      setLinkingInProgress(false);
+      setLoadingComponent(false);
     }
-  }, [connectedProjects, component]);
+  }, [activeProject, component]);
 
+  const handleCreateNew = useCallback(() => {
+    setMeta({
+      ...defaultMeta,
+      id: slugify(component.metadata.name || component.name),
+      title: component.metadata.name || component.name,
+      description: component.description || '',
+    });
+    setTagsInput('');
+    setProperties([]);
+    setEditMode('create');
+    setViewMode('edit');
+  }, [component]);
+
+  // ── Push ──
   const handlePushToHandoff = useCallback(async () => {
-    if (connectedProjects.length === 0) return;
-    const [projectId, grant] = connectedProjects[0];
+    if (!activeProject) return;
+    const { projectId, grant } = activeProject;
 
     setPushing(true);
     setPushStatus('idle');
@@ -268,7 +397,6 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
     try {
       const pushMeta = { ...meta };
 
-      // Capture a thumbnail of the component
       setPushProgress('Capturing thumbnail…');
       try {
         const thumbExport = await FigmaRpc.call(exportImageFromMain, {
@@ -284,7 +412,6 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
         console.error('Failed to upload component thumbnail:', err);
       }
 
-      // Build the Figma URL for this component
       try {
         const { fileKey } = await FigmaRpc.call(getFileKeyFromMain, null);
         if (fileKey) {
@@ -321,6 +448,7 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
 
         setLinkedComponentId(result.id);
         setLinkedProjectId(projectId);
+        setEditMode('update');
         setPushMessage(`Created "${result.name}" in Handoff.`);
       }
 
@@ -333,10 +461,118 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
       setPushProgress('');
       setPushing(false);
     }
-  }, [connectedProjects, meta, properties, component.id]);
+  }, [activeProject, meta, properties, component.id, linkedComponentId, linkedProjectId]);
 
+  // ── Mapping summary ──
+  const mappedCount = useMemo(
+    () => properties.filter(p => p.linkedPropertyName).length,
+    [properties]
+  );
+
+  // ── Render ──
+
+  if (viewMode === 'loading') {
+    return (
+      <div className="properties-view" style={{ padding: '24px', textAlign: 'center' }}>
+        <p style={{ color: '#999', fontSize: '12px' }}>Loading component data…</p>
+      </div>
+    );
+  }
+
+  if (viewMode === 'gate') {
+    return (
+      <div className="properties-view">
+        <div className="option-row">
+          <div>
+            <h5>Link to Handoff</h5>
+            <p style={{ marginBottom: '14px' }}>
+              Link this Figma component to an existing Handoff component in{' '}
+              <strong>{activeProject?.grant?.projectName}</strong>, or create a new one.
+            </p>
+          </div>
+          <div>
+            <select
+              className="Input"
+              value=""
+              disabled={loadingComponent}
+              onChange={(e) => {
+                if (e.target.value) handleLinkComponent(e.target.value);
+              }}
+              style={{ marginBottom: '12px' }}
+            >
+              <option value="">— Select a component —</option>
+              {handoffComponents.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            {loadingComponent && (
+              <p style={{ fontSize: '11px', color: '#0969da', marginBottom: '8px' }}>
+                Linking…
+              </p>
+            )}
+            <button
+              className="btn-primary"
+              disabled={loadingComponent}
+              onClick={handleCreateNew}
+              style={{ width: '100%' }}
+            >
+              Create New Component
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Edit view ──
   return (
     <div className="properties-view">
+      {/* Platform link indicator */}
+      {hasConnectedProject && linkedComponentId && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          padding: '8px 12px',
+          backgroundColor: '#f0f7ff',
+          borderRadius: '4px',
+          marginBottom: '12px',
+          fontSize: '11px',
+          color: '#0550ae',
+        }}>
+          <span style={{
+            width: '6px',
+            height: '6px',
+            borderRadius: '50%',
+            backgroundColor: '#0969da',
+            flexShrink: 0,
+          }} />
+          Linked to <strong>{platformComponent?.name || linkedComponentId}</strong>
+        </div>
+      )}
+      {hasConnectedProject && !linkedComponentId && editMode === 'create' && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '8px 12px',
+          backgroundColor: '#fffce0',
+          borderRadius: '4px',
+          marginBottom: '12px',
+          fontSize: '11px',
+          color: '#6f5d00',
+        }}>
+          <span>New component — will be created on first push</span>
+          <a
+            href="#"
+            onClick={(e) => { e.preventDefault(); setViewMode('gate'); }}
+            style={{ fontSize: '11px', color: '#0969da' }}
+          >
+            Link existing instead
+          </a>
+        </div>
+      )}
+
       <div className="option-row">
         <div>
           <h5>Component Metadata</h5>
@@ -502,16 +738,27 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
         </div>
       </div>
 
+      {/* Property Mapping */}
       <div className="option-row">
         <div>
           <h5>Content Properties</h5>
           <p style={{ marginBottom: '8px' }}>
-            Define the content schema for this component. Properties describe editable content slots (text, images, buttons, etc.).
+            Define the content schema and link Figma properties to Handoff properties.
           </p>
           {detectedProperties && detectedProperties.length > 0 && (
-            <a href="#" onClick={(e) => { e.preventDefault(); importDetected(); }}>
-              Auto-detect from Figma ({detectedProperties.length} found)
-            </a>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <a href="#" onClick={(e) => { e.preventDefault(); importDetected(); }} style={{ fontSize: '12px' }}>
+                Import unlinked ({detectedProperties.length} detected)
+              </a>
+              <a href="#" onClick={(e) => { e.preventDefault(); autoMapProperties(); }} style={{ fontSize: '12px' }}>
+                Auto-map
+              </a>
+            </div>
+          )}
+          {properties.length > 0 && detectedProperties && detectedProperties.length > 0 && (
+            <p style={{ fontSize: '10px', color: '#666', marginTop: '4px' }}>
+              {mappedCount} of {properties.length} propert{properties.length === 1 ? 'y' : 'ies'} linked to Figma
+            </p>
           )}
         </div>
         <div>
@@ -524,13 +771,14 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
                   index={index}
                   onUpdate={(updates) => updateProperty(index, updates)}
                   onRemove={() => removeProperty(index)}
+                  detectedProperties={detectedProperties ?? undefined}
                 />
               ))}
             </Accordion.Root>
           )}
           {properties.length === 0 && (
             <p className="mono" style={{ fontSize: '11px', color: '#999', marginBottom: '8px' }}>
-              No properties defined. Click "Auto-detect" above or add manually.
+              No properties defined. Click &ldquo;Import unlinked&rdquo; above or add manually.
             </p>
           )}
           <a href="#" onClick={(e) => { e.preventDefault(); addProperty(); }} style={{ fontSize: '12px' }}>
@@ -564,41 +812,10 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
       {hasConnectedProject && (
         <div className="option-row" style={{ paddingTop: '12px' }}>
           <div>
-            <h5>Handoff Component</h5>
-            <p style={{ fontSize: '11px', color: '#666', marginBottom: '8px' }}>
-              Link this Figma component to an existing Handoff component.
-            </p>
-          </div>
-          <div>
-            <select
-              className="Input"
-              value={linkedComponentId ?? ''}
-              disabled={linkingInProgress || !!linkedComponentId}
-              onChange={(e) => {
-                if (e.target.value) handleLinkComponent(e.target.value);
-              }}
-            >
-              <option value="">— Select a component —</option>
-              {handoffComponents.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-            {linkedComponentId && (
-              <p style={{ fontSize: '10px', color: '#007700', marginTop: '4px' }}>
-                Linked to {handoffComponents.find(c => c.id === linkedComponentId)?.name ?? linkedComponentId}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {hasConnectedProject && (
-        <div className="option-row" style={{ paddingTop: '12px' }}>
-          <div>
             <h5>Push to Handoff</h5>
             <p style={{ fontSize: '11px', color: '#666' }}>
               {linkedComponentId ? 'Update' : 'Send'} this component to the Handoff platform project{' '}
-              <strong>{connectedProjects[0][1].projectName}</strong>.
+              <strong>{activeProject?.grant?.projectName}</strong>.
             </p>
             {pushing && pushProgress && (
               <p style={{ fontSize: '11px', color: '#0969da', marginTop: '4px' }}>
@@ -632,11 +849,14 @@ export const PropertiesView: React.FunctionComponent<IPropertiesViewProps> = ({ 
   );
 };
 
+// ── PropertyItem with Figma mapping dropdown ──
+
 interface IPropertyItemProps {
   property: IHandoffProperty;
   index: number;
   onUpdate: (updates: Partial<IHandoffProperty>) => void;
   onRemove: () => void;
+  detectedProperties?: IDetectedProperty[];
 }
 
 const PropertyItem: React.FunctionComponent<IPropertyItemProps> = ({
@@ -644,6 +864,7 @@ const PropertyItem: React.FunctionComponent<IPropertyItemProps> = ({
   index,
   onUpdate,
   onRemove,
+  detectedProperties,
 }) => {
   const [name, setName] = useState(property.name);
   const [key, setKey] = useState(property.key);
@@ -684,9 +905,12 @@ const PropertyItem: React.FunctionComponent<IPropertyItemProps> = ({
     <Accordion.Item value={`prop-${index}`} className="AccordionItem">
       <Accordion.Header className="AccordionHeader">
         <Accordion.Trigger className="AccordionTrigger">
-          <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <ChevronDownIcon className="AccordionChevron" aria-hidden />
             {property.name || '(unnamed)'}
+            {property.linkedPropertyName && (
+              <span style={{ fontSize: '9px', color: '#0969da', marginLeft: '2px' }} title="Linked to Figma">●</span>
+            )}
           </div>
           <div>
             <span className="mono">{property.type}</span>
@@ -696,6 +920,45 @@ const PropertyItem: React.FunctionComponent<IPropertyItemProps> = ({
       <Accordion.Content className="AccordionContent">
         <div className="AccordionContentText" style={{ padding: '8px 0' }}>
           <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
+            {/* Figma property link dropdown */}
+            {detectedProperties && detectedProperties.length > 0 && (
+              <Form.Field className="FormField" name="figmaLink" style={{ marginBottom: '8px' }}>
+                <Form.Label className="FormLabel" style={{ color: '#0969da' }}>
+                  Linked Figma Property
+                </Form.Label>
+                <Form.Control asChild>
+                  <select
+                    className="Input"
+                    value={property.linkedPropertyName || ''}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) {
+                        onUpdate({ linkedNodePath: undefined, linkedPropertyName: undefined });
+                        return;
+                      }
+                      const detected = detectedProperties.find(d =>
+                        (d.figmaPropertyName || d.key) === val
+                      );
+                      if (detected) {
+                        onUpdate({
+                          linkedNodePath: detected.nodePath,
+                          linkedPropertyName: detected.figmaPropertyName || detected.key,
+                          default: detected.defaultValue ?? property.default,
+                        });
+                      }
+                    }}
+                  >
+                    <option value="">— None / Manual —</option>
+                    {detectedProperties.map((d) => (
+                      <option key={d.key} value={d.figmaPropertyName || d.key}>
+                        {d.name} ({d.suggestedType})
+                      </option>
+                    ))}
+                  </select>
+                </Form.Control>
+              </Form.Field>
+            )}
+
             <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
               <Form.Field className="FormField" name="propName" style={{ flex: 1 }}>
                 <Form.Label className="FormLabel">Name</Form.Label>
@@ -746,20 +1009,6 @@ const PropertyItem: React.FunctionComponent<IPropertyItemProps> = ({
                 />
               </Form.Control>
             </Form.Field>
-            {property.linkedNodePath && (
-              <div style={{ marginBottom: '8px' }}>
-                <small className="mono" style={{ color: '#999' }}>
-                  Linked: {property.linkedNodePath}
-                </small>
-              </div>
-            )}
-            {property.linkedPropertyName && (
-              <div style={{ marginBottom: '8px' }}>
-                <small className="mono" style={{ color: '#999' }}>
-                  Figma Property: {property.linkedPropertyName}
-                </small>
-              </div>
-            )}
             <Form.Field className="FormField" name="propDefault" style={{ marginBottom: '8px' }}>
               <Form.Label className="FormLabel">Default Value</Form.Label>
               <Form.Control asChild>

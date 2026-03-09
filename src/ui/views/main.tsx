@@ -30,38 +30,87 @@ interface PlatformStatusBarProps {
 }
 
 const PlatformStatusBar: React.FunctionComponent<PlatformStatusBarProps> = ({ onConnect }) => {
-  const { userPluginSettings } = usePluginContext();
+  const { userPluginSettings, activeProject, setActiveProjectId } = usePluginContext();
   const connectedProjects = useMemo(
     () => Object.entries(userPluginSettings?.handoffConnectedProjects ?? {}),
     [userPluginSettings]
   );
-  const isConnected = connectedProjects.length > 0;
+  const hasAnyProject = connectedProjects.length > 0;
 
-  if (isConnected) {
-    const [, firstGrant] = connectedProjects[0];
+  if (!hasAnyProject) {
     return (
-      <div className="platform-status-bar platform-status-bar--connected">
-        <span className="platform-status-bar__dot" />
-        <span className="platform-status-bar__label">{firstGrant.projectName}</span>
-        {firstGrant.siteUrl && (
-          <a
-            href={firstGrant.siteUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="platform-status-bar__site-link"
-            title="Open Handoff site"
-          >
-            View Site
-          </a>
-        )}
+      <div className="platform-status-bar">
+        <button className="platform-status-bar__connect-btn" onClick={onConnect}>
+          Connect to Platform
+        </button>
       </div>
     );
   }
 
+  if (!activeProject && connectedProjects.length > 1) {
+    return (
+      <div className="platform-status-bar">
+        <select
+          className="platform-status-bar__project-select"
+          value=""
+          onChange={(e) => {
+            if (e.target.value) setActiveProjectId(e.target.value);
+          }}
+        >
+          <option value="">— Select project for this file —</option>
+          {connectedProjects.map(([pid, grant]) => (
+            <option key={pid} value={pid}>{grant.projectName}</option>
+          ))}
+        </select>
+        <button
+          className="platform-status-bar__connect-btn"
+          onClick={onConnect}
+          style={{ marginLeft: '6px', flexShrink: 0 }}
+        >
+          +
+        </button>
+      </div>
+    );
+  }
+
+  const grant = activeProject?.grant ?? connectedProjects[0][1];
+  const projectId = activeProject?.projectId ?? connectedProjects[0][0];
+
   return (
-    <div className="platform-status-bar">
-      <button className="platform-status-bar__connect-btn" onClick={onConnect}>
-        Connect to Platform
+    <div className="platform-status-bar platform-status-bar--connected">
+      <span className="platform-status-bar__dot" />
+      {connectedProjects.length > 1 ? (
+        <select
+          className="platform-status-bar__project-select"
+          value={projectId}
+          onChange={(e) => {
+            if (e.target.value) setActiveProjectId(e.target.value);
+          }}
+        >
+          {connectedProjects.map(([pid, g]) => (
+            <option key={pid} value={pid}>{g.projectName}</option>
+          ))}
+        </select>
+      ) : (
+        <span className="platform-status-bar__label">{grant.projectName}</span>
+      )}
+      {grant.siteUrl && (
+        <a
+          href={grant.siteUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="platform-status-bar__site-link"
+          title="Open Handoff site"
+        >
+          View Site
+        </a>
+      )}
+      <button
+        className="platform-status-bar__connect-btn"
+        onClick={onConnect}
+        style={{ marginLeft: '6px', flexShrink: 0 }}
+      >
+        +
       </button>
     </div>
   );

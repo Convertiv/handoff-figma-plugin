@@ -27,7 +27,10 @@ import {
   getHandoffLinkFromMain,
   setHandoffLinkFromMain,
   clearHandoffLinkFromMain,
+  getHandoffLinksFromMain,
   getFileKeyFromMain,
+  getFileProjectIdFromMain,
+  setFileProjectIdFromMain,
 } from "../../common/messages/definitions";
 import { UiBaseNode } from "../../common/types";
 import { getHandoffMetadata, getVariantNames } from "../api/metadata";
@@ -253,7 +256,32 @@ export function registerRpcHandlers() {
     return { success: true };
   });
 
+  FigmaRpc.handle(getHandoffLinksFromMain, async ({ nodeIds }) => {
+    const result: Record<string, { componentId: string | null; projectId: string | null }> = {};
+    for (const nodeId of nodeIds) {
+      try {
+        const node = await getNodeById(nodeId);
+        result[nodeId] = node ? getHandoffNodeLink(node) : { componentId: null, projectId: null };
+      } catch {
+        result[nodeId] = { componentId: null, projectId: null };
+      }
+    }
+    return result;
+  });
+
   FigmaRpc.handle(getFileKeyFromMain, () => {
     return { fileKey: figma.fileKey ?? '' };
+  });
+
+  // ─── Per-file project association ──────────────────────────────────────────
+
+  FigmaRpc.handle(getFileProjectIdFromMain, () => {
+    const projectId = figma.root.getPluginData('handoffProjectId') || null;
+    return { projectId };
+  });
+
+  FigmaRpc.handle(setFileProjectIdFromMain, ({ projectId }) => {
+    figma.root.setPluginData('handoffProjectId', projectId);
+    return { success: true };
   });
 }

@@ -119,6 +119,7 @@ export interface IFrameInstanceInfo {
   propertiesDefined: boolean;
   propertyValues: Record<string, any>;
   images: IDetectedImage[];
+  handoffLink?: { componentId: string; projectId: string } | null;
 }
 
 export interface IHandoffPageMeta {

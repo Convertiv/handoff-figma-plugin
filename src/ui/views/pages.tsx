@@ -15,6 +15,7 @@ import {
   exportImageFromMain,
   getFileKeyFromMain,
   changeSelection,
+  getHandoffLinksFromMain,
 } from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
 import figmaMessages from "../../common/messages/bus";
@@ -24,15 +25,15 @@ import { slugify } from "../utils";
 import {
   uploadAsset,
   pushPattern,
+  updatePattern,
   listPatterns,
   updatePatternPluginMeta,
-  updatePattern,
   type HandoffPattern,
 } from "../services/handoff-api";
 import { buildImageZip, downloadBlob, ZipImageEntry } from "../services/image-zip";
 
 const PagesView: React.FunctionComponent = () => {
-  const { selection, userPluginSettings } = usePluginContext();
+  const { selection, activeProject } = usePluginContext();
   const [instances, setInstances] = useState<IFrameInstanceInfo[]>([]);
   const [loading, setLoading] = useState(false);
   const [scannedFrameId, setScannedFrameId] = useState<string | null>(null);
@@ -56,6 +57,13 @@ const PagesView: React.FunctionComponent = () => {
   const [patternsLoading, setPatternsLoading] = useState(false);
   const [linkingPatternId, setLinkingPatternId] = useState<string | null>(null);
 
+  // Pattern link state
+  const [linkedPatternId, setLinkedPatternId] = useState<string | null>(null);
+  const [patternViewMode, setPatternViewMode] = useState<'scan' | 'gate' | 'edit'>('scan');
+
+  // Component link validation
+  const [linkCheckDone, setLinkCheckDone] = useState(false);
+
   const selectedFrameId = useMemo(() => {
     if (selection && selection.length === 1) {
       const sel = selection[0];
@@ -66,19 +74,122 @@ const PagesView: React.FunctionComponent = () => {
     return null;
   }, [selection]);
 
+  const hasConnectedProject = !!activeProject;
+
+  // Fetch patterns from the platform when connected
+  useEffect(() => {
+    if (!hasConnectedProject) {
+      setPlatformPatterns([]);
+      return;
+    }
+    const { projectId, grant } = activeProject!;
+    setPatternsLoading(true);
+    listPatterns(projectId, grant.token)
+      .then(setPlatformPatterns)
+      .catch((err) => console.error('Failed to load patterns:', err))
+      .finally(() => setPatternsLoading(false));
+  }, [hasConnectedProject, activeProject]);
+
+  // Check component links after scanning
+  const checkComponentLinks = useCallback(async (scannedInstances: IFrameInstanceInfo[]) => {
+    if (!hasConnectedProject) {
+      setLinkCheckDone(true);
+      return scannedInstances;
+    }
+
+    const uniqueSetIds = [...new Set(
+      scannedInstances
+        .map(inst => inst.componentSetId)
+        .filter((id): id is string => !!id)
+    )];
+
+    if (uniqueSetIds.length === 0) {
+      setLinkCheckDone(true);
+      return scannedInstances;
+    }
+
+    try {
+      const links = await FigmaRpc.call(getHandoffLinksFromMain, { nodeIds: uniqueSetIds });
+
+      const enriched = scannedInstances.map(inst => {
+        if (!inst.componentSetId) return { ...inst, handoffLink: null };
+        const link = links[inst.componentSetId];
+        if (link?.componentId && link?.projectId) {
+          return {
+            ...inst,
+            handoffLink: { componentId: link.componentId, projectId: link.projectId },
+            handoffComponentId: inst.handoffComponentId || link.componentId,
+          };
+        }
+        return { ...inst, handoffLink: null };
+      });
+
+      setLinkCheckDone(true);
+      return enriched;
+    } catch (err) {
+      console.error('Failed to check component links:', err);
+      setLinkCheckDone(true);
+      return scannedInstances;
+    }
+  }, [hasConnectedProject]);
+
   const scanFrame = useCallback(async () => {
     if (!selectedFrameId) return;
     setLoading(true);
+    setLinkCheckDone(false);
     try {
       const result = await FigmaRpc.call(getFrameInstancesFromMain, { frameNodeId: selectedFrameId });
-      setInstances(result);
+      const enriched = await checkComponentLinks(result);
+      setInstances(enriched);
       setScannedFrameId(selectedFrameId);
+
+      // Check if this frame is already linked to a platform pattern
+      if (hasConnectedProject) {
+        const linkedPattern = platformPatterns.find(p =>
+          (p.pluginMeta as any)?.figmaFrameNodeId === selectedFrameId
+        );
+        if (linkedPattern) {
+          setLinkedPatternId(linkedPattern.id);
+          const config = linkedPattern.configJson ?? {};
+          setMeta({
+            title: (config.title as string) || linkedPattern.name,
+            description: (config.description as string) || '',
+            group: (config.group as string) || 'Templates',
+            image: config.image as string | undefined,
+            figma: config.figma as string | undefined,
+          });
+          setPatternViewMode('edit');
+        } else {
+          setLinkedPatternId(null);
+          setPatternViewMode(hasConnectedProject ? 'gate' : 'edit');
+        }
+      } else {
+        setPatternViewMode('edit');
+      }
     } catch (error) {
       console.error("Failed to scan frame:", error);
       setInstances([]);
     }
     setLoading(false);
-  }, [selectedFrameId]);
+  }, [selectedFrameId, checkComponentLinks, hasConnectedProject, platformPatterns]);
+
+  // Counts
+  const unlinkedInstances = useMemo(
+    () => hasConnectedProject && linkCheckDone
+      ? instances.filter(i => !i.handoffLink)
+      : [],
+    [instances, hasConnectedProject, linkCheckDone]
+  );
+
+  const allComponentsLinked = useMemo(
+    () => !hasConnectedProject || (linkCheckDone && unlinkedInstances.length === 0),
+    [hasConnectedProject, linkCheckDone, unlinkedInstances]
+  );
+
+  const undefinedCount = useMemo(
+    () => instances.filter(i => !i.propertiesDefined).length,
+    [instances]
+  );
 
   const updateInstanceComponentId = useCallback((index: number, newId: string) => {
     setInstances(prev => {
@@ -107,11 +218,6 @@ const PagesView: React.FunctionComponent = () => {
     figmaMessages.publish(navigateToComponentProperties({ componentSetId }));
   }, []);
 
-  const undefinedCount = useMemo(
-    () => instances.filter(i => !i.propertiesDefined).length,
-    [instances]
-  );
-
   const allImages = useMemo(() => {
     const images: (IDetectedImage & { instanceIndex: number })[] = [];
     instances.forEach((inst, idx) => {
@@ -124,26 +230,7 @@ const PagesView: React.FunctionComponent = () => {
 
   const totalImageCount = allImages.length;
 
-  const connectedProjects = useMemo(
-    () => Object.entries(userPluginSettings?.handoffConnectedProjects ?? {}),
-    [userPluginSettings]
-  );
-
-  const hasConnectedProject = connectedProjects.length > 0;
-
-  // Fetch patterns from the platform when connected
-  useEffect(() => {
-    if (!hasConnectedProject) {
-      setPlatformPatterns([]);
-      return;
-    }
-    const [projectId, grant] = connectedProjects[0];
-    setPatternsLoading(true);
-    listPatterns(projectId, grant.token)
-      .then(setPlatformPatterns)
-      .catch((err) => console.error('Failed to load patterns:', err))
-      .finally(() => setPatternsLoading(false));
-  }, [hasConnectedProject, connectedProjects]);
+  // ── Pattern sidebar handlers ──
 
   const handlePatternClick = useCallback(async (pattern: HandoffPattern) => {
     const frameNodeId = (pattern.pluginMeta as any)?.figmaFrameNodeId as string | undefined;
@@ -157,14 +244,15 @@ const PagesView: React.FunctionComponent = () => {
         image: config.image as string | undefined,
         figma: config.figma as string | undefined,
       });
+      setLinkedPatternId(pattern.id);
     } else {
       setLinkingPatternId(pattern.id);
     }
   }, []);
 
   const handleLinkFrame = useCallback(async (patternId: string) => {
-    if (!selectedFrameId || connectedProjects.length === 0) return;
-    const [projectId, grant] = connectedProjects[0];
+    if (!selectedFrameId || !activeProject) return;
+    const { projectId, grant } = activeProject;
 
     try {
       const { fileKey } = await FigmaRpc.call(getFileKeyFromMain, null);
@@ -201,16 +289,83 @@ const PagesView: React.FunctionComponent = () => {
             : p
         )
       );
+
+      setLinkedPatternId(patternId);
       setLinkingPatternId(null);
+
+      const pattern = platformPatterns.find(p => p.id === patternId);
+      if (pattern) {
+        const config = pattern.configJson ?? {};
+        setMeta({
+          title: (config.title as string) || pattern.name,
+          description: (config.description as string) || '',
+          group: (config.group as string) || 'Templates',
+          image: config.image as string | undefined,
+          figma: config.figma as string | undefined,
+        });
+      }
+      setPatternViewMode('edit');
     } catch (err) {
       console.error('Failed to link frame:', err);
     }
-  }, [selectedFrameId, connectedProjects, platformPatterns]);
+  }, [selectedFrameId, activeProject, platformPatterns]);
+
+  // ── Pattern gate handlers ──
+
+  const handleLinkToPattern = useCallback((patternId: string) => {
+    const pattern = platformPatterns.find(p => p.id === patternId);
+    if (!pattern || !activeProject) return;
+    const { projectId, grant } = activeProject;
+
+    setLinkedPatternId(patternId);
+
+    const config = pattern.configJson ?? {};
+    setMeta({
+      title: (config.title as string) || pattern.name,
+      description: (config.description as string) || '',
+      group: (config.group as string) || 'Templates',
+      image: config.image as string | undefined,
+      figma: config.figma as string | undefined,
+    });
+
+    if (scannedFrameId) {
+      updatePatternPluginMeta(projectId, patternId, grant.token, {
+        figmaFrameNodeId: scannedFrameId,
+      }).then(() => {
+        setPlatformPatterns(prev =>
+          prev.map(p =>
+            p.id === patternId
+              ? { ...p, pluginMeta: { ...(p.pluginMeta ?? {}), figmaFrameNodeId: scannedFrameId } }
+              : p
+          )
+        );
+      }).catch(err => console.error('Failed to save pattern link:', err));
+    }
+
+    setPatternViewMode('edit');
+  }, [platformPatterns, activeProject, scannedFrameId]);
+
+  const handleCreateNewPattern = useCallback(() => {
+    setLinkedPatternId(null);
+    setMeta({
+      title: '',
+      description: '',
+      group: 'Templates',
+    });
+    setPatternViewMode('edit');
+  }, []);
+
+  // ── Build page data ──
 
   const buildPageData = useCallback((urlMap: ImageUrlMap, thumbnailUrl?: string, figmaUrl?: string): IHandoffPage => {
     const components = instances
-      .map(inst => inst.handoffComponentId || inst.componentSetName || inst.instanceName)
-      .map(id => slugify(id));
+      .map(inst => {
+        if (inst.handoffLink?.componentId) {
+          const slug = inst.handoffComponentId || inst.componentSetName || inst.instanceName;
+          return slugify(slug);
+        }
+        return slugify(inst.handoffComponentId || inst.componentSetName || inst.instanceName);
+      });
 
     const values = instances.map(inst => {
       const resolved = resolveImagePlaceholders(inst.propertyValues, urlMap);
@@ -284,8 +439,8 @@ const PagesView: React.FunctionComponent = () => {
 
     const urlMap: ImageUrlMap = {};
 
-    if (hasConnectedProject) {
-      const [projectId, grant] = connectedProjects[0];
+    if (hasConnectedProject && activeProject) {
+      const { projectId, grant } = activeProject;
       let processed = 0;
       const total = uniqueImages.size;
 
@@ -359,11 +514,11 @@ const PagesView: React.FunctionComponent = () => {
 
     const pageData = buildPageData(urlMap, undefined, figmaUrl);
     setExportedCode(generatePageJs(pageData));
-  }, [allImages, totalImageCount, hasConnectedProject, connectedProjects, buildPageData, meta.title, getFigmaUrl]);
+  }, [allImages, totalImageCount, hasConnectedProject, activeProject, buildPageData, meta.title, getFigmaUrl]);
 
   const handlePushToHandoff = useCallback(async () => {
-    if (connectedProjects.length === 0) return;
-    const [projectId, grant] = connectedProjects[0];
+    if (!activeProject) return;
+    const { projectId, grant } = activeProject;
 
     setPushing(true);
     setPushStatus('idle');
@@ -426,15 +581,32 @@ const PagesView: React.FunctionComponent = () => {
       const pageData = buildPageData(urlMap, thumbnailUrl, figmaUrl);
       const configJs = generatePageJs(pageData);
 
-      const result = await pushPattern(projectId, grant.token, {
-        name: meta.title || 'Untitled Pattern',
-        configJs,
-      });
+      let result: HandoffPattern;
+
+      if (linkedPatternId) {
+        result = await updatePattern(projectId, linkedPatternId, grant.token, {
+          name: meta.title || 'Untitled Pattern',
+          configJs,
+        });
+        setPushMessage(`Updated "${result.name}" in Handoff.`);
+      } else {
+        result = await pushPattern(projectId, grant.token, {
+          name: meta.title || 'Untitled Pattern',
+          configJs,
+        });
+
+        if (scannedFrameId) {
+          await updatePatternPluginMeta(projectId, result.id, grant.token, {
+            figmaFrameNodeId: scannedFrameId,
+          });
+        }
+
+        setLinkedPatternId(result.id);
+        setPushMessage(`Created "${result.name}" in Handoff.`);
+      }
 
       setExportedCode(configJs);
       setShowExport(true);
-
-      setPushMessage(`Pattern "${result.name}" pushed to Handoff.`);
       setPushStatus('success');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Push failed';
@@ -444,7 +616,7 @@ const PagesView: React.FunctionComponent = () => {
       setImageProgress('');
       setPushing(false);
     }
-  }, [connectedProjects, allImages, scannedFrameId, buildPageData, meta.title, getFigmaUrl]);
+  }, [activeProject, allImages, scannedFrameId, buildPageData, meta.title, getFigmaUrl, linkedPatternId]);
 
   return (
     <div className="main-content">
@@ -471,6 +643,7 @@ const PagesView: React.FunctionComponent = () => {
             {platformPatterns.map((pattern) => {
               const isLinked = !!(pattern.pluginMeta as any)?.figmaFrameNodeId;
               const isLinking = linkingPatternId === pattern.id;
+              const isActive = linkedPatternId === pattern.id;
               return (
                 <div key={pattern.id} style={{ borderBottom: '1px solid #f0f0f0' }}>
                   <button
@@ -483,7 +656,7 @@ const PagesView: React.FunctionComponent = () => {
                       textAlign: 'left',
                       padding: '8px 10px',
                       border: 'none',
-                      background: isLinking ? '#f0f7ff' : 'transparent',
+                      background: isActive ? '#e8f0fe' : isLinking ? '#f0f7ff' : 'transparent',
                       cursor: 'pointer',
                       fontSize: '11px',
                     }}
@@ -571,288 +744,456 @@ const PagesView: React.FunctionComponent = () => {
 
         {scannedFrameId && instances.length > 0 && (
           <>
-            <div className="option-row">
-              <div>
-                <h5>Pattern Metadata</h5>
-                <p style={{ marginBottom: '8px' }}>Basic pattern information for the Handoff export.</p>
+            {/* Pattern gate: link or create (only when connected and not yet linked) */}
+            {hasConnectedProject && patternViewMode === 'gate' && (
+              <div className="option-row">
+                <div>
+                  <h5>Link to Handoff Pattern</h5>
+                  <p style={{ marginBottom: '14px' }}>
+                    Link this frame to an existing Handoff pattern in{' '}
+                    <strong>{activeProject?.grant?.projectName}</strong>, or create a new one.
+                  </p>
+                </div>
+                <div>
+                  <select
+                    className="Input"
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value) handleLinkToPattern(e.target.value);
+                    }}
+                    style={{ marginBottom: '12px' }}
+                  >
+                    <option value="">— Select a pattern —</option>
+                    {platformPatterns
+                      .filter(p => !(p.pluginMeta as any)?.figmaFrameNodeId)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))
+                    }
+                  </select>
+                  <button
+                    className="btn-primary"
+                    onClick={handleCreateNewPattern}
+                    style={{ width: '100%' }}
+                  >
+                    Create New Pattern
+                  </button>
+                </div>
               </div>
-              <div>
-                <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
-                  <Form.Field className="FormField" name="pageTitle" style={{ marginBottom: '12px' }}>
-                    <Form.Label className="FormLabel">Title</Form.Label>
-                    <Form.Control asChild>
-                      <input
-                        className="Input"
-                        placeholder="Pattern Title"
-                        value={meta.title}
-                        onChange={(e) => setMeta({ ...meta, title: e.target.value })}
-                      />
-                    </Form.Control>
-                  </Form.Field>
-                  <Form.Field className="FormField" name="pageDescription" style={{ marginBottom: '12px' }}>
-                    <Form.Label className="FormLabel">Description</Form.Label>
-                    <Form.Control asChild>
-                      <textarea
-                        className="Textarea"
-                        placeholder="Pattern description..."
-                        value={meta.description}
-                        onChange={(e) => setMeta({ ...meta, description: e.target.value })}
-                      />
-                    </Form.Control>
-                  </Form.Field>
-                  <Form.Field className="FormField" name="pageGroup" style={{ marginBottom: '12px' }}>
-                    <Form.Label className="FormLabel">Group</Form.Label>
-                    <Form.Control asChild>
-                      <input
-                        className="Input"
-                        placeholder="Templates"
-                        value={meta.group}
-                        onChange={(e) => setMeta({ ...meta, group: e.target.value })}
-                      />
-                    </Form.Control>
-                  </Form.Field>
-                </Form.Root>
-              </div>
-            </div>
+            )}
 
-            <div className="option-row">
-              <div>
-                <h5>Component Instances ({instances.length})</h5>
-                <p style={{ marginBottom: '8px' }}>
-                  Detected component instances in the frame. You can reorder, remove, or adjust component IDs.
-                </p>
-                {undefinedCount > 0 && (
+            {/* Show the edit form when in edit mode (or when not connected to platform) */}
+            {(patternViewMode === 'edit' || !hasConnectedProject) && (
+              <>
+                {/* Pattern link indicator */}
+                {hasConnectedProject && linkedPatternId && (
                   <div style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    padding: '8px 10px',
-                    backgroundColor: '#fff3cd',
+                    padding: '8px 12px',
+                    backgroundColor: '#f0f7ff',
                     borderRadius: '4px',
-                    marginBottom: '8px',
+                    marginBottom: '12px',
                     fontSize: '11px',
-                    color: '#856404',
+                    color: '#0550ae',
                   }}>
-                    <ExclamationTriangleIcon />
-                    <span>
-                      {undefinedCount} component{undefinedCount !== 1 ? 's' : ''} without defined properties.
-                      Values may be incomplete.
-                    </span>
+                    <span style={{
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '50%',
+                      backgroundColor: '#0969da',
+                      flexShrink: 0,
+                    }} />
+                    Linked to pattern: <strong>
+                      {platformPatterns.find(p => p.id === linkedPatternId)?.name || linkedPatternId}
+                    </strong>
                   </div>
                 )}
-              </div>
-              <div>
-                <Accordion.Root type="multiple" className="AccordionRoot">
-                  {instances.map((inst, index) => (
-                    <Accordion.Item key={inst.instanceNodeId + index} value={`inst-${index}`} className="AccordionItem">
-                      <Accordion.Header className="AccordionHeader">
-                        <Accordion.Trigger className="AccordionTrigger">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <ChevronDownIcon className="AccordionChevron" aria-hidden />
-                            <span className="mono" style={{ marginRight: '4px' }}>{index + 1}.</span>
-                            {inst.instanceName}
-                            {!inst.propertiesDefined && (
-                              <ExclamationTriangleIcon style={{ color: '#e5a00d', marginLeft: '4px' }} />
-                            )}
-                          </div>
-                          <div>
-                            <span className="mono">{inst.handoffComponentId || inst.componentSetName || '?'}</span>
-                          </div>
-                        </Accordion.Trigger>
-                      </Accordion.Header>
-                      <Accordion.Content className="AccordionContent">
-                        <div className="AccordionContentText" style={{ padding: '8px 0' }}>
-                          {!inst.propertiesDefined && (
-                            <div style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              padding: '6px 8px',
-                              backgroundColor: '#fff3cd',
-                              borderRadius: '4px',
-                              marginBottom: '8px',
-                              fontSize: '11px',
-                              color: '#856404',
-                            }}>
-                              <span>Properties not defined — values may be incomplete.</span>
-                              {inst.componentSetId && (
-                                <a
-                                  href="#"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    handleDefineProperties(inst.componentSetId);
-                                  }}
-                                  style={{ fontSize: '11px', color: '#0969da', fontWeight: 500 }}
-                                >
-                                  Define Properties
-                                </a>
-                              )}
-                            </div>
-                          )}
-                          <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
-                            <Form.Field className="FormField" name="componentId" style={{ marginBottom: '8px' }}>
-                              <Form.Label className="FormLabel">Component ID</Form.Label>
-                              <Form.Control asChild>
-                                <input
-                                  className="Input"
-                                  value={inst.handoffComponentId || inst.componentSetName || ''}
-                                  onChange={(e) => updateInstanceComponentId(index, e.target.value)}
-                                />
-                              </Form.Control>
-                            </Form.Field>
-                            {inst.componentSetName && (
-                              <div style={{ marginBottom: '8px' }}>
-                                <small className="mono" style={{ color: '#999' }}>
-                                  Source: {inst.componentSetName}
-                                </small>
+                {hasConnectedProject && !linkedPatternId && (
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    backgroundColor: '#fffce0',
+                    borderRadius: '4px',
+                    marginBottom: '12px',
+                    fontSize: '11px',
+                    color: '#6f5d00',
+                  }}>
+                    <span>New pattern — will be created on first push</span>
+                    <a
+                      href="#"
+                      onClick={(e) => { e.preventDefault(); setPatternViewMode('gate'); }}
+                      style={{ fontSize: '11px', color: '#0969da' }}
+                    >
+                      Link existing instead
+                    </a>
+                  </div>
+                )}
+
+                <div className="option-row">
+                  <div>
+                    <h5>Pattern Metadata</h5>
+                    <p style={{ marginBottom: '8px' }}>Basic pattern information for the Handoff export.</p>
+                  </div>
+                  <div>
+                    <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
+                      <Form.Field className="FormField" name="pageTitle" style={{ marginBottom: '12px' }}>
+                        <Form.Label className="FormLabel">Title</Form.Label>
+                        <Form.Control asChild>
+                          <input
+                            className="Input"
+                            placeholder="Pattern Title"
+                            value={meta.title}
+                            onChange={(e) => setMeta({ ...meta, title: e.target.value })}
+                          />
+                        </Form.Control>
+                      </Form.Field>
+                      <Form.Field className="FormField" name="pageDescription" style={{ marginBottom: '12px' }}>
+                        <Form.Label className="FormLabel">Description</Form.Label>
+                        <Form.Control asChild>
+                          <textarea
+                            className="Textarea"
+                            placeholder="Pattern description..."
+                            value={meta.description}
+                            onChange={(e) => setMeta({ ...meta, description: e.target.value })}
+                          />
+                        </Form.Control>
+                      </Form.Field>
+                      <Form.Field className="FormField" name="pageGroup" style={{ marginBottom: '12px' }}>
+                        <Form.Label className="FormLabel">Group</Form.Label>
+                        <Form.Control asChild>
+                          <input
+                            className="Input"
+                            placeholder="Templates"
+                            value={meta.group}
+                            onChange={(e) => setMeta({ ...meta, group: e.target.value })}
+                          />
+                        </Form.Control>
+                      </Form.Field>
+                    </Form.Root>
+                  </div>
+                </div>
+
+                <div className="option-row">
+                  <div>
+                    <h5>Component Instances ({instances.length})</h5>
+                    <p style={{ marginBottom: '8px' }}>
+                      Detected component instances in the frame. You can reorder, remove, or adjust component IDs.
+                    </p>
+
+                    {/* Unlinked component warning */}
+                    {hasConnectedProject && linkCheckDone && unlinkedInstances.length > 0 && (
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 10px',
+                        backgroundColor: '#fee2e2',
+                        borderRadius: '4px',
+                        marginBottom: '8px',
+                        fontSize: '11px',
+                        color: '#991b1b',
+                      }}>
+                        <ExclamationTriangleIcon />
+                        <span>
+                          {unlinkedInstances.length} component{unlinkedInstances.length !== 1 ? 's' : ''} not linked to Handoff.
+                          Link all components before pushing this pattern.
+                        </span>
+                      </div>
+                    )}
+
+                    {undefinedCount > 0 && (
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 10px',
+                        backgroundColor: '#fff3cd',
+                        borderRadius: '4px',
+                        marginBottom: '8px',
+                        fontSize: '11px',
+                        color: '#856404',
+                      }}>
+                        <ExclamationTriangleIcon />
+                        <span>
+                          {undefinedCount} component{undefinedCount !== 1 ? 's' : ''} without defined properties.
+                          Values may be incomplete.
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <Accordion.Root type="multiple" className="AccordionRoot">
+                      {instances.map((inst, index) => {
+                        const isUnlinked = hasConnectedProject && linkCheckDone && !inst.handoffLink;
+                        return (
+                          <Accordion.Item key={inst.instanceNodeId + index} value={`inst-${index}`} className="AccordionItem">
+                            <Accordion.Header className="AccordionHeader">
+                              <Accordion.Trigger className="AccordionTrigger">
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                  <ChevronDownIcon className="AccordionChevron" aria-hidden />
+                                  <span className="mono" style={{ marginRight: '4px' }}>{index + 1}.</span>
+                                  {inst.instanceName}
+                                  {isUnlinked && (
+                                    <ExclamationTriangleIcon style={{ color: '#dc2626', marginLeft: '4px' }} />
+                                  )}
+                                  {!inst.propertiesDefined && !isUnlinked && (
+                                    <ExclamationTriangleIcon style={{ color: '#e5a00d', marginLeft: '4px' }} />
+                                  )}
+                                </div>
+                                <div>
+                                  <span className="mono">{inst.handoffComponentId || inst.componentSetName || '?'}</span>
+                                </div>
+                              </Accordion.Trigger>
+                            </Accordion.Header>
+                            <Accordion.Content className="AccordionContent">
+                              <div className="AccordionContentText" style={{ padding: '8px 0' }}>
+                                {/* Unlinked component warning */}
+                                {isUnlinked && (
+                                  <div style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    padding: '6px 8px',
+                                    backgroundColor: '#fee2e2',
+                                    borderRadius: '4px',
+                                    marginBottom: '8px',
+                                    fontSize: '11px',
+                                    color: '#991b1b',
+                                  }}>
+                                    <span>Not linked to a Handoff component</span>
+                                    {inst.componentSetId && (
+                                      <a
+                                        href="#"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          handleDefineProperties(inst.componentSetId);
+                                        }}
+                                        style={{ fontSize: '11px', color: '#0969da', fontWeight: 500 }}
+                                      >
+                                        Set up in Handoff
+                                      </a>
+                                    )}
+                                  </div>
+                                )}
+
+                                {!inst.propertiesDefined && !isUnlinked && (
+                                  <div style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    padding: '6px 8px',
+                                    backgroundColor: '#fff3cd',
+                                    borderRadius: '4px',
+                                    marginBottom: '8px',
+                                    fontSize: '11px',
+                                    color: '#856404',
+                                  }}>
+                                    <span>Properties not defined — values may be incomplete.</span>
+                                    {inst.componentSetId && (
+                                      <a
+                                        href="#"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          handleDefineProperties(inst.componentSetId);
+                                        }}
+                                        style={{ fontSize: '11px', color: '#0969da', fontWeight: 500 }}
+                                      >
+                                        Define Properties
+                                      </a>
+                                    )}
+                                  </div>
+                                )}
+
+                                {inst.handoffLink && (
+                                  <div style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    marginBottom: '8px',
+                                    fontSize: '10px',
+                                    color: '#0550ae',
+                                  }}>
+                                    <Link2Icon style={{ width: '10px', height: '10px' }} />
+                                    Linked: {inst.handoffLink.componentId}
+                                  </div>
+                                )}
+
+                                <Form.Root className="FormRoot" onSubmit={(e) => e.preventDefault()}>
+                                  <Form.Field className="FormField" name="componentId" style={{ marginBottom: '8px' }}>
+                                    <Form.Label className="FormLabel">Component ID</Form.Label>
+                                    <Form.Control asChild>
+                                      <input
+                                        className="Input"
+                                        value={inst.handoffComponentId || inst.componentSetName || ''}
+                                        onChange={(e) => updateInstanceComponentId(index, e.target.value)}
+                                      />
+                                    </Form.Control>
+                                  </Form.Field>
+                                  {inst.componentSetName && (
+                                    <div style={{ marginBottom: '8px' }}>
+                                      <small className="mono" style={{ color: '#999' }}>
+                                        Source: {inst.componentSetName}
+                                      </small>
+                                    </div>
+                                  )}
+                                  {inst.images.length > 0 && (
+                                    <div style={{ marginBottom: '8px' }}>
+                                      <small className="FormLabel">
+                                        Detected Images ({inst.images.length})
+                                      </small>
+                                      <ul style={{ fontSize: '10px', color: '#666', margin: '4px 0', paddingLeft: '16px' }}>
+                                        {inst.images.map((img, imgIdx) => (
+                                          <li key={imgIdx}>
+                                            {img.nodeName} ({img.width}×{img.height})
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+                                  <div style={{ marginBottom: '8px' }}>
+                                    <small className="FormLabel">Property Values</small>
+                                    <pre className="mono" style={{
+                                      fontSize: '10px',
+                                      backgroundColor: '#f5f5f5',
+                                      padding: '6px',
+                                      borderRadius: '4px',
+                                      maxHeight: '120px',
+                                      overflow: 'auto',
+                                      whiteSpace: 'pre-wrap',
+                                    }}>
+                                      {JSON.stringify(inst.propertyValues, null, 2)}
+                                    </pre>
+                                  </div>
+                                </Form.Root>
+                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
+                                  <div style={{ display: 'flex', gap: '4px' }}>
+                                    <button
+                                      className="btn-sm"
+                                      disabled={index === 0}
+                                      onClick={() => moveInstance(index, 'up')}
+                                      title="Move up"
+                                    >
+                                      <ChevronUpIcon />
+                                    </button>
+                                    <button
+                                      className="btn-sm"
+                                      disabled={index === instances.length - 1}
+                                      onClick={() => moveInstance(index, 'down')}
+                                      title="Move down"
+                                    >
+                                      <ChevronDownIcon />
+                                    </button>
+                                  </div>
+                                  <a
+                                    href="#"
+                                    onClick={(e) => { e.preventDefault(); removeInstance(index); }}
+                                    style={{ fontSize: '11px', color: '#e54d2e' }}
+                                  >
+                                    Remove
+                                  </a>
+                                </div>
                               </div>
-                            )}
-                            {inst.images.length > 0 && (
-                              <div style={{ marginBottom: '8px' }}>
-                                <small className="FormLabel">
-                                  Detected Images ({inst.images.length})
-                                </small>
-                                <ul style={{ fontSize: '10px', color: '#666', margin: '4px 0', paddingLeft: '16px' }}>
-                                  {inst.images.map((img, imgIdx) => (
-                                    <li key={imgIdx}>
-                                      {img.nodeName} ({img.width}×{img.height})
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
-                            <div style={{ marginBottom: '8px' }}>
-                              <small className="FormLabel">Property Values</small>
-                              <pre className="mono" style={{
-                                fontSize: '10px',
-                                backgroundColor: '#f5f5f5',
-                                padding: '6px',
-                                borderRadius: '4px',
-                                maxHeight: '120px',
-                                overflow: 'auto',
-                                whiteSpace: 'pre-wrap',
-                              }}>
-                                {JSON.stringify(inst.propertyValues, null, 2)}
-                              </pre>
-                            </div>
-                          </Form.Root>
-                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
-                            <div style={{ display: 'flex', gap: '4px' }}>
-                              <button
-                                className="btn-sm"
-                                disabled={index === 0}
-                                onClick={() => moveInstance(index, 'up')}
-                                title="Move up"
-                              >
-                                <ChevronUpIcon />
-                              </button>
-                              <button
-                                className="btn-sm"
-                                disabled={index === instances.length - 1}
-                                onClick={() => moveInstance(index, 'down')}
-                                title="Move down"
-                              >
-                                <ChevronDownIcon />
-                              </button>
-                            </div>
-                            <a
-                              href="#"
-                              onClick={(e) => { e.preventDefault(); removeInstance(index); }}
-                              style={{ fontSize: '11px', color: '#e54d2e' }}
-                            >
-                              Remove
-                            </a>
-                          </div>
-                        </div>
-                      </Accordion.Content>
-                    </Accordion.Item>
-                  ))}
-                </Accordion.Root>
-              </div>
-            </div>
+                            </Accordion.Content>
+                          </Accordion.Item>
+                        );
+                      })}
+                    </Accordion.Root>
+                  </div>
+                </div>
 
-            {hasConnectedProject && (
-              <div className="option-row" style={{ paddingTop: '12px' }}>
-                <div>
-                  <h5>Push to Handoff</h5>
-                  <p style={{ fontSize: '11px', color: '#666' }}>
-                    Send this pattern to the Handoff platform project{' '}
-                    <strong>{connectedProjects[0][1].projectName}</strong>.
-                  </p>
-                  {totalImageCount > 0 && (
-                    <p style={{ fontSize: '11px', color: '#666', marginTop: '4px' }}>
-                      {totalImageCount} image{totalImageCount !== 1 ? 's' : ''} will be uploaded.
-                    </p>
-                  )}
-                  {pushing && imageProgress && (
-                    <p style={{ fontSize: '11px', color: '#0969da', marginTop: '4px' }}>
-                      {imageProgress}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <button
-                    className="btn-primary"
-                    disabled={pushing}
-                    onClick={handlePushToHandoff}
-                    style={{ opacity: pushing ? 0.6 : 1 }}
-                  >
-                    {pushing ? 'Pushing…' : 'Push to Handoff'}
-                  </button>
-                  {pushStatus === 'success' && (
-                    <p style={{ fontSize: '11px', color: '#007700', marginTop: '6px' }}>
-                      {pushMessage}
-                    </p>
-                  )}
-                  {pushStatus === 'error' && (
-                    <p style={{ fontSize: '11px', color: '#cc0000', marginTop: '6px' }}>
-                      {pushMessage}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
+                {hasConnectedProject && (
+                  <div className="option-row" style={{ paddingTop: '12px' }}>
+                    <div>
+                      <h5>Push to Handoff</h5>
+                      <p style={{ fontSize: '11px', color: '#666' }}>
+                        {linkedPatternId ? 'Update' : 'Send'} this pattern to the Handoff platform project{' '}
+                        <strong>{activeProject?.grant?.projectName}</strong>.
+                      </p>
+                      {!allComponentsLinked && (
+                        <p style={{ fontSize: '11px', color: '#dc2626', marginTop: '4px' }}>
+                          Link all components to Handoff before pushing this pattern.
+                        </p>
+                      )}
+                      {totalImageCount > 0 && allComponentsLinked && (
+                        <p style={{ fontSize: '11px', color: '#666', marginTop: '4px' }}>
+                          {totalImageCount} image{totalImageCount !== 1 ? 's' : ''} will be uploaded.
+                        </p>
+                      )}
+                      {pushing && imageProgress && (
+                        <p style={{ fontSize: '11px', color: '#0969da', marginTop: '4px' }}>
+                          {imageProgress}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <button
+                        className="btn-primary"
+                        disabled={pushing || !allComponentsLinked}
+                        onClick={handlePushToHandoff}
+                        style={{ opacity: (pushing || !allComponentsLinked) ? 0.6 : 1 }}
+                      >
+                        {pushing ? 'Pushing…' : 'Push to Handoff'}
+                      </button>
+                      {pushStatus === 'success' && (
+                        <p style={{ fontSize: '11px', color: '#007700', marginTop: '6px' }}>
+                          {pushMessage}
+                        </p>
+                      )}
+                      {pushStatus === 'error' && (
+                        <p style={{ fontSize: '11px', color: '#cc0000', marginTop: '6px' }}>
+                          {pushMessage}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
-            {!hasConnectedProject && (
-              <div className="option-row" style={{ paddingBottom: '0' }}>
-                <div>
-                  <h5>Export</h5>
-                  <p>Generate the pattern.js file for Handoff.</p>
-                  {totalImageCount > 0 && (
-                    <p style={{ fontSize: '11px', color: '#666', marginTop: '4px' }}>
-                      {totalImageCount} image{totalImageCount !== 1 ? 's' : ''} detected.
-                      Images will be bundled as a zip download. Connect to the platform for direct upload.
-                    </p>
-                  )}
-                  {imageProcessing && imageProgress && (
-                    <p style={{ fontSize: '11px', color: '#0969da', marginTop: '4px' }}>
-                      {imageProgress}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <button
-                    className="btn-primary"
-                    disabled={imageProcessing}
-                    onClick={() => {
-                      if (showExport) {
-                        setShowExport(false);
-                        setExportedCode('');
-                      } else {
-                        handleGeneratePreview();
-                      }
-                    }}
-                  >
-                    {imageProcessing ? 'Processing...' : showExport ? 'Hide Preview' : 'Generate pattern.js'}
-                  </button>
-                </div>
-              </div>
-            )}
+                {!hasConnectedProject && (
+                  <div className="option-row" style={{ paddingBottom: '0' }}>
+                    <div>
+                      <h5>Export</h5>
+                      <p>Generate the pattern.js file for Handoff.</p>
+                      {totalImageCount > 0 && (
+                        <p style={{ fontSize: '11px', color: '#666', marginTop: '4px' }}>
+                          {totalImageCount} image{totalImageCount !== 1 ? 's' : ''} detected.
+                          Images will be bundled as a zip download. Connect to the platform for direct upload.
+                        </p>
+                      )}
+                      {imageProcessing && imageProgress && (
+                        <p style={{ fontSize: '11px', color: '#0969da', marginTop: '4px' }}>
+                          {imageProgress}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <button
+                        className="btn-primary"
+                        disabled={imageProcessing}
+                        onClick={() => {
+                          if (showExport) {
+                            setShowExport(false);
+                            setExportedCode('');
+                          } else {
+                            handleGeneratePreview();
+                          }
+                        }}
+                      >
+                        {imageProcessing ? 'Processing...' : showExport ? 'Hide Preview' : 'Generate pattern.js'}
+                      </button>
+                    </div>
+                  </div>
+                )}
 
-            {showExport && exportedCode && (
-              <div className="code-preview-wrapper" style={{ marginTop: '8px' }}>
-                <CodeExport code={exportedCode} filename={`${slugify(meta.title || 'pattern')}.js`} />
-              </div>
+                {showExport && exportedCode && (
+                  <div className="code-preview-wrapper" style={{ marginTop: '8px' }}>
+                    <CodeExport code={exportedCode} filename={`${slugify(meta.title || 'pattern')}.js`} />
+                  </div>
+                )}
+              </>
             )}
           </>
         )}

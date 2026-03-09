@@ -70,7 +70,24 @@ export const clearHandoffLinkFromMain = createFigmaRpcDefinition<
   { success: boolean }
 >("CLEAR_HANDOFF_LINK_FROM_MAIN");
 
+export const getHandoffLinksFromMain = createFigmaRpcDefinition<
+  { nodeIds: string[] },
+  Record<string, { componentId: string | null; projectId: string | null }>
+>("GET_HANDOFF_LINKS_FROM_MAIN");
+
 export const getFileKeyFromMain = createFigmaRpcDefinition<
   null,
   { fileKey: string }
 >("GET_FILE_KEY_FROM_MAIN");
+
+// ─── Per-file project association ────────────────────────────────────────────
+
+export const getFileProjectIdFromMain = createFigmaRpcDefinition<
+  null,
+  { projectId: string | null }
+>("GET_FILE_PROJECT_ID_FROM_MAIN");
+
+export const setFileProjectIdFromMain = createFigmaRpcDefinition<
+  { projectId: string },
+  { success: boolean }
+>("SET_FILE_PROJECT_ID_FROM_MAIN");

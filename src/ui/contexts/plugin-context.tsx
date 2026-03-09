@@ -1,11 +1,25 @@
-import React, { createContext, useCallback, useEffect, useState } from "react";
-import { IHandoffComponentNode, ISelection, IUserPluginSettings } from "../../common/types";
-import { componentsChanged, getHandoffComponentsFromMain, getSelectionFromMain, getUserPluginSettingsFromMain, selectionChanged, settingsChanged } from "../../common/messages/definitions";
+import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { HandoffProjectGrant, IHandoffComponentNode, ISelection, IUserPluginSettings } from "../../common/types";
+import {
+  componentsChanged,
+  getHandoffComponentsFromMain,
+  getSelectionFromMain,
+  getUserPluginSettingsFromMain,
+  selectionChanged,
+  settingsChanged,
+  getFileProjectIdFromMain,
+  setFileProjectIdFromMain,
+} from "../../common/messages/definitions";
 import { FigmaRpc } from "../../common/messages/rpc";
 import useMessageHandler from "../hooks/useMessageHandler";
 import { setDebug } from "../../common/utilities";
 
 const debug = setDebug('ui');
+
+export interface ActiveProject {
+  projectId: string;
+  grant: HandoffProjectGrant;
+}
 
 interface IPluginContextProps {
   components: IHandoffComponentNode[];
@@ -13,6 +27,8 @@ interface IPluginContextProps {
   hasLoaded: boolean;
   isDirty: boolean;
   userPluginSettings: IUserPluginSettings;
+  activeProject: ActiveProject | null;
+  setActiveProjectId: (projectId: string) => Promise<void>;
 }
 
 interface IPluginContextProviderProps {
@@ -28,6 +44,7 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
   const [isDirty, setIsDirty] = useState<boolean>(true);
   const [settingsIsDirty, setSettingsIsDirty] = useState<boolean>(true);
   const [userPluginSettings, setUserPluginSettings] = useState<IUserPluginSettings>();
+  const [fileProjectId, setFileProjectId] = useState<string | null>(null);
 
   const getUserSettings = useCallback(async () => {
     try {
@@ -58,12 +75,22 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
     }
   }, []);
 
+  const loadFileProjectId = useCallback(async () => {
+    try {
+      const { projectId } = await FigmaRpc.call(getFileProjectIdFromMain);
+      setFileProjectId(projectId);
+    } catch (error) {
+      debug.error("Failed to get file project ID", error);
+    }
+  }, []);
+
   // On mount
   useEffect(() => {
     Promise.all([
       getSelection(),
       getUserSettings(),
       getComponents(),
+      loadFileProjectId(),
     ]).then(() => {
       setHasLoaded(true);
     }).catch((error) => {
@@ -101,12 +128,42 @@ export const PluginContextProvider: React.FunctionComponent<IPluginContextProvid
     debug.log('Selection changed:', selection);
   }, [selection]);
 
+  const setActiveProjectId = useCallback(async (projectId: string) => {
+    try {
+      await FigmaRpc.call(setFileProjectIdFromMain, { projectId });
+      setFileProjectId(projectId);
+    } catch (error) {
+      debug.error("Failed to set file project ID", error);
+    }
+  }, []);
+
+  const activeProject = useMemo((): ActiveProject | null => {
+    const projects = userPluginSettings?.handoffConnectedProjects;
+    if (!projects) return null;
+
+    if (fileProjectId && projects[fileProjectId]) {
+      return { projectId: fileProjectId, grant: projects[fileProjectId] };
+    }
+
+    // If the file has no project set but there's exactly one connected project,
+    // use it as a convenience default (don't persist automatically)
+    const entries = Object.entries(projects);
+    if (entries.length === 1) {
+      const [pid, grant] = entries[0];
+      return { projectId: pid, grant };
+    }
+
+    return null;
+  }, [fileProjectId, userPluginSettings]);
+
   const contextValue: IPluginContextProps = {
     components,
     selection,
     hasLoaded,
     isDirty,
     userPluginSettings,
+    activeProject,
+    setActiveProjectId,
   };
 
   return (

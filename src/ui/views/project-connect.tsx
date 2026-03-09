@@ -35,7 +35,7 @@ interface ProjectConnectViewProps {
 const POLL_INTERVAL_MS = 5000;
 
 export const ProjectConnectView: React.FC<ProjectConnectViewProps> = ({ onDone, onCancel }) => {
-  const { userPluginSettings } = usePluginContext();
+  const { userPluginSettings, setActiveProjectId } = usePluginContext();
 
   const [step, setStep] = useState<Step>('login');
   const [initiating, setInitiating] = useState(false);
@@ -165,6 +165,10 @@ export const ProjectConnectView: React.FC<ProjectConnectViewProps> = ({ onDone, 
       };
 
       figmaMessages.publish(setUserPluginSettingsFromUi(updatedSettings));
+
+      // Associate this file with the newly connected project
+      await setActiveProjectId(result.projectId);
+
       setConnectedProjectName(result.projectName);
       setStep('success');
     } catch (err: unknown) {
@@ -172,7 +176,7 @@ export const ProjectConnectView: React.FC<ProjectConnectViewProps> = ({ onDone, 
       setErrorMessage(msg);
       setStep('error');
     }
-  }, [userToken, userPluginSettings]);
+  }, [userToken, userPluginSettings, setActiveProjectId]);
 
   const handleOpenBrowser = () => {
     const url = `${verificationUrl}?code=${encodeURIComponent(userCode)}`;
